@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sections = {
     dashboard: document.getElementById('dashboard-section'),
     teachers: document.getElementById('teachers-section'),
+    classrooms: document.getElementById('classrooms-section'),
     timetable: document.getElementById('timetable-section'),
     labs: document.getElementById('labs-section'),
     map: document.getElementById('map-section'),
@@ -25,13 +26,23 @@ document.addEventListener('DOMContentLoaded', () => {
         (firstField || dialog).focus();
       } else if (modal.dataset.keyboardOpen) {
         delete modal.dataset.keyboardOpen;
-        if (returnFocus && returnFocus.isConnected && !returnFocus.closest('[hidden]')) {
+        if (
+          returnFocus &&
+          returnFocus !== document.body &&
+          returnFocus !== document.documentElement &&
+          returnFocus.isConnected &&
+          !returnFocus.closest('[hidden]')
+        ) {
           returnFocus.focus();
         } else {
           const fallback = modal.id === 'teacher-modal'
             ? document.getElementById('add-teacher-btn')
             : modal.id === 'classroom-modal'
-              ? document.getElementById('create-classroom')
+              ? (sections.classrooms && !sections.classrooms.hidden
+                ? document.getElementById('add-classroom-btn')
+                : sections.timetable && !sections.timetable.hidden
+                  ? document.getElementById('timetable-create-classroom')
+                  : document.getElementById('create-classroom'))
               : document.getElementById('add-entry');
           if (fallback) fallback.focus();
         }
@@ -143,6 +154,14 @@ document.addEventListener('DOMContentLoaded', () => {
   [document.getElementById('add-teacher'), document.getElementById('add-teacher-btn')]
     .filter(Boolean)
     .forEach(button => button.addEventListener('click', addTeacher));
+
+  const createClassroomQuickBtn = document.getElementById('create-classroom');
+  if (createClassroomQuickBtn) {
+    createClassroomQuickBtn.addEventListener('click', () => {
+      showSection('classrooms');
+      setNavigationCollapsed(mobileNavigation);
+    });
+  }
 
   const email = document.getElementById('user-email');
   const statsGrid = document.getElementById('stats-grid');

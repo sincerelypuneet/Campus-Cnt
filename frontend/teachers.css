@@ -129,6 +129,41 @@
 .teacher-actions {
   white-space: nowrap;
 }
+.classroom-search-bar {
+  grid-template-columns: minmax(160px, 1.2fr) minmax(130px, 0.8fr) minmax(120px, 0.7fr) auto;
+}
+.classroom-directory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+.classroom-directory-header h2 {
+  margin: 0;
+}
+.classroom-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: #edf5ff;
+  color: #1f4d7a;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.classroom-row-highlight {
+  background: rgba(74, 144, 226, 0.12);
+}
+.classroom-actions button[data-action="restore"] {
+  color: #16783a;
+  background: #e9f7ef;
+}
+.classroom-actions button[data-action="restore"]:hover {
+  color: #fff;
+  background: #16783a;
+}
 
 .modal {
   display: none;
@@ -201,9 +236,11 @@
 }
 @media (max-width: 800px) {
   .management-overview-grid { grid-template-columns: 1fr; }
+  .classroom-search-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-  .search-bar { grid-template-columns: 1fr; }
+  .search-bar,
+  .classroom-search-bar { grid-template-columns: 1fr; }
   .modal-content { padding: 1.3rem 1rem; }
   .modal-content form { grid-template-columns: 1fr; }
 }

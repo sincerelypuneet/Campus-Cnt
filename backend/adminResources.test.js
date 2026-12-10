@@ -124,3 +124,99 @@ test('POST /api/admin/classrooms requires admin role, validates capacity, and pr
   });
   assert.equal(duplicate.status, 409);
 });
+
+test('PUT and DELETE /api/admin/classrooms/:id update, deactivate, and restore classrooms cleanly', async () => {
+  const ts = Date.now();
+  const res1 = await fetch(`${baseUrl}/api/admin/classrooms`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({
+      name: `Lecture Hall ${ts}`,
+      roomNumber: `LH-${ts}`,
+      building: 'Test Block',
+      floor: '1',
+      capacity: 60,
+      roomType: 'Lecture Hall',
+      facilities: 'Projector, AC',
+    }),
+  });
+  assert.equal(res1.status, 201);
+  const room1 = await res1.json();
+  createdClassroomIds.push(room1.id);
+  assert.equal(room1.name, `Lecture Hall ${ts}`);
+  assert.equal(room1.roomNumber, `LH-${ts}`);
+
+  const res2 = await fetch(`${baseUrl}/api/admin/classrooms`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({
+      name: `Room B-${ts}`,
+      building: 'Test Block',
+      capacity: 40,
+    }),
+  });
+  assert.equal(res2.status, 201);
+  const room2 = await res2.json();
+  createdClassroomIds.push(room2.id);
+
+  // Student cannot edit or deactivate classrooms
+  const forbiddenPut = await fetch(`${baseUrl}/api/admin/classrooms/${room1.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+    body: JSON.stringify({ capacity: 90 }),
+  });
+  assert.equal(forbiddenPut.status, 403);
+
+  // Duplicate roomNumber + building conflict on update returns 409
+  const conflictPut = await fetch(`${baseUrl}/api/admin/classrooms/${room1.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({ roomNumber: `Room B-${ts}`, building: 'test block' }),
+  });
+  assert.equal(conflictPut.status, 409);
+
+  // Valid update
+  const updatedRes = await fetch(`${baseUrl}/api/admin/classrooms/${room1.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({
+      name: `Updated Hall ${ts}`,
+      roomNumber: `LH-${ts}`,
+      building: 'Test Block',
+      floor: '2',
+      capacity: 75,
+      roomType: 'Seminar Hall',
+      facilities: 'Projector, Smart Board, AC',
+    }),
+  });
+  assert.equal(updatedRes.status, 200);
+  const updated = await updatedRes.json();
+  assert.equal(updated.name, `Updated Hall ${ts}`);
+  assert.equal(updated.capacity, 75);
+  assert.equal(updated.floorNumber, 2);
+  assert.deepEqual(updated.facilities, ['Projector', 'Smart Board', 'AC']);
+
+  // Deactivate excludes room from free-classrooms and stats active count
+  const delRes = await fetch(`${baseUrl}/api/admin/classrooms/${room1.id}`, {
+    method: 'DELETE',
+    headers: { Cookie: adminCookie },
+  });
+  assert.equal(delRes.status, 200);
+
+  const studentRoomsRes = await fetch(`${baseUrl}/api/student/free-classrooms`, {
+    headers: { Cookie: studentCookie },
+  });
+  assert.equal(studentRoomsRes.status, 200);
+  const studentRooms = await studentRoomsRes.json();
+  assert.equal(studentRooms.some((r) => r.id === room1.id), false);
+
+  // Restore deactivated classroom
+  const restoreRes = await fetch(`${baseUrl}/api/admin/classrooms/${room1.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({ active: true }),
+  });
+  assert.equal(restoreRes.status, 200);
+  const restored = await restoreRes.json();
+  assert.equal(restored.active, true);
+});

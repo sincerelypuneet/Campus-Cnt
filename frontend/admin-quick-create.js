@@ -130,7 +130,8 @@
           const entryForm = wrapper.closest('form');
           if (entryForm) {
             if (entryForm.elements.building) entryForm.elements.building.value = room.building || '';
-            if (entryForm.elements.classroomNumber) entryForm.elements.classroomNumber.value = room.name || '';
+            if (entryForm.elements.floor && room.floor !== undefined) entryForm.elements.floor.value = room.floor || '';
+            if (entryForm.elements.classroomNumber) entryForm.elements.classroomNumber.value = room.roomNumber || room.name || '';
           }
           emitDataChanged('classroom', room);
         } catch (err) {
@@ -152,68 +153,8 @@
     });
   }
 
-  function initClassroomModal() {
-    const modal = document.getElementById('classroom-modal');
-    const form = document.getElementById('classroom-form');
-    const closeBtn = document.getElementById('classroom-modal-close');
-    const msgEl = document.getElementById('classroom-modal-message');
-    const triggers = [
-      document.getElementById('create-classroom'),
-      document.getElementById('timetable-create-classroom'),
-    ].filter(Boolean);
-
-    if (!modal || !form) return;
-
-    const openModal = () => {
-      form.reset();
-      if (msgEl) {
-        msgEl.textContent = '';
-        msgEl.className = 'inline-add-error';
-      }
-      modal.style.display = 'flex';
-      modal.setAttribute('aria-hidden', 'false');
-    };
-
-    const closeModal = () => {
-      modal.style.display = 'none';
-      modal.setAttribute('aria-hidden', 'true');
-    };
-
-    triggers.forEach((btn) => btn.addEventListener('click', openModal));
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (event) => {
-      if (event.target === modal) closeModal();
-    });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const submit = form.querySelector('button[type="submit"]');
-      const values = Object.fromEntries(new FormData(form));
-      submit.disabled = true;
-      if (msgEl) msgEl.textContent = '';
-      try {
-        const room = await postJson('/api/admin/classrooms', {
-          name: values.name,
-          roomNumber: values.name,
-          building: values.building,
-          floor: values.floor,
-          capacity: Number(values.capacity),
-          roomType: values.roomType,
-          facilities: values.facilities,
-        });
-        closeModal();
-        emitDataChanged('classroom', room);
-      } catch (err) {
-        if (msgEl) msgEl.textContent = err.message || 'Could not save classroom.';
-      } finally {
-        submit.disabled = false;
-      }
-    });
-  }
-
   document.addEventListener('DOMContentLoaded', () => {
     initInlineDeptBlocks();
     initInlineClassroomBlocks();
-    initClassroomModal();
   });
 })();

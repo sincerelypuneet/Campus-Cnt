@@ -122,7 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const room = classrooms.find(item => item.id === classroomSelect.value);
     if (!room) return;
     form.elements.building.value = room.building || '';
-    form.elements.classroomNumber.value = room.name || '';
+    if (form.elements.floor) form.elements.floor.value = room.floor ?? '';
+    form.elements.classroomNumber.value = room.roomNumber || room.name || '';
   });
 
   tableBody.addEventListener('click', async event => {
@@ -194,7 +195,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('campusspace:data-changed', (event) => {
     if (['teacher', 'department', 'classroom'].includes(event.detail?.type)) {
-      loadReferenceOptions().then(renderEntries).catch(() => {});
+      const createdRoom = event.detail?.type === 'classroom' && event.detail?.created ? event.detail?.record : null;
+      if (createdRoom && modal && modal.getAttribute('aria-hidden') === 'false') {
+        classroomSelect.dataset.pendingValue = createdRoom.id;
+      }
+      loadReferenceOptions().then(() => {
+        if (createdRoom) {
+          if (modal && modal.getAttribute('aria-hidden') === 'false') {
+            classroomSelect.value = createdRoom.id;
+            classroomSelect.dispatchEvent(new Event('change'));
+          } else {
+            const timetableSection = document.getElementById('timetable-section');
+            if (timetableSection && !timetableSection.hidden) {
+              setStatus(`Classroom "${createdRoom.name}" (${createdRoom.building}) added and ready to schedule.`);
+            }
+          }
+        }
+        renderEntries();
+      }).catch(() => {});
     }
   });
 });

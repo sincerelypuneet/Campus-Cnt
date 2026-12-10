@@ -395,7 +395,7 @@ app.get('/api/admin/stats', authenticate, requireRole('admin'), async (req, res)
   res.json({
     totalTeachers: teachers.length,
     totalStudents: students.length,
-    totalClassrooms: classrooms.length,
+    totalClassrooms: classrooms.filter(c => c.active !== false).length,
     totalLaboratories: labs.length,
     todaysClasses,
     freeClassrooms,
@@ -1330,7 +1330,7 @@ app.post('/api/student/resources/search', authenticate, handleAsync(handleUnifie
 
 app.get('/api/student/free-classrooms', authenticate, requireRole('student'), async (req, res) => {
   const rooms = await db.read('classrooms.json');
-  res.json(rooms);
+  res.json(rooms.filter((room) => room.active !== false));
 });
 
 // Get list of departments (admin use – also needed for teacher form dropdown)
@@ -1377,20 +1377,19 @@ app.post('/api/admin/departments', authenticate, requireRole('admin'), handleAsy
   res.status(201).json(result.record);
 }));
 
-app.get('/api/admin/classrooms', authenticate, requireRole('admin'), async (req, res) => {
-  const classrooms = await db.read('classrooms.json');
-  res.json(classrooms);
-});
-
-app.post('/api/admin/classrooms', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
-  const input = req.body || {};
+function parseClassroomInput(input = {}) {
   const rawName = typeof input.name === 'string' ? input.name.trim() : '';
   const rawRoomNumber = typeof input.roomNumber === 'string' ? input.roomNumber.trim() : '';
   const name = rawName || rawRoomNumber;
   const roomNumber = rawRoomNumber || rawName;
   const building = typeof input.building === 'string' ? input.building.trim() : '';
   const floorRaw = input.floor !== undefined && input.floor !== null ? String(input.floor).trim() : '';
-  const capacityInput = input.capacity !== undefined && input.capacity !== '' ? input.capacity : (input.seatingCapacity !== undefined && input.seatingCapacity !== '' ? input.seatingCapacity : 40);
+  const capacityInput =
+    input.capacity !== undefined && input.capacity !== ''
+      ? input.capacity
+      : input.seatingCapacity !== undefined && input.seatingCapacity !== ''
+        ? input.seatingCapacity
+        : 40;
   const capacity = Number(capacityInput);
   const roomType = typeof input.roomType === 'string' && input.roomType.trim() ? input.roomType.trim().slice(0, 80) : 'Classroom';
   const rawFacilities = Array.isArray(input.facilities)
@@ -1400,49 +1399,159 @@ app.post('/api/admin/classrooms', authenticate, requireRole('admin'), handleAsyn
       : [];
   const facilities = rawFacilities.map((item) => String(item || '').trim()).filter(Boolean).slice(0, 30);
 
-  if (!name || name.length > 120) {
-    return res.status(400).json({ message: 'Enter a valid classroom name or number up to 120 characters.' });
+  if (!name || name.length > 120 || roomNumber.length > 120) {
+    return { error: 'Enter a valid classroom name or number up to 120 characters.' };
   }
   if (!building || building.length > 120) {
-    return res.status(400).json({ message: 'Enter a valid building name up to 120 characters.' });
+    return { error: 'Enter a valid building name up to 120 characters.' };
   }
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > 10000) {
-    return res.status(400).json({ message: 'Seating capacity must be a whole number from 1 to 10000.' });
+    return { error: 'Seating capacity must be a whole number from 1 to 10000.' };
   }
   if (floorRaw.length > 40) {
-    return res.status(400).json({ message: 'Floor must be up to 40 characters.' });
+    return { error: 'Floor must be up to 40 characters.' };
   }
 
-  const floorNumber = /^\d+$/.test(floorRaw) ? Number(floorRaw) : floorRaw;
-  const result = await db.addIf(
-    'classrooms.json',
-    {
+  return {
+    value: {
       name,
       roomNumber,
       classroomNumber: roomNumber,
       building,
       floor: floorRaw,
-      floorNumber,
+      floorNumber: /^\d+$/.test(floorRaw) ? Number(floorRaw) : floorRaw,
       capacity,
       seatingCapacity: capacity,
       roomType,
-      availabilityStatus: 'available',
       facilities,
       resources: facilities,
+    },
+  };
+}
+
+function hasClassroomConflict(existing, { building, roomNumber, excludeId = null }) {
+  return (
+    existing &&
+    existing.id !== excludeId &&
+    existing.active !== false &&
+    String(existing.building || '').trim().toLowerCase() === building.toLowerCase() &&
+    String(existing.roomNumber || existing.name || '').trim().toLowerCase() === roomNumber.toLowerCase()
+  );
+}
+
+app.get('/api/admin/classrooms', authenticate, requireRole('admin'), async (req, res) => {
+  const classrooms = await db.read('classrooms.json');
+  res.json(classrooms);
+});
+
+app.post('/api/admin/classrooms', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
+  const parsed = parseClassroomInput(req.body || {});
+  if (parsed.error) {
+    return res.status(400).json({ message: parsed.error });
+  }
+  const fields = parsed.value;
+
+  const result = await db.addIf(
+    'classrooms.json',
+    {
+      ...fields,
+      availabilityStatus: 'available',
       active: true,
       createdAt: new Date().toISOString(),
     },
-    (existing) =>
-      existing &&
-      existing.active !== false &&
-      String(existing.building || '').trim().toLowerCase() === building.toLowerCase() &&
-      String(existing.roomNumber || existing.name || '').trim().toLowerCase() === roomNumber.toLowerCase()
+    (existing) => hasClassroomConflict(existing, fields)
   );
 
   if (!result.inserted) {
     return res.status(409).json({ message: 'This classroom already exists in that building.' });
   }
   res.status(201).json(result.record);
+}));
+
+app.put('/api/admin/classrooms/:id', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
+  const { id } = req.params;
+  const input = req.body || {};
+  const outcome = await db.mutate('classrooms.json', (data) => {
+    const index = data.findIndex((item) => item && item.id === id);
+    if (index === -1) {
+      return { changed: false, value: { status: 404, body: { message: 'Classroom not found.' } } };
+    }
+    const existing = data[index];
+    const nextActive = typeof input.active === 'boolean' ? input.active : existing.active !== false;
+    const parsed = parseClassroomInput({
+      name: input.name !== undefined ? input.name : existing.name,
+      roomNumber:
+        input.roomNumber !== undefined
+          ? input.roomNumber
+          : input.name !== undefined && existing.roomNumber === existing.name
+            ? input.name
+            : existing.roomNumber,
+      building: input.building !== undefined ? input.building : existing.building,
+      floor: input.floor !== undefined ? input.floor : existing.floor,
+      capacity:
+        input.capacity !== undefined
+          ? input.capacity
+          : input.seatingCapacity !== undefined
+            ? input.seatingCapacity
+            : (existing.capacity ?? existing.seatingCapacity ?? 40),
+      roomType: input.roomType !== undefined ? input.roomType : existing.roomType,
+      facilities:
+        input.facilities !== undefined
+          ? input.facilities
+          : (existing.facilities ?? existing.resources ?? []),
+    });
+    if (parsed.error) {
+      return { changed: false, value: { status: 400, body: { message: parsed.error } } };
+    }
+    const fields = parsed.value;
+    if (nextActive && data.some((item) => hasClassroomConflict(item, { ...fields, excludeId: id }))) {
+      return { changed: false, value: { status: 409, body: { message: 'This classroom already exists in that building.' } } };
+    }
+
+    const updated = {
+      ...existing,
+      ...fields,
+      active: nextActive,
+      availabilityStatus: nextActive ? (existing.availabilityStatus === 'inactive' ? 'available' : existing.availabilityStatus || 'available') : 'inactive',
+      deletedAt: nextActive ? null : (existing.deletedAt || new Date().toISOString()),
+      updatedAt: new Date().toISOString(),
+    };
+    data[index] = updated;
+    return { changed: true, value: { status: 200, body: updated } };
+  });
+
+  res.status(outcome.status).json(outcome.body);
+}));
+
+app.delete('/api/admin/classrooms/:id', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
+  const { id } = req.params;
+  const classroom = await db.getById('classrooms.json', id);
+  if (!classroom) return res.status(404).json({ message: 'Classroom not found.' });
+
+  const [reservations, timetable] = await Promise.all([
+    db.read('classroom_reservations.json'),
+    db.read('timetable.json'),
+  ]);
+  const today = localDateKey(new Date());
+  const hasFutureReservation = Array.isArray(reservations) && reservations.some((item) =>
+    item &&
+    item.classroomId === id &&
+    String(item.date || '') >= today &&
+    !['cancelled', 'rejected'].includes(String(item.status || '').toLowerCase())
+  );
+  const hasActiveClass = Array.isArray(timetable) && timetable.some((item) =>
+    item && item.classroomId === id && item.active !== false
+  );
+  if (hasFutureReservation || hasActiveClass) {
+    return res.status(409).json({ message: 'Resolve active timetable entries and future reservations before deactivating this classroom.' });
+  }
+
+  await db.update('classrooms.json', id, {
+    active: false,
+    availabilityStatus: 'inactive',
+    deletedAt: new Date().toISOString(),
+  });
+  res.json({ message: 'Classroom deactivated.' });
 }));
 
 // Admin: Manage any teacher's timetable (full CRUD)

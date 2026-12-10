@@ -1741,6 +1741,26 @@ body[data-theme="dark"] .toast {
   background: rgba(10, 24, 42, 0.88);
 }
 
+.classroom-count-badge {
+  border: 1px solid var(--glass-border-subtle);
+  background: var(--glass-bg-subtle);
+  color: var(--ink);
+}
+
+.classroom-row-highlight {
+  background: rgba(47, 146, 228, 0.13);
+}
+
+body[data-theme="dark"] .classroom-row-highlight {
+  background: rgba(96, 165, 250, 0.18);
+}
+
+body[data-theme="dark"] .classroom-actions button[data-action="restore"] {
+  border: 1px solid rgba(52, 211, 153, 0.30);
+  color: #a7f3d0;
+  background: rgba(18, 72, 58, 0.62);
+}
+
 @media (max-width: 520px) {
   .theme-toggle {
     min-height: 34px;

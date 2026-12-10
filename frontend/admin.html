@@ -25,6 +25,7 @@
         
         
         <li><a href="#" class="nav-link" data-section="teachers"><i class="fas fa-chalkboard-teacher"></i> Teacher Management</a></li>
+        <li><a href="#" class="nav-link" data-section="classrooms"><i class="fas fa-door-open"></i> Classroom Management</a></li>
         
         
         <li><a href="#" class="nav-link" data-section="timetable"><i class="fas fa-calendar-alt"></i> Timetable Management</a></li>
@@ -61,7 +62,7 @@
         <div class="quick-actions">
           <button class="action-btn" id="add-teacher"><i class="fas fa-plus"></i> Add Teacher</button>
           <button class="action-btn" id="add-student"><i class="fas fa-plus"></i> Add Student</button>
-          <button class="action-btn" id="create-classroom"><i class="fas fa-plus"></i> Create Classroom</button>
+          <button class="action-btn" id="create-classroom"><i class="fas fa-plus"></i> Add Classroom</button>
           <button class="action-btn" id="open-campus-map"><i class="fas fa-map-marked-alt"></i> Campus Map</button>
         </div>
       </section>
@@ -98,6 +99,59 @@
                   <th>Designation</th>
                   <th>Subjects</th>
                   <th>Classrooms</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="dashboard" id="classrooms-section" hidden>
+        <h1 class="section-title">Classroom Management</h1>
+        <p class="management-intro">Add classrooms and lecture halls, filter by building, and manage capacity, facilities, and status.</p>
+        <div class="management-overview-grid">
+          <section class="management-card">
+            <h2>Add a classroom</h2>
+            <p>Create a classroom or lecture hall with building, floor, seating capacity, and facilities.</p>
+            <button id="add-classroom-btn" type="button" class="action-btn"><i class="fas fa-plus"></i> Add Classroom</button>
+          </section>
+          <section class="management-card">
+            <h2>Find and filter classrooms</h2>
+            <p>Search by room name, number, or facilities, or filter by building and status.</p>
+            <div class="search-bar classroom-search-bar">
+              <input type="text" id="classroom-search-input" aria-label="Search classrooms" placeholder="Search room, type, or facilities..." />
+              <select id="classroom-building-filter" aria-label="Filter by building">
+                <option value="">All Buildings</option>
+              </select>
+              <select id="classroom-status-filter" aria-label="Filter by status">
+                <option value="active">Active Only</option>
+                <option value="all">All Classrooms</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+              <button id="classroom-search-btn" type="button" class="action-btn"><i class="fas fa-search"></i> Search</button>
+            </div>
+          </section>
+        </div>
+        <p id="classroom-status" role="status" aria-live="polite"></p>
+        <section class="management-card management-table-card">
+          <div class="classroom-directory-header">
+            <h2>Classroom directory</h2>
+            <span class="classroom-count-badge" id="classroom-count-badge">0 classrooms</span>
+          </div>
+          <div class="table-scroll">
+            <table class="teacher-table classroom-table" id="classroom-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Room No.</th>
+                  <th>Building</th>
+                  <th>Floor</th>
+                  <th>Capacity</th>
+                  <th>Type</th>
+                  <th>Facilities</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -348,17 +402,28 @@
       <div class="modal" id="classroom-modal" aria-hidden="true">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="classroom-modal-title" tabindex="-1">
           <button type="button" class="close" id="classroom-modal-close" aria-label="Close">&times;</button>
-          <h2 id="classroom-modal-title">Create Classroom</h2>
+          <h2 id="classroom-modal-title">Add Classroom</h2>
           <form id="classroom-form">
-            <label>Room Name / Number<input type="text" name="name" maxlength="120" placeholder="e.g. Room 101" required /></label>
-            <label>Building<input type="text" name="building" maxlength="120" placeholder="e.g. Main Block" required /></label>
-            <label>Floor<input type="text" name="floor" maxlength="40" placeholder="e.g. 1" /></label>
+            <label>Room Name<input type="text" name="name" maxlength="120" placeholder="e.g. Lecture Theatre 1 or Room 101" required /></label>
+            <label>Room Number (optional)<input type="text" name="roomNumber" maxlength="120" placeholder="e.g. LT-1 (defaults to name)" /></label>
+            <label>Building<input type="text" name="building" maxlength="120" list="classroom-building-suggestions" placeholder="e.g. Main Building" required /></label>
+            <label>Floor<input type="text" name="floor" maxlength="40" placeholder="e.g. 0, 1, 2" /></label>
             <label>Seating Capacity<input type="number" name="capacity" min="1" max="10000" value="40" required /></label>
-            <label>Room Type<input type="text" name="roomType" maxlength="80" value="Classroom" placeholder="e.g. Lecture Hall" /></label>
-            <label>Facilities (comma-separated)<input type="text" name="facilities" placeholder="e.g. Projector, Whiteboard, AC" /></label>
+            <label>Room Type<input type="text" name="roomType" maxlength="80" value="Classroom" list="classroom-type-suggestions" placeholder="e.g. Lecture Hall" /></label>
+            <label class="admin-lab-wide">Facilities (comma-separated)<input type="text" name="facilities" placeholder="e.g. Projector, Whiteboard, AC" /></label>
             <p class="inline-add-error admin-lab-wide" id="classroom-modal-message" role="alert"></p>
             <button type="submit" class="action-btn">Save Classroom</button>
           </form>
+          <datalist id="classroom-building-suggestions"></datalist>
+          <datalist id="classroom-type-suggestions">
+            <option value="Classroom"></option>
+            <option value="Lecture Hall"></option>
+            <option value="Seminar Hall"></option>
+            <option value="Studio"></option>
+            <option value="Drawing Hall"></option>
+            <option value="Examination Centre"></option>
+            <option value="Auditorium"></option>
+          </datalist>
         </div>
       </div>
     </main>
@@ -369,6 +434,7 @@
   <script src="admin.js"></script>
   <script src="teachers.js"></script>
   <script src="timetable.js"></script>
+  <script src="classrooms-admin.js"></script>
   <script src="computer-labs-admin.js"></script>
 </body>
 </html>
