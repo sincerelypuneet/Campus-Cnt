@@ -156,24 +156,45 @@ document.addEventListener('DOMContentLoaded', () => {
       closeModal();
       setStatus('Timetable entry saved.');
       await loadEntries();
+      window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'timetable' } }));
     } catch (error) {
       setStatus(error.message || 'Unable to save timetable entry.', true);
     }
   });
 
   let classrooms = [];
-  Promise.all([
-    fetchJSON('/api/admin/teachers'),
-    fetchJSON('/api/admin/departments'),
-    fetchJSON('/api/admin/classrooms'),
-  ]).then(async ([teacherList, departments, classroomList]) => {
+  async function loadReferenceOptions() {
+    const currentTeacher = teacherSelect.value;
+    const currentDept = departmentSelect.dataset.pendingValue || departmentSelect.value;
+    const currentRoom = classroomSelect.dataset.pendingValue || classroomSelect.value;
+    delete departmentSelect.dataset.pendingValue;
+    delete classroomSelect.dataset.pendingValue;
+
+    const [teacherList, departments, classroomList] = await Promise.all([
+      fetchJSON('/api/admin/teachers'),
+      fetchJSON('/api/admin/departments'),
+      fetchJSON('/api/admin/classrooms'),
+    ]);
     teachers = teacherList;
     classrooms = classroomList.filter(room => room.active !== false);
     fillOptions(teacherSelect, teachers.filter(teacher => teacher.active !== false), 'Select teacher', teacher => teacher.fullName);
     fillOptions(departmentSelect, departments, 'Select department', department => department.name);
     fillOptions(classroomSelect, classrooms, 'Select classroom', room => [room.name, room.building].filter(Boolean).join(' · '));
-    await loadEntries();
-  }).catch(error => {
-    setStatus(error.message || 'Unable to load timetable data.', true);
+
+    if (currentTeacher) teacherSelect.value = currentTeacher;
+    if (currentDept) departmentSelect.value = currentDept;
+    if (currentRoom) classroomSelect.value = currentRoom;
+  }
+
+  loadReferenceOptions()
+    .then(loadEntries)
+    .catch(error => {
+      setStatus(error.message || 'Unable to load timetable data.', true);
+    });
+
+  window.addEventListener('campusspace:data-changed', (event) => {
+    if (['teacher', 'department', 'classroom'].includes(event.detail?.type)) {
+      loadReferenceOptions().then(renderEntries).catch(() => {});
+    }
   });
 });

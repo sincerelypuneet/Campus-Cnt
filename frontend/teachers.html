@@ -74,7 +74,20 @@
         <label>Full Name<input type="text" name="fullName" required /></label>
         <label>Email<input type="email" name="email" required /></label>
         <label>Contact Number<input type="text" name="contactNumber" /></label>
-        <label>Department<select name="departmentId" id="dept-select" required></select></label>
+        <div class="inline-create-field" data-inline-dept>
+          <label for="dept-select">Department</label>
+          <div class="select-with-add">
+            <select name="departmentId" id="dept-select" required></select>
+            <button type="button" class="button button--quiet inline-add-toggle" data-add-dept-toggle aria-expanded="false">+ New</button>
+          </div>
+          <div class="inline-add-box" data-add-dept-box hidden>
+            <div class="inline-add-row">
+              <input type="text" data-add-dept-input placeholder="New department name" maxlength="120" aria-label="New department name" />
+              <button type="button" class="action-btn" data-add-dept-save>Add</button>
+            </div>
+            <p class="inline-add-error" data-add-dept-error role="alert"></p>
+          </div>
+        </div>
         <label>Designation<input type="text" name="designation" required /></label>
         <label>Subjects Taught (comma‑separated IDs)<input type="text" name="subjectsTaught" /></label>
         <label>Assigned Classrooms (comma‑separated IDs)<input type="text" name="assignedClassrooms" /></label>
@@ -85,6 +98,7 @@
     </div>
   </div>
 
+  <script src="admin-quick-create.js"></script>
   <script src="admin.js"></script>
   <script src="teachers.js"></script>
 </body>

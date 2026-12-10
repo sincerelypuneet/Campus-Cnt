@@ -30,7 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           const fallback = modal.id === 'teacher-modal'
             ? document.getElementById('add-teacher-btn')
-            : document.getElementById('add-entry');
+            : modal.id === 'classroom-modal'
+              ? document.getElementById('create-classroom')
+              : document.getElementById('add-entry');
           if (fallback) fallback.focus();
         }
       }
@@ -145,60 +147,66 @@ document.addEventListener('DOMContentLoaded', () => {
   const email = document.getElementById('user-email');
   const statsGrid = document.getElementById('stats-grid');
   if (!statsGrid) return;
-  statsGrid.setAttribute('aria-busy', 'true');
-  fetch('/api/admin/stats', { credentials: 'same-origin' })
-    .then(async response => {
-      if (response.status === 401 || response.status === 403) {
-        window.location.replace('login.html');
-        return null;
-      }
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || `Request failed (${response.status})`);
-      return result;
-    })
-    .then(stats => {
-      if (!stats) return;
-      const labels = [
-        ['totalTeachers', 'Teachers'],
-        ['totalStudents', 'Students'],
-        ['totalClassrooms', 'Classrooms'],
-        ['totalLaboratories', 'Laboratories'],
-      ];
-      statsGrid.replaceChildren(...labels.map(([key, label]) => {
-        const card = document.createElement('div');
-        card.className = 'stat-card';
-        const value = document.createElement('div');
-        value.className = 'value';
-        value.textContent = stats[key] ?? 0;
-        const caption = document.createElement('div');
-        caption.className = 'label';
-        caption.textContent = label;
-        card.append(value, caption);
-        return card;
-      }));
-      statsGrid.setAttribute('aria-busy', 'false');
-      if (stats.email && email) email.textContent = stats.email;
-      const list = document.getElementById('timetable-list');
-      const timetableItems = (stats.todaysClasses || []).map(entry => {
-        const item = document.createElement('li');
-        item.textContent = `${entry.startTime || ''} ${entry.subjectName || 'Scheduled class'}${entry.classroomNumber ? ` · Room ${entry.classroomNumber}` : ''}`;
-        return item;
+
+  function loadStats() {
+    statsGrid.setAttribute('aria-busy', 'true');
+    fetch('/api/admin/stats', { credentials: 'same-origin' })
+      .then(async response => {
+        if (response.status === 401 || response.status === 403) {
+          window.location.replace('login.html');
+          return null;
+        }
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || `Request failed (${response.status})`);
+        return result;
+      })
+      .then(stats => {
+        if (!stats) return;
+        const labels = [
+          ['totalTeachers', 'Teachers'],
+          ['totalStudents', 'Students'],
+          ['totalClassrooms', 'Classrooms'],
+          ['totalLaboratories', 'Laboratories'],
+        ];
+        statsGrid.replaceChildren(...labels.map(([key, label]) => {
+          const card = document.createElement('div');
+          card.className = 'stat-card';
+          const value = document.createElement('div');
+          value.className = 'value';
+          value.textContent = stats[key] ?? 0;
+          const caption = document.createElement('div');
+          caption.className = 'label';
+          caption.textContent = label;
+          card.append(value, caption);
+          return card;
+        }));
+        statsGrid.setAttribute('aria-busy', 'false');
+        if (stats.email && email) email.textContent = stats.email;
+        const list = document.getElementById('timetable-list');
+        const timetableItems = (stats.todaysClasses || []).map(entry => {
+          const item = document.createElement('li');
+          item.textContent = `${entry.startTime || ''} ${entry.subjectName || 'Scheduled class'}${entry.classroomNumber ? ` · Room ${entry.classroomNumber}` : ''}`;
+          return item;
+        });
+        if (timetableItems.length === 0) {
+          const emptyState = document.createElement('li');
+          emptyState.className = 'dashboard-state';
+          emptyState.textContent = 'No classes are scheduled for today.';
+          timetableItems.push(emptyState);
+        }
+        list.replaceChildren(...timetableItems);
+      })
+      .catch(error => {
+        console.error('Unable to load admin dashboard:', error);
+        statsGrid.setAttribute('aria-busy', 'false');
+        const errorState = document.createElement('p');
+        errorState.className = 'dashboard-state dashboard-state--error';
+        errorState.setAttribute('role', 'alert');
+        errorState.textContent = 'Dashboard data could not be loaded. Please refresh to try again.';
+        statsGrid.replaceChildren(errorState);
       });
-      if (timetableItems.length === 0) {
-        const emptyState = document.createElement('li');
-        emptyState.className = 'dashboard-state';
-        emptyState.textContent = 'No classes are scheduled for today.';
-        timetableItems.push(emptyState);
-      }
-      list.replaceChildren(...timetableItems);
-    })
-    .catch(error => {
-      console.error('Unable to load admin dashboard:', error);
-      statsGrid.setAttribute('aria-busy', 'false');
-      const errorState = document.createElement('p');
-      errorState.className = 'dashboard-state dashboard-state--error';
-      errorState.setAttribute('role', 'alert');
-      errorState.textContent = 'Dashboard data could not be loaded. Please refresh to try again.';
-      statsGrid.replaceChildren(errorState);
-    });
+  }
+
+  loadStats();
+  window.addEventListener('campusspace:data-changed', loadStats);
 });

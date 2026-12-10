@@ -115,7 +115,10 @@
           <section class="management-card">
             <h2>Add a timetable entry</h2>
             <p>Schedule a teacher, subject, classroom, and time slot.</p>
-            <button id="add-entry" class="action-btn"><i class="fas fa-plus"></i> Add Entry</button>
+            <div class="admin-lab-actions">
+              <button id="add-entry" class="action-btn"><i class="fas fa-plus"></i> Add Entry</button>
+              <button id="timetable-create-classroom" type="button" class="button button--quiet"><i class="fas fa-plus"></i> Create Classroom</button>
+            </div>
           </section>
           <section class="management-card">
             <h2>Timetable view</h2>
@@ -259,7 +262,20 @@
             <label>Full Name<input type="text" name="fullName" required /></label>
             <label>Email<input type="email" name="email" required /></label>
             <label>Contact Number<input type="text" name="contactNumber" /></label>
-            <label>Department<select name="departmentId" id="dept-select" required></select></label>
+            <div class="inline-create-field" data-inline-dept>
+              <label for="dept-select">Department</label>
+              <div class="select-with-add">
+                <select name="departmentId" id="dept-select" required></select>
+                <button type="button" class="button button--quiet inline-add-toggle" data-add-dept-toggle aria-expanded="false">+ New</button>
+              </div>
+              <div class="inline-add-box" data-add-dept-box hidden>
+                <div class="inline-add-row">
+                  <input type="text" data-add-dept-input placeholder="New department name" maxlength="120" aria-label="New department name" />
+                  <button type="button" class="action-btn" data-add-dept-save>Add</button>
+                </div>
+                <p class="inline-add-error" data-add-dept-error role="alert"></p>
+              </div>
+            </div>
             <label>Designation<input type="text" name="designation" required /></label>
             <label>Subjects Taught (comma-separated IDs)<input type="text" name="subjectsTaught" /></label>
             <label>Assigned Classrooms (comma-separated IDs)<input type="text" name="assignedClassrooms" /></label>
@@ -278,7 +294,20 @@
             <label>Teacher<select name="teacherId" id="teacher-select" required></select></label>
             <label>Subject Name<input type="text" name="subjectName" required /></label>
             <label>Subject Code<input type="text" name="subjectCode" required /></label>
-            <label>Department<select name="departmentId" id="timetable-dept-select" required></select></label>
+            <div class="inline-create-field" data-inline-dept>
+              <label for="timetable-dept-select">Department</label>
+              <div class="select-with-add">
+                <select name="departmentId" id="timetable-dept-select" required></select>
+                <button type="button" class="button button--quiet inline-add-toggle" data-add-dept-toggle aria-expanded="false">+ New</button>
+              </div>
+              <div class="inline-add-box" data-add-dept-box hidden>
+                <div class="inline-add-row">
+                  <input type="text" data-add-dept-input placeholder="New department name" maxlength="120" aria-label="New department name" />
+                  <button type="button" class="action-btn" data-add-dept-save>Add</button>
+                </div>
+                <p class="inline-add-error" data-add-dept-error role="alert"></p>
+              </div>
+            </div>
             <label>Class / Semester<input type="text" name="classOrSemester" required /></label>
             <label>Section<input type="text" name="section" required /></label>
             <label>Day<select name="day" required>
@@ -294,9 +323,41 @@
             <label>End Time<input type="time" name="endTime" required /></label>
             <label>Building<input type="text" name="building" required /></label>
             <label>Floor<input type="text" name="floor" /></label>
-            <label>Classroom<select name="classroomId" id="classroom-select" required></select></label>
+            <div class="inline-create-field" data-inline-classroom>
+              <label for="classroom-select">Classroom</label>
+              <div class="select-with-add">
+                <select name="classroomId" id="classroom-select" required></select>
+                <button type="button" class="button button--quiet inline-add-toggle" data-add-room-toggle aria-expanded="false">+ New</button>
+              </div>
+              <div class="inline-add-box" data-add-room-box hidden>
+                <div class="inline-add-grid">
+                  <input type="text" data-add-room-name placeholder="Room name / no." maxlength="120" aria-label="New classroom name" />
+                  <input type="text" data-add-room-building placeholder="Building" maxlength="120" aria-label="New classroom building" />
+                  <input type="number" data-add-room-capacity min="1" max="10000" value="40" aria-label="Seating capacity" />
+                  <button type="button" class="action-btn" data-add-room-save>Add</button>
+                </div>
+                <p class="inline-add-error" data-add-room-error role="alert"></p>
+              </div>
+            </div>
             <label>Classroom Number<input type="text" name="classroomNumber" required /></label>
             <button type="submit" class="action-btn">Save</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal" id="classroom-modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="classroom-modal-title" tabindex="-1">
+          <button type="button" class="close" id="classroom-modal-close" aria-label="Close">&times;</button>
+          <h2 id="classroom-modal-title">Create Classroom</h2>
+          <form id="classroom-form">
+            <label>Room Name / Number<input type="text" name="name" maxlength="120" placeholder="e.g. Room 101" required /></label>
+            <label>Building<input type="text" name="building" maxlength="120" placeholder="e.g. Main Block" required /></label>
+            <label>Floor<input type="text" name="floor" maxlength="40" placeholder="e.g. 1" /></label>
+            <label>Seating Capacity<input type="number" name="capacity" min="1" max="10000" value="40" required /></label>
+            <label>Room Type<input type="text" name="roomType" maxlength="80" value="Classroom" placeholder="e.g. Lecture Hall" /></label>
+            <label>Facilities (comma-separated)<input type="text" name="facilities" placeholder="e.g. Projector, Whiteboard, AC" /></label>
+            <p class="inline-add-error admin-lab-wide" id="classroom-modal-message" role="alert"></p>
+            <button type="submit" class="action-btn">Save Classroom</button>
           </form>
         </div>
       </div>
@@ -304,6 +365,7 @@
   </div>
 
   <script src="campus-map.js"></script>
+  <script src="admin-quick-create.js"></script>
   <script src="admin.js"></script>
   <script src="teachers.js"></script>
   <script src="timetable.js"></script>

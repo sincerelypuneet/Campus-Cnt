@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Load departments for dropdowns and filter
   async function loadDepartments() {
+    const selectedFilter = deptFilter.value;
+    const selectedModal = deptSelect.dataset.pendingValue || deptSelect.value;
+    delete deptSelect.dataset.pendingValue;
     const deps = await fetchJSON('/api/admin/departments');
     deptFilter.innerHTML = '<option value="">All Departments</option>';
     deptSelect.innerHTML = '<option value="">Select Department</option>';
@@ -33,6 +36,8 @@ document.addEventListener('DOMContentLoaded', () => {
       deptFilter.appendChild(opt.cloneNode(true));
       deptSelect.appendChild(opt);
     });
+    if (selectedFilter) deptFilter.value = selectedFilter;
+    if (selectedModal) deptSelect.value = selectedModal;
   }
 
   // Render teacher rows
@@ -158,6 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       closeModal();
       loadTeachers();
+      window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'teacher' } }));
     } catch (err) {
       alert(err.message || 'Operation failed');
     }
@@ -175,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (confirm('Are you sure you want to deactivate this teacher?')) {
         await fetchJSON(`/api/admin/teachers/${encodeURIComponent(teacher.id)}`, { method: 'DELETE' });
         await loadTeachers();
+        window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'teacher' } }));
       }
     } catch (err) {
       alert(err.message || 'Operation failed');
@@ -198,5 +205,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initial load
   loadDepartments().then(loadTeachers).catch(err => {
     console.error('Teacher management initialization failed:', err);
+  });
+
+  window.addEventListener('campusspace:data-changed', (event) => {
+    if (event.detail?.type === 'department') {
+      loadDepartments().then(loadTeachers).catch(() => {});
+    }
   });
 });

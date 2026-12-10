@@ -1,14 +1,1 @@
-[
-  {
-    "id": "38a9634c-8a28-4a6d-96bb-23ddf6a92600",
-    "email": "26ad1pu50@mitsgwl.ac.in",
-    "role": "student",
-    "salt": "af4e3492da17223bd1506678239f0551",
-    "codeHash": "c3f59e6db1705dc8a8e527294667c40708ce382cab59b299a12897aab890a9df",
-    "attempts": 0,
-    "maxAttempts": 5,
-    "consumed": false,
-    "createdAt": 1796918292272,
-    "expiresAt": 1796918892272
-  }
-]
+[]

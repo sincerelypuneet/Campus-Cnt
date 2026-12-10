@@ -15,14 +15,5 @@
     "active": true,
     "createdAt": "2026-11-17T04:37:32.125Z",
     "studentId": "6fa966ef-9dd9-4f8b-8780-2fb1d43a3197"
-  },
-  {
-    "id": "7f922328-ef40-41cf-9111-26300c8115fe",
-    "email": "admin1@campusspace.local",
-    "passwordHash": "$2b$12$PbT5o9g8B2HBNzdMO6lKbOKUYbaIUyKVgpuudbcvxNEr09gGc4cuK",
-    "role": "teacher",
-    "teacherId": "07bfde24-72d5-4531-a0c5-8a254e778743",
-    "active": true,
-    "createdAt": "2026-11-20T15:39:47.244Z"
   }
 ]

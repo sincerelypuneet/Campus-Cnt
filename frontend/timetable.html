@@ -69,7 +69,20 @@
         <label>Teacher<select name="teacherId" id="teacher-select" required></select></label>
         <label>Subject Name<input type="text" name="subjectName" required /></label>
         <label>Subject Code<input type="text" name="subjectCode" required /></label>
-        <label>Department<select name="departmentId" id="timetable-dept-select" required></select></label>
+        <div class="inline-create-field" data-inline-dept>
+          <label for="timetable-dept-select">Department</label>
+          <div class="select-with-add">
+            <select name="departmentId" id="timetable-dept-select" required></select>
+            <button type="button" class="button button--quiet inline-add-toggle" data-add-dept-toggle aria-expanded="false">+ New</button>
+          </div>
+          <div class="inline-add-box" data-add-dept-box hidden>
+            <div class="inline-add-row">
+              <input type="text" data-add-dept-input placeholder="New department name" maxlength="120" aria-label="New department name" />
+              <button type="button" class="action-btn" data-add-dept-save>Add</button>
+            </div>
+            <p class="inline-add-error" data-add-dept-error role="alert"></p>
+          </div>
+        </div>
         <label>Class / Semester<input type="text" name="classOrSemester" required /></label>
         <label>Section<input type="text" name="section" required /></label>
         <label>Day<select name="day" required>
@@ -85,12 +98,28 @@
         <label>Building<input type="text" name="building" required /></label>
         <label>Floor<input type="text" name="floor" /></label>
         <label>Classroom Number<input type="text" name="classroomNumber" required /></label>
-        <label>Classroom (select existing)<select name="classroomId" id="classroom-select" required></select></label>
+        <div class="inline-create-field" data-inline-classroom>
+          <label for="classroom-select">Classroom (select existing)</label>
+          <div class="select-with-add">
+            <select name="classroomId" id="classroom-select" required></select>
+            <button type="button" class="button button--quiet inline-add-toggle" data-add-room-toggle aria-expanded="false">+ New</button>
+          </div>
+          <div class="inline-add-box" data-add-room-box hidden>
+            <div class="inline-add-grid">
+              <input type="text" data-add-room-name placeholder="Room name / no." maxlength="120" aria-label="New classroom name" />
+              <input type="text" data-add-room-building placeholder="Building" maxlength="120" aria-label="New classroom building" />
+              <input type="number" data-add-room-capacity min="1" max="10000" value="40" aria-label="Seating capacity" />
+              <button type="button" class="action-btn" data-add-room-save>Add</button>
+            </div>
+            <p class="inline-add-error" data-add-room-error role="alert"></p>
+          </div>
+        </div>
         <button type="submit" class="action-btn">Save</button>
       </form>
     </div>
   </div>
 
+  <script src="admin-quick-create.js"></script>
   <script src="admin.js"></script>
   <script src="timetable.js"></script>
 </body>

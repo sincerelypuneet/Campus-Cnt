@@ -239,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
       createForm.reset();
       showMessage('Laboratory added.', true);
       await loadManagement();
+      window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'lab' } }));
     } catch (error) {
       showMessage(error.message || 'Could not add the laboratory.');
     } finally {
@@ -300,6 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await requestJson(url, { method: 'DELETE' });
       showMessage(removeComputer ? 'Computer removed.' : 'Laboratory removed.', true);
       await loadManagement();
+      if (removeLab) window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'lab' } }));
     } catch (error) {
       showMessage(error.message || 'Could not remove this resource.');
       button.disabled = false;
@@ -324,4 +326,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   loadManagement().catch((error) => showMessage(error.message || 'Could not load computer laboratory management.'));
+
+  window.addEventListener('campusspace:data-changed', (event) => {
+    if (event.detail?.type === 'classroom') {
+      loadManagement().catch(() => {});
+    }
+  });
 });
