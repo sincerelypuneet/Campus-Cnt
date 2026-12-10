@@ -325,7 +325,7 @@
         </div>
         <div style="display:grid; gap:8px;">
           <label for="hpc-purpose"><strong>Purpose of HPC Access:</strong></label>
-          <textarea id="hpc-purpose" rows="3" style="width:100%; border:1px solid #dfe4ed; border-radius:8px; padding:8px; font:inherit;" placeholder="Describe your computational project, simulation, or AI research..."></textarea>
+          <textarea id="hpc-purpose" class="textarea" rows="3" style="width:100%; padding:8px;" placeholder="Describe your computational project, simulation, or AI research..."></textarea>
         </div>
         `,
         async () => {
