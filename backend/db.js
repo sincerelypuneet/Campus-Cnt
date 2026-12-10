@@ -5,11 +5,33 @@ import path from 'path';
 import { randomUUID } from 'crypto';
 import { fileURLToPath } from 'url';
 
-const dataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'data');
+const bundledDataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'data');
+const dataDir = process.env.VERCEL ? path.join('/tmp', 'campusspace-data') : bundledDataDir;
 const pendingWrites = new Map(); // filePath -> promise chain
+let seedPromise = null;
 
-// Ensure data directory exists
-await fs.mkdir(dataDir, { recursive: true });
+async function ensureStore() {
+  if (seedPromise) return seedPromise;
+  seedPromise = (async () => {
+    await fs.mkdir(dataDir, { recursive: true });
+    if (!process.env.VERCEL) return;
+    let seedFiles = [];
+    try {
+      seedFiles = (await fs.readdir(bundledDataDir)).filter((name) => name.endsWith('.json'));
+    } catch (_) {
+      return;
+    }
+    await Promise.all(seedFiles.map(async (fileName) => {
+      const dest = path.join(dataDir, fileName);
+      try {
+        await fs.access(dest);
+      } catch {
+        await fs.copyFile(path.join(bundledDataDir, fileName), dest);
+      }
+    }));
+  })();
+  return seedPromise;
+}
 
 /** Utility: Resolve a safe file path within the data directory */
 function resolveFile(fileName) {
@@ -22,6 +44,7 @@ function resolveFile(fileName) {
 
 /** Load JSON, handling corrupted files */
 async function read(fileName) {
+  await ensureStore();
   const filePath = resolveFile(fileName);
   try {
     const raw = await fs.readFile(filePath, 'utf8');
@@ -45,6 +68,7 @@ async function read(fileName) {
 
 /** Atomic write with backup */
 async function write(fileName, data) {
+  await ensureStore();
   const filePath = resolveFile(fileName);
   const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
   const backupPath = `${filePath}.bak`;
@@ -57,7 +81,13 @@ async function write(fileName, data) {
   } catch (_) {}
 
   await fs.writeFile(tmpPath, json, 'utf8');
-  await fs.rename(tmpPath, filePath);
+  try {
+    await fs.rename(tmpPath, filePath);
+  } catch (err) {
+    if (err.code !== 'EXDEV') throw err;
+    await fs.copyFile(tmpPath, filePath);
+    await fs.unlink(tmpPath);
+  }
 }
 
 /** Queue write operations per file to avoid race conditions */

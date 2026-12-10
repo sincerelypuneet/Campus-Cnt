@@ -12,6 +12,21 @@ let testLabId;
 let testComputerId;
 let testClassroomId;
 
+function futureDateKey(daysAhead) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysAhead);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+const labMaintDate = futureDateKey(2);
+const confirmedOverlapDate = futureDateKey(3);
+const pendingOverlapDate = futureDateKey(4);
+const cancelMaintDate = futureDateKey(5);
+const classroomMaintDate = futureDateKey(6);
+
 test.before(async () => {
   server = app.listen(0);
   const { port } = server.address();
@@ -95,7 +110,7 @@ test('Admin can create maintenance for a lab computer and view it', async () => 
     type: 'lab',
     labId: testLabId,
     computerId: testComputerId,
-    date: '2026-11-25',
+    date: labMaintDate,
     startTime: '10:00',
     endTime: '12:00',
     reason: 'Screen replacement',
@@ -123,7 +138,7 @@ test('Admin can create maintenance for a lab computer and view it', async () => 
 });
 
 test('Computer under maintenance reflects status in student view and rejects bookings', async () => {
-  const slotQuery = `date=2026-11-25&startTime=10:30&endTime=11:30`;
+  const slotQuery = `date=${labMaintDate}&startTime=10:30&endTime=11:30`;
   const viewRes = await fetch(`${baseUrl}/api/student/computer-labs?${slotQuery}`, {
     headers: { Cookie: studentCookie },
   });
@@ -144,7 +159,7 @@ test('Computer under maintenance reflects status in student view and rejects boo
     body: JSON.stringify({
       labId: testLabId,
       computerId: testComputerId,
-      date: '2026-11-25',
+      date: labMaintDate,
       startTime: '10:30',
       endTime: '11:30',
     }),
@@ -159,7 +174,7 @@ test('Overlapping maintenance for the same resource is rejected with 409', async
     type: 'lab',
     labId: testLabId,
     computerId: testComputerId,
-    date: '2026-11-25',
+    date: labMaintDate,
     startTime: '11:00', // overlaps 10:00–12:00
     endTime: '13:00',
     reason: 'Duplicate check',
@@ -180,7 +195,7 @@ test('Adjacent maintenance intervals are allowed without conflict', async () => 
     type: 'lab',
     labId: testLabId,
     computerId: testComputerId,
-    date: '2026-11-25',
+    date: labMaintDate,
     startTime: '12:00', // exactly starts when previous ends
     endTime: '14:00',
     reason: 'Next phase inspection',
@@ -195,7 +210,7 @@ test('Adjacent maintenance intervals are allowed without conflict', async () => 
 });
 
 test('Maintenance cannot be scheduled over an existing confirmed reservation', async () => {
-  // First, create a confirmed booking for pc-maint-2 on 2026-11-26 14:00-15:00
+  // First, create a confirmed booking for pc-maint-2 (14:00-15:00)
   const booking = await db.add('lab_bookings.json', {
     labId: testLabId,
     labName: 'Test Maintenance Lab',
@@ -205,7 +220,7 @@ test('Maintenance cannot be scheduled over an existing confirmed reservation', a
     userId: 'some-user',
     studentId: 'CS26-001',
     studentName: 'Alex Morgan',
-    date: '2026-11-26',
+    date: confirmedOverlapDate,
     startTime: '14:00',
     endTime: '15:00',
     status: 'confirmed',
@@ -221,7 +236,7 @@ test('Maintenance cannot be scheduled over an existing confirmed reservation', a
         type: 'lab',
         labId: testLabId,
         computerId: 'pc-maint-2',
-        date: '2026-11-26',
+        date: confirmedOverlapDate,
         startTime: '14:30',
         endTime: '16:00',
         reason: 'Network wiring',
@@ -243,7 +258,7 @@ test('Pending reservations do not block maintenance scheduling', async () => {
     userId: 'some-user',
     studentId: 'CS26-001',
     studentName: 'Alex Morgan',
-    date: '2026-11-27',
+    date: pendingOverlapDate,
     startTime: '09:00',
     endTime: '10:00',
     status: 'pending',
@@ -258,7 +273,7 @@ test('Pending reservations do not block maintenance scheduling', async () => {
         type: 'lab',
         labId: testLabId,
         computerId: 'all',
-        date: '2026-11-27',
+        date: pendingOverlapDate,
         startTime: '09:00',
         endTime: '11:00',
         reason: 'Entire lab deep clean',
@@ -279,7 +294,7 @@ test('Admin can cancel maintenance and restore availability', async () => {
       type: 'lab',
       labId: testLabId,
       computerId: 'pc-maint-2',
-      date: '2026-11-28',
+      date: cancelMaintDate,
       startTime: '10:00',
       endTime: '11:00',
       reason: 'Temporary test',
@@ -296,9 +311,10 @@ test('Admin can cancel maintenance and restore availability', async () => {
   assert.equal(cancelRes.status, 200);
 
   // Verify availability is restored
-  const viewRes = await fetch(`${baseUrl}/api/student/computer-labs?date=2026-11-28&startTime=10:00&endTime=11:00`, {
+  const viewRes = await fetch(`${baseUrl}/api/student/computer-labs?date=${cancelMaintDate}&startTime=10:00&endTime=11:00`, {
     headers: { Cookie: studentCookie },
   });
+  assert.equal(viewRes.status, 200);
   const viewData = await viewRes.json();
   const lab = viewData.labs.find((l) => l.id === testLabId);
   const pc = lab.computers.find((c) => c.id === 'pc-maint-2');
@@ -312,7 +328,7 @@ test('Admin can create classroom maintenance and it excludes classroom from stud
     body: JSON.stringify({
       type: 'classroom',
       classroomId: testClassroomId,
-      date: '2026-11-29',
+      date: classroomMaintDate,
       startTime: '09:00',
       endTime: '11:00',
       reason: 'A/C maintenance',
@@ -325,7 +341,7 @@ test('Admin can create classroom maintenance and it excludes classroom from stud
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
     body: JSON.stringify({
-      date: '2026-11-29',
+      date: classroomMaintDate,
       startTime: '09:30',
       endTime: '10:30',
       minCapacity: 10,
@@ -344,7 +360,7 @@ test('Validation rejects invalid dates and times with 400', async () => {
     body: JSON.stringify({
       type: 'classroom',
       classroomId: testClassroomId,
-      date: '2026-11-29',
+      date: classroomMaintDate,
       startTime: '12:00',
       endTime: '10:00', // End before start
       reason: 'Invalid time test',

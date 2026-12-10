@@ -53,6 +53,12 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'change_this_secret';
 const JWT_EXPIRES_IN = '2h';
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: 'lax',
+  path: '/',
+  secure: Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production',
+};
 
 app.use(express.json());
 app.use(cookieParser());
@@ -323,7 +329,7 @@ app.post('/api/login', async (req, res) => {
     return res.status(401).json({ message: 'Invalid credentials' });
   }
   const token = generateToken({ id: user.id, role: user.role, email: user.email });
-  res.cookie('token', token, { httpOnly: true, sameSite: 'lax' });
+  res.cookie('token', token, cookieOptions);
   res.json({ message: 'Login successful', role: user.role, email: user.email });
 });
 
@@ -334,7 +340,7 @@ app.get('/api/auth/me', authenticate, (req, res) => {
 
 /** Logout endpoint */
 app.post('/api/logout', (req, res) => {
-  res.clearCookie('token');
+  res.clearCookie('token', cookieOptions);
   res.json({ message: 'Logged out' });
 });
 

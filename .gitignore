@@ -6,3 +6,4 @@ npm-debug.log*
 *.tmp
 backend/data/*.tmp
 backend/database/data/*.tmp
+.vercel
