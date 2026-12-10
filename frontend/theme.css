@@ -1086,12 +1086,6 @@ body > .theme-toggle {
   margin-left: auto;
 }
 
-.landing-map-bar {
-  display: flex;
-  justify-content: center;
-  margin-top: 1.5rem;
-}
-
 /* Campus Map (MITS Gwalior / UniMap) */
 .campus-map-stack {
   display: grid;
