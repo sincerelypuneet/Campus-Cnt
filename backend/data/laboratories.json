@@ -1,1 +1,1538 @@
-[]
+[
+  {
+    "id": "70008b8f-3f6c-44f9-b635-9ac8fc30bfd6",
+    "name": "M007 – CIoT Lab",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "AI Building",
+    "floor": 0,
+    "room": "M007",
+    "roomNumber": "M007",
+    "capacity": 30,
+    "description": "M007 – CIoT Lab in AI Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "PCs",
+      "IoT Sensor Kits",
+      "Raspberry Pi",
+      "Arduino",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-m007-01",
+        "name": "M007-PC-01",
+        "specs": "Intel i5, 16GB RAM, IoT Kits",
+        "active": true
+      },
+      {
+        "id": "pc-m007-02",
+        "name": "M007-PC-02",
+        "specs": "Intel i5, 16GB RAM, IoT Kits",
+        "active": true
+      },
+      {
+        "id": "pc-m007-03",
+        "name": "M007-PC-03",
+        "specs": "Intel i5, 16GB RAM, IoT Kits",
+        "active": true
+      },
+      {
+        "id": "pc-m007-04",
+        "name": "M007-PC-04",
+        "specs": "Intel i5, 16GB RAM, IoT Kits",
+        "active": true
+      },
+      {
+        "id": "pc-m007-05",
+        "name": "M007-PC-05",
+        "specs": "Intel i5, 16GB RAM, IoT Kits",
+        "active": true
+      },
+      {
+        "id": "pc-m007-06",
+        "name": "M007-PC-06",
+        "specs": "Intel i5, 16GB RAM, IoT Kits",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "9858c7d3-38d8-4998-9f1b-1cc7a4425181",
+    "name": "Workshops",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Campus",
+    "floor": 0,
+    "room": "Workshops",
+    "roomNumber": "Workshops",
+    "capacity": 30,
+    "description": "Workshops in Campus (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Mechanical Workshop Machinery",
+      "Carpentry & Fitting Benches",
+      "Welding Tools"
+    ],
+    "computers": [
+      {
+        "id": "pc-wksp-01",
+        "name": "WKSP-PC-01",
+        "specs": "CAD / Workshop Control Terminal",
+        "active": true
+      },
+      {
+        "id": "pc-wksp-02",
+        "name": "WKSP-PC-02",
+        "specs": "CAD / Workshop Control Terminal",
+        "active": true
+      },
+      {
+        "id": "pc-wksp-03",
+        "name": "WKSP-PC-03",
+        "specs": "CAD / Workshop Control Terminal",
+        "active": true
+      },
+      {
+        "id": "pc-wksp-04",
+        "name": "WKSP-PC-04",
+        "specs": "CAD / Workshop Control Terminal",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "93e35df4-4e7c-4702-801b-fa60c16f44a2",
+    "name": "Dynamics & Machine Lab",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "Dynamics Lab",
+    "roomNumber": "Dynamics Lab",
+    "capacity": 30,
+    "description": "Dynamics & Machine Lab in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Vibration Rigs",
+      "Balancing Apparatus",
+      "Gyroscope Setup"
+    ],
+    "computers": [
+      {
+        "id": "pc-dyn-01",
+        "name": "DYN-PC-01",
+        "specs": "Lab Acquisition PC",
+        "active": true
+      },
+      {
+        "id": "pc-dyn-02",
+        "name": "DYN-PC-02",
+        "specs": "Lab Acquisition PC",
+        "active": true
+      },
+      {
+        "id": "pc-dyn-03",
+        "name": "DYN-PC-03",
+        "specs": "Lab Acquisition PC",
+        "active": true
+      },
+      {
+        "id": "pc-dyn-04",
+        "name": "DYN-PC-04",
+        "specs": "Lab Acquisition PC",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "86eccc9c-a489-46f4-a2e1-247e7f4836e6",
+    "name": "IC Lab",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "IC Lab",
+    "roomNumber": "IC Lab",
+    "capacity": 30,
+    "description": "IC Lab in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "IC Trainers",
+      "Oscilloscopes",
+      "Signal Generators"
+    ],
+    "computers": [
+      {
+        "id": "pc-ic-01",
+        "name": "IC-PC-01",
+        "specs": "Embedded Test Bench",
+        "active": true
+      },
+      {
+        "id": "pc-ic-02",
+        "name": "IC-PC-02",
+        "specs": "Embedded Test Bench",
+        "active": true
+      },
+      {
+        "id": "pc-ic-03",
+        "name": "IC-PC-03",
+        "specs": "Embedded Test Bench",
+        "active": true
+      },
+      {
+        "id": "pc-ic-04",
+        "name": "IC-PC-04",
+        "specs": "Embedded Test Bench",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "7672f52a-6790-438a-b5e6-85156d62ef18",
+    "name": "J005 – BEEE Lab",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "J005",
+    "roomNumber": "J005",
+    "capacity": 30,
+    "description": "J005 – BEEE Lab in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Electrical Benches",
+      "Multimeters",
+      "Oscilloscopes",
+      "Power Supplies"
+    ],
+    "computers": [
+      {
+        "id": "pc-j005-01",
+        "name": "J005-PC-01",
+        "specs": "DAQ Workstation, Intel i5",
+        "active": true
+      },
+      {
+        "id": "pc-j005-02",
+        "name": "J005-PC-02",
+        "specs": "DAQ Workstation, Intel i5",
+        "active": true
+      },
+      {
+        "id": "pc-j005-03",
+        "name": "J005-PC-03",
+        "specs": "DAQ Workstation, Intel i5",
+        "active": true
+      },
+      {
+        "id": "pc-j005-04",
+        "name": "J005-PC-04",
+        "specs": "DAQ Workstation, Intel i5",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "1e808d0d-40be-4f9e-ac88-78dc49027608",
+    "name": "J012 – Fluid Mechanics & Hydraulic Machines Lab",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "J012",
+    "roomNumber": "J012",
+    "capacity": 30,
+    "description": "J012 – Fluid Mechanics & Hydraulic Machines Lab in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Hydraulic Bench",
+      "Flow Apparatus",
+      "Turbine Test Rig"
+    ],
+    "computers": [
+      {
+        "id": "pc-j012-01",
+        "name": "J012-PC-01",
+        "specs": "Simulation Terminal",
+        "active": true
+      },
+      {
+        "id": "pc-j012-02",
+        "name": "J012-PC-02",
+        "specs": "Simulation Terminal",
+        "active": true
+      },
+      {
+        "id": "pc-j012-03",
+        "name": "J012-PC-03",
+        "specs": "Simulation Terminal",
+        "active": true
+      },
+      {
+        "id": "pc-j012-04",
+        "name": "J012-PC-04",
+        "specs": "Simulation Terminal",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "b2f973b5-280a-47fc-8f76-0bf33048424c",
+    "name": "J014 – Computer Aided Design & Manufacturing Lab",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "J014",
+    "roomNumber": "J014",
+    "capacity": 30,
+    "description": "J014 – Computer Aided Design & Manufacturing Lab in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "CAD Workstations",
+      "AutoCAD / SolidWorks",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-j014-01",
+        "name": "J014-PC-01",
+        "specs": "Intel i7, 16GB RAM, CAD GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j014-02",
+        "name": "J014-PC-02",
+        "specs": "Intel i7, 16GB RAM, CAD GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j014-03",
+        "name": "J014-PC-03",
+        "specs": "Intel i7, 16GB RAM, CAD GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j014-04",
+        "name": "J014-PC-04",
+        "specs": "Intel i7, 16GB RAM, CAD GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j014-05",
+        "name": "J014-PC-05",
+        "specs": "Intel i7, 16GB RAM, CAD GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j014-06",
+        "name": "J014-PC-06",
+        "specs": "Intel i7, 16GB RAM, CAD GPU",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "a948c769-933d-430d-acb5-d95b36989dd4",
+    "name": "J022 – Environmental Engineering Lab",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "J022",
+    "roomNumber": "J022",
+    "capacity": 30,
+    "description": "J022 – Environmental Engineering Lab in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Water Quality Analyzers",
+      "Spectrophotometer",
+      "Testing Apparatus"
+    ],
+    "computers": [
+      {
+        "id": "pc-j022-01",
+        "name": "J022-PC-01",
+        "specs": "Lab Analysis PC",
+        "active": true
+      },
+      {
+        "id": "pc-j022-02",
+        "name": "J022-PC-02",
+        "specs": "Lab Analysis PC",
+        "active": true
+      },
+      {
+        "id": "pc-j022-03",
+        "name": "J022-PC-03",
+        "specs": "Lab Analysis PC",
+        "active": true
+      },
+      {
+        "id": "pc-j022-04",
+        "name": "J022-PC-04",
+        "specs": "Lab Analysis PC",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "5689e3be-e811-4f29-a25c-46c249aae176",
+    "name": "PL-1 (Programming Lab 1)",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "PL-1",
+    "roomNumber": "PL-1",
+    "capacity": 30,
+    "description": "PL-1 (Programming Lab 1) in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Desktop PCs",
+      "High-Speed LAN",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-pl1-01",
+        "name": "PL1-PC-01",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl1-02",
+        "name": "PL1-PC-02",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl1-03",
+        "name": "PL1-PC-03",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl1-04",
+        "name": "PL1-PC-04",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl1-05",
+        "name": "PL1-PC-05",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl1-06",
+        "name": "PL1-PC-06",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "e0bda993-ce2d-4bc6-b22b-a1680d775022",
+    "name": "PL-2 (Programming Lab 2)",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "PL-2",
+    "roomNumber": "PL-2",
+    "capacity": 30,
+    "description": "PL-2 (Programming Lab 2) in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Desktop PCs",
+      "High-Speed LAN",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-pl2-01",
+        "name": "PL2-PC-01",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl2-02",
+        "name": "PL2-PC-02",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl2-03",
+        "name": "PL2-PC-03",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl2-04",
+        "name": "PL2-PC-04",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl2-05",
+        "name": "PL2-PC-05",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl2-06",
+        "name": "PL2-PC-06",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "457ec5a8-7c1d-411f-b7c6-f2040a1cbcb4",
+    "name": "PL-5 (Programming Lab 5)",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "PL-5",
+    "roomNumber": "PL-5",
+    "capacity": 30,
+    "description": "PL-5 (Programming Lab 5) in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Desktop PCs",
+      "High-Speed LAN",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-pl5-01",
+        "name": "PL5-PC-01",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl5-02",
+        "name": "PL5-PC-02",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl5-03",
+        "name": "PL5-PC-03",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl5-04",
+        "name": "PL5-PC-04",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl5-05",
+        "name": "PL5-PC-05",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-pl5-06",
+        "name": "PL5-PC-06",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "661470b2-a18e-44d1-b33c-04fae0a89574",
+    "name": "Project Research Lab",
+    "category": "HPC",
+    "type": "HPC",
+    "building": "Main Building",
+    "floor": 0,
+    "room": "Project Research Lab",
+    "roomNumber": "Project Research Lab",
+    "capacity": 30,
+    "description": "Project Research Lab in Main Building (Floor 0) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Research Workstations",
+      "GPU Nodes",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-prl-01",
+        "name": "PRL-PC-01",
+        "specs": "Intel Xeon / i9, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-prl-02",
+        "name": "PRL-PC-02",
+        "specs": "Intel Xeon / i9, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-prl-03",
+        "name": "PRL-PC-03",
+        "specs": "Intel Xeon / i9, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-prl-04",
+        "name": "PRL-PC-04",
+        "specs": "Intel Xeon / i9, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-prl-05",
+        "name": "PRL-PC-05",
+        "specs": "Intel Xeon / i9, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-prl-06",
+        "name": "PRL-PC-06",
+        "specs": "Intel Xeon / i9, 32GB RAM, GPU",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "7658a54f-5032-41c1-a9ef-8211024e205b",
+    "name": "BE Lab J137",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J137",
+    "roomNumber": "J137",
+    "capacity": 30,
+    "description": "BE Lab J137 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "CROs",
+      "Breadboard Trainers",
+      "Multimeters"
+    ],
+    "computers": [
+      {
+        "id": "pc-j137-01",
+        "name": "J137-PC-01",
+        "specs": "Electronics Bench PC",
+        "active": true
+      },
+      {
+        "id": "pc-j137-02",
+        "name": "J137-PC-02",
+        "specs": "Electronics Bench PC",
+        "active": true
+      },
+      {
+        "id": "pc-j137-03",
+        "name": "J137-PC-03",
+        "specs": "Electronics Bench PC",
+        "active": true
+      },
+      {
+        "id": "pc-j137-04",
+        "name": "J137-PC-04",
+        "specs": "Electronics Bench PC",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "7ebe0097-a829-4ed8-96c3-28cbe2c1ab70",
+    "name": "Cloud Computing Lab J140",
+    "category": "HPC",
+    "type": "HPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J140",
+    "roomNumber": "J140",
+    "capacity": 30,
+    "description": "Cloud Computing Lab J140 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Cloud Workstations",
+      "Server Cluster Access",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-j140-01",
+        "name": "J140-PC-01",
+        "specs": "Intel i7, 32GB RAM, Virtualization",
+        "active": true
+      },
+      {
+        "id": "pc-j140-02",
+        "name": "J140-PC-02",
+        "specs": "Intel i7, 32GB RAM, Virtualization",
+        "active": true
+      },
+      {
+        "id": "pc-j140-03",
+        "name": "J140-PC-03",
+        "specs": "Intel i7, 32GB RAM, Virtualization",
+        "active": true
+      },
+      {
+        "id": "pc-j140-04",
+        "name": "J140-PC-04",
+        "specs": "Intel i7, 32GB RAM, Virtualization",
+        "active": true
+      },
+      {
+        "id": "pc-j140-05",
+        "name": "J140-PC-05",
+        "specs": "Intel i7, 32GB RAM, Virtualization",
+        "active": true
+      },
+      {
+        "id": "pc-j140-06",
+        "name": "J140-PC-06",
+        "specs": "Intel i7, 32GB RAM, Virtualization",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "8c8ca8df-6076-4789-83ac-cd84b460626c",
+    "name": "Computer Lab J123",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J123",
+    "roomNumber": "J123",
+    "capacity": 30,
+    "description": "Computer Lab J123 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Desktop PCs",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "computers": [
+      {
+        "id": "pc-j123-01",
+        "name": "J123-PC-01",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j123-02",
+        "name": "J123-PC-02",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j123-03",
+        "name": "J123-PC-03",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j123-04",
+        "name": "J123-PC-04",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j123-05",
+        "name": "J123-PC-05",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j123-06",
+        "name": "J123-PC-06",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "7a48ee75-162d-4acb-b2c2-57bb80025fb7",
+    "name": "Computing Lab J141",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J141",
+    "roomNumber": "J141",
+    "capacity": 30,
+    "description": "Computing Lab J141 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Desktop PCs",
+      "High-Speed LAN",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-j141-01",
+        "name": "J141-PC-01",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j141-02",
+        "name": "J141-PC-02",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j141-03",
+        "name": "J141-PC-03",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j141-04",
+        "name": "J141-PC-04",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j141-05",
+        "name": "J141-PC-05",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j141-06",
+        "name": "J141-PC-06",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "d594a58f-c700-456f-b959-13256598506c",
+    "name": "Data Science Lab J143 (PL-03)",
+    "category": "HPC",
+    "type": "HPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J143 / PL-03",
+    "roomNumber": "J143 / PL-03",
+    "capacity": 30,
+    "description": "Data Science Lab J143 (PL-03) in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Data Science Workstations",
+      "Analytics Suite",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-j143-01",
+        "name": "J143-PC-01",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j143-02",
+        "name": "J143-PC-02",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j143-03",
+        "name": "J143-PC-03",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j143-04",
+        "name": "J143-PC-04",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j143-05",
+        "name": "J143-PC-05",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j143-06",
+        "name": "J143-PC-06",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "86aa63f8-3859-4add-b4db-db9740470e5b",
+    "name": "Data Science Lab J146",
+    "category": "HPC",
+    "type": "HPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J146",
+    "roomNumber": "J146",
+    "capacity": 30,
+    "description": "Data Science Lab J146 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Data Science Workstations",
+      "Python/R Environment",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-j146-01",
+        "name": "J146-PC-01",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j146-02",
+        "name": "J146-PC-02",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j146-03",
+        "name": "J146-PC-03",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j146-04",
+        "name": "J146-PC-04",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j146-05",
+        "name": "J146-PC-05",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j146-06",
+        "name": "J146-PC-06",
+        "specs": "Intel i7, 32GB RAM, GPU",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "99a4ff8f-5982-40be-843f-7ff7aa780934",
+    "name": "Digital Circuit Lab J133",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J133",
+    "roomNumber": "J133",
+    "capacity": 30,
+    "description": "Digital Circuit Lab J133 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Digital Trainers",
+      "Logic Analyzers",
+      "FPGA Kits"
+    ],
+    "computers": [
+      {
+        "id": "pc-j133-01",
+        "name": "J133-PC-01",
+        "specs": "EDA / Simulation PC",
+        "active": true
+      },
+      {
+        "id": "pc-j133-02",
+        "name": "J133-PC-02",
+        "specs": "EDA / Simulation PC",
+        "active": true
+      },
+      {
+        "id": "pc-j133-03",
+        "name": "J133-PC-03",
+        "specs": "EDA / Simulation PC",
+        "active": true
+      },
+      {
+        "id": "pc-j133-04",
+        "name": "J133-PC-04",
+        "specs": "EDA / Simulation PC",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "9c745cd4-9803-42f4-9f78-3d783f67b3f8",
+    "name": "Hardware/Microprocessor Lab J150",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J150",
+    "roomNumber": "J150",
+    "capacity": 30,
+    "description": "Hardware/Microprocessor Lab J150 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "8085/8086 Microprocessor Kits",
+      "Embedded Boards",
+      "Oscilloscopes"
+    ],
+    "computers": [
+      {
+        "id": "pc-j150-01",
+        "name": "J150-PC-01",
+        "specs": "Embedded Programming PC",
+        "active": true
+      },
+      {
+        "id": "pc-j150-02",
+        "name": "J150-PC-02",
+        "specs": "Embedded Programming PC",
+        "active": true
+      },
+      {
+        "id": "pc-j150-03",
+        "name": "J150-PC-03",
+        "specs": "Embedded Programming PC",
+        "active": true
+      },
+      {
+        "id": "pc-j150-04",
+        "name": "J150-PC-04",
+        "specs": "Embedded Programming PC",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "cdc95787-edb0-432e-8c95-e1210a04d535",
+    "name": "Language Laboratory",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "Language Lab",
+    "roomNumber": "Language Lab",
+    "capacity": 30,
+    "description": "Language Laboratory in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Multimedia PCs",
+      "Headsets",
+      "Language Software",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-lang-01",
+        "name": "LANG-PC-01",
+        "specs": "Audio-Visual Workstation, Headsets",
+        "active": true
+      },
+      {
+        "id": "pc-lang-02",
+        "name": "LANG-PC-02",
+        "specs": "Audio-Visual Workstation, Headsets",
+        "active": true
+      },
+      {
+        "id": "pc-lang-03",
+        "name": "LANG-PC-03",
+        "specs": "Audio-Visual Workstation, Headsets",
+        "active": true
+      },
+      {
+        "id": "pc-lang-04",
+        "name": "LANG-PC-04",
+        "specs": "Audio-Visual Workstation, Headsets",
+        "active": true
+      },
+      {
+        "id": "pc-lang-05",
+        "name": "LANG-PC-05",
+        "specs": "Audio-Visual Workstation, Headsets",
+        "active": true
+      },
+      {
+        "id": "pc-lang-06",
+        "name": "LANG-PC-06",
+        "specs": "Audio-Visual Workstation, Headsets",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "6042ab46-1ce2-4fa0-aa57-5b0e4ebc1aa9",
+    "name": "Machine Learning Lab J139",
+    "category": "HPC",
+    "type": "HPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J139",
+    "roomNumber": "J139",
+    "capacity": 30,
+    "description": "Machine Learning Lab J139 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "GPU Workstations",
+      "CUDA Toolkit",
+      "Smart Board"
+    ],
+    "computers": [
+      {
+        "id": "pc-j139-01",
+        "name": "J139-PC-01",
+        "specs": "Intel i7, 32GB RAM, NVIDIA RTX GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j139-02",
+        "name": "J139-PC-02",
+        "specs": "Intel i7, 32GB RAM, NVIDIA RTX GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j139-03",
+        "name": "J139-PC-03",
+        "specs": "Intel i7, 32GB RAM, NVIDIA RTX GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j139-04",
+        "name": "J139-PC-04",
+        "specs": "Intel i7, 32GB RAM, NVIDIA RTX GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j139-05",
+        "name": "J139-PC-05",
+        "specs": "Intel i7, 32GB RAM, NVIDIA RTX GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j139-06",
+        "name": "J139-PC-06",
+        "specs": "Intel i7, 32GB RAM, NVIDIA RTX GPU",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "59666f79-364e-4721-8569-398d26109dc3",
+    "name": "Machine Learning Lab J142 (PL-04)",
+    "category": "HPC",
+    "type": "HPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J142 / PL-04",
+    "roomNumber": "J142 / PL-04",
+    "capacity": 30,
+    "description": "Machine Learning Lab J142 (PL-04) in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "GPU Workstations",
+      "ML Frameworks",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-j142-01",
+        "name": "J142-PC-01",
+        "specs": "Intel i7, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j142-02",
+        "name": "J142-PC-02",
+        "specs": "Intel i7, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j142-03",
+        "name": "J142-PC-03",
+        "specs": "Intel i7, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j142-04",
+        "name": "J142-PC-04",
+        "specs": "Intel i7, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j142-05",
+        "name": "J142-PC-05",
+        "specs": "Intel i7, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j142-06",
+        "name": "J142-PC-06",
+        "specs": "Intel i7, 32GB RAM, NVIDIA GPU",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "1261e8c0-b864-4e9f-b44f-afee28f5649b",
+    "name": "Programming Lab J144",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J144",
+    "roomNumber": "J144",
+    "capacity": 30,
+    "description": "Programming Lab J144 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Desktop PCs",
+      "Compilers & IDEs",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-j144-01",
+        "name": "J144-PC-01",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j144-02",
+        "name": "J144-PC-02",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j144-03",
+        "name": "J144-PC-03",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j144-04",
+        "name": "J144-PC-04",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j144-05",
+        "name": "J144-PC-05",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j144-06",
+        "name": "J144-PC-06",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "b15b0f94-8688-4d3c-bd1b-5127e03208a3",
+    "name": "Project Lab J148",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J148",
+    "roomNumber": "J148",
+    "capacity": 30,
+    "description": "Project Lab J148 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Desktop PCs",
+      "Project Benches",
+      "Whiteboard"
+    ],
+    "computers": [
+      {
+        "id": "pc-j148-01",
+        "name": "J148-PC-01",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j148-02",
+        "name": "J148-PC-02",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j148-03",
+        "name": "J148-PC-03",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j148-04",
+        "name": "J148-PC-04",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j148-05",
+        "name": "J148-PC-05",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j148-06",
+        "name": "J148-PC-06",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "c91187e6-4b05-4eb4-8b8e-1e053d1f16ba",
+    "name": "Research Lab J149",
+    "category": "HPC",
+    "type": "HPC",
+    "building": "Main Building",
+    "floor": 1,
+    "room": "J149",
+    "roomNumber": "J149",
+    "capacity": 30,
+    "description": "Research Lab J149 in Main Building (Floor 1) — MITS Gwalior Campus Map",
+    "equipment": [
+      "High-Performance Workstations",
+      "GPU Compute",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-j149-01",
+        "name": "J149-PC-01",
+        "specs": "Intel i9, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j149-02",
+        "name": "J149-PC-02",
+        "specs": "Intel i9, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j149-03",
+        "name": "J149-PC-03",
+        "specs": "Intel i9, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j149-04",
+        "name": "J149-PC-04",
+        "specs": "Intel i9, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j149-05",
+        "name": "J149-PC-05",
+        "specs": "Intel i9, 32GB RAM, NVIDIA GPU",
+        "active": true
+      },
+      {
+        "id": "pc-j149-06",
+        "name": "J149-PC-06",
+        "specs": "Intel i9, 32GB RAM, NVIDIA GPU",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "fae29610-22ab-4201-8a5a-8fc01c92d69a",
+    "name": "Communication Lab J202",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 2,
+    "room": "J202",
+    "roomNumber": "J202",
+    "capacity": 30,
+    "description": "Communication Lab J202 in Main Building (Floor 2) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Communication Trainers",
+      "Spectrum Analyzer",
+      "Oscilloscopes"
+    ],
+    "computers": [
+      {
+        "id": "pc-j202-01",
+        "name": "J202-PC-01",
+        "specs": "Signal Simulation PC",
+        "active": true
+      },
+      {
+        "id": "pc-j202-02",
+        "name": "J202-PC-02",
+        "specs": "Signal Simulation PC",
+        "active": true
+      },
+      {
+        "id": "pc-j202-03",
+        "name": "J202-PC-03",
+        "specs": "Signal Simulation PC",
+        "active": true
+      },
+      {
+        "id": "pc-j202-04",
+        "name": "J202-PC-04",
+        "specs": "Signal Simulation PC",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "69983474-e188-431b-9415-c11cf4c65c0c",
+    "name": "Computer Lab J208",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 2,
+    "room": "J208",
+    "roomNumber": "J208",
+    "capacity": 30,
+    "description": "Computer Lab J208 in Main Building (Floor 2) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Desktop PCs",
+      "High-Speed LAN",
+      "Projector"
+    ],
+    "computers": [
+      {
+        "id": "pc-j208-01",
+        "name": "J208-PC-01",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j208-02",
+        "name": "J208-PC-02",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j208-03",
+        "name": "J208-PC-03",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j208-04",
+        "name": "J208-PC-04",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j208-05",
+        "name": "J208-PC-05",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j208-06",
+        "name": "J208-PC-06",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "420e3e37-4968-4fe7-90b2-42727477c9e6",
+    "name": "Project Lab J204",
+    "category": "LPC",
+    "type": "LPC",
+    "building": "Main Building",
+    "floor": 2,
+    "room": "J204",
+    "roomNumber": "J204",
+    "capacity": 30,
+    "description": "Project Lab J204 in Main Building (Floor 2) — MITS Gwalior Campus Map",
+    "equipment": [
+      "Desktop PCs",
+      "Project Hardware Kits"
+    ],
+    "computers": [
+      {
+        "id": "pc-j204-01",
+        "name": "J204-PC-01",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j204-02",
+        "name": "J204-PC-02",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j204-03",
+        "name": "J204-PC-03",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j204-04",
+        "name": "J204-PC-04",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j204-05",
+        "name": "J204-PC-05",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      },
+      {
+        "id": "pc-j204-06",
+        "name": "J204-PC-06",
+        "specs": "Intel i5, 16GB RAM",
+        "active": true
+      }
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  }
+]

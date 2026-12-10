@@ -1,1 +1,1921 @@
-[]
+[
+  {
+    "id": "507e33ca-7845-42e5-bbde-5390b330174a",
+    "name": "M001",
+    "roomNumber": "M001",
+    "classroomNumber": "M001",
+    "building": "AI Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "7d74ff74-69bc-4fba-b959-cc6d3390aa05",
+    "name": "M002",
+    "roomNumber": "M002",
+    "classroomNumber": "M002",
+    "building": "AI Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "6db50a52-65be-4af7-b1c1-1ad783af59c8",
+    "name": "M003",
+    "roomNumber": "M003",
+    "classroomNumber": "M003",
+    "building": "AI Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "e50ca92e-bb9e-498a-ac8c-a47966240b79",
+    "name": "M004",
+    "roomNumber": "M004",
+    "classroomNumber": "M004",
+    "building": "AI Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "c889a70c-9279-43b2-a604-220bb036b1a2",
+    "name": "M005",
+    "roomNumber": "M005",
+    "classroomNumber": "M005",
+    "building": "AI Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "name": "M101",
+    "roomNumber": "M101",
+    "classroomNumber": "M101",
+    "building": "AI Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "f068dfad-32b3-4039-8ad8-b9aa182d6d88",
+    "name": "M102",
+    "roomNumber": "M102",
+    "classroomNumber": "M102",
+    "building": "AI Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "212bb219-93a2-4b80-af2f-705c4990748a",
+    "name": "M103",
+    "roomNumber": "M103",
+    "classroomNumber": "M103",
+    "building": "AI Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "56ed9f1d-e220-444b-ba9b-c71978601e2c",
+    "name": "M104",
+    "roomNumber": "M104",
+    "classroomNumber": "M104",
+    "building": "AI Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "d2890111-68f4-4016-a84e-9242845211c3",
+    "name": "M105",
+    "roomNumber": "M105",
+    "classroomNumber": "M105",
+    "building": "AI Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "name": "M201",
+    "roomNumber": "M201",
+    "classroomNumber": "M201",
+    "building": "AI Building",
+    "floor": "2",
+    "floorNumber": 2,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "name": "M202",
+    "roomNumber": "M202",
+    "classroomNumber": "M202",
+    "building": "AI Building",
+    "floor": "2",
+    "floorNumber": 2,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "name": "M203",
+    "roomNumber": "M203",
+    "classroomNumber": "M203",
+    "building": "AI Building",
+    "floor": "2",
+    "floorNumber": 2,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "0ecfdaff-dd36-44c3-b843-38e637424f53",
+    "name": "M204",
+    "roomNumber": "M204",
+    "classroomNumber": "M204",
+    "building": "AI Building",
+    "floor": "2",
+    "floorNumber": 2,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "06ed1421-3693-4510-9720-16743e13886e",
+    "name": "M205",
+    "roomNumber": "M205",
+    "classroomNumber": "M205",
+    "building": "AI Building",
+    "floor": "2",
+    "floorNumber": 2,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "5d772cf2-48e9-4602-bd76-c32faf1826ae",
+    "name": "Room 003",
+    "roomNumber": "003",
+    "classroomNumber": "003",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "a183f51d-70dc-4f06-a029-8b8c105d14f8",
+    "name": "Room 004",
+    "roomNumber": "004",
+    "classroomNumber": "004",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "be37c383-5edf-4835-80f5-47a96ca839a9",
+    "name": "J001 – Conclave Centre",
+    "roomNumber": "J001",
+    "classroomNumber": "J001",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 150,
+    "seatingCapacity": 150,
+    "roomType": "Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Audio-Visual System",
+      "Stage & Podium",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Audio-Visual System",
+      "Stage & Podium",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "e5d3308c-1ced-4150-909c-20e6e394da66",
+    "name": "J002 – SH-1",
+    "roomNumber": "J002",
+    "classroomNumber": "J002",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "name": "J003 – SH-2",
+    "roomNumber": "J003",
+    "classroomNumber": "J003",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "2c81f656-f6ad-484b-9c60-a287e6fc8cc6",
+    "name": "J004 – SH-3",
+    "roomNumber": "J004",
+    "classroomNumber": "J004",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "58645a8f-90e9-43a4-bb1a-69093f6931d8",
+    "name": "J006",
+    "roomNumber": "J006",
+    "classroomNumber": "J006",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "6dfe5dd0-a4d0-495f-90b1-e4e11bb71ea7",
+    "name": "J008",
+    "roomNumber": "J008",
+    "classroomNumber": "J008",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "f5a22afe-2909-400c-b01a-18b762b56d2d",
+    "name": "J009",
+    "roomNumber": "J009",
+    "classroomNumber": "J009",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "007c1f8e-06a3-4c71-9d5d-2c699715cc71",
+    "name": "J010 – SH-4",
+    "roomNumber": "J010",
+    "classroomNumber": "J010",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "48c776da-f3e7-405b-887e-bfd638c47d0a",
+    "name": "J013",
+    "roomNumber": "J013",
+    "classroomNumber": "J013",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "1b807962-cd1e-472d-9e58-fabcd899f5d6",
+    "name": "J023 – SH-5",
+    "roomNumber": "J023",
+    "classroomNumber": "J023",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "53c3739c-1a8f-488a-921c-4e34267d4cea",
+    "name": "J024",
+    "roomNumber": "J024",
+    "classroomNumber": "J024",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "d910ee9c-cc91-46b2-b66a-9fd7ce265083",
+    "name": "J026",
+    "roomNumber": "J026",
+    "classroomNumber": "J026",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "030fee5c-ef00-4616-85cc-3e5fc1dce4a7",
+    "name": "J028",
+    "roomNumber": "J028",
+    "classroomNumber": "J028",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "79f70103-2361-4523-b5bf-aafe842f0574",
+    "name": "J031",
+    "roomNumber": "J031",
+    "classroomNumber": "J031",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "1f23b2a8-d14f-4b26-9725-65ee12657c20",
+    "name": "J036",
+    "roomNumber": "J036",
+    "classroomNumber": "J036",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "b106e5e2-a4b0-44e4-96e3-4a8a58417353",
+    "name": "J038 – Studio-2",
+    "roomNumber": "J038",
+    "classroomNumber": "J038",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 45,
+    "seatingCapacity": 45,
+    "roomType": "Architecture Studio",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "30f57c0f-71d8-4bfd-b4b9-c75f174b44b8",
+    "name": "J039 – Studio-1",
+    "roomNumber": "J039",
+    "classroomNumber": "J039",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 45,
+    "seatingCapacity": 45,
+    "roomType": "Architecture Studio",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "07a8be3c-a59d-460f-9756-2e241bb08167",
+    "name": "J040",
+    "roomNumber": "J040",
+    "classroomNumber": "J040",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "776b3bcc-3ad2-4f36-9a7a-e23d2a1f7957",
+    "name": "J042 – Studio-5",
+    "roomNumber": "J042",
+    "classroomNumber": "J042",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 45,
+    "seatingCapacity": 45,
+    "roomType": "Architecture Studio",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "5b6f3b77-73ba-4053-a8c9-db13d1eb5c8c",
+    "name": "J044 – Studio-4",
+    "roomNumber": "J044",
+    "classroomNumber": "J044",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 45,
+    "seatingCapacity": 45,
+    "roomType": "Architecture Studio",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "4fac825f-0a20-47f3-afae-0b0ff614e1ff",
+    "name": "J045 – Studio-3",
+    "roomNumber": "J045",
+    "classroomNumber": "J045",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 45,
+    "seatingCapacity": 45,
+    "roomType": "Architecture Studio",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Drafting Tables",
+      "Pin-up Boards",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "f2132c5f-25c8-4d76-aad8-bb7a87ce74fd",
+    "name": "LT-1 (Lecture Theatre 1)",
+    "roomNumber": "LT-1",
+    "classroomNumber": "LT-1",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 120,
+    "seatingCapacity": 120,
+    "roomType": "Lecture Theatre",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Dual Projectors",
+      "Podium & Microphone",
+      "Air Conditioning",
+      "Tiered Seating"
+    ],
+    "resources": [
+      "Dual Projectors",
+      "Podium & Microphone",
+      "Air Conditioning",
+      "Tiered Seating"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "e969595d-1f61-4d74-8657-abdd9420f9c3",
+    "name": "LT-2 (Lecture Theatre 2)",
+    "roomNumber": "LT-2",
+    "classroomNumber": "LT-2",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 120,
+    "seatingCapacity": 120,
+    "roomType": "Lecture Theatre",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Dual Projectors",
+      "Podium & Microphone",
+      "Air Conditioning",
+      "Tiered Seating"
+    ],
+    "resources": [
+      "Dual Projectors",
+      "Podium & Microphone",
+      "Air Conditioning",
+      "Tiered Seating"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "8a0461e0-1669-44f9-9b1a-d8368f10d036",
+    "name": "MOOC Center",
+    "roomNumber": "MOOC Center",
+    "classroomNumber": "MOOC Center",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Smart Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Recording Studio Setup",
+      "Smart Board",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Recording Studio Setup",
+      "Smart Board",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "c2ff6190-6f8d-4d94-8541-ea229c96e999",
+    "name": "SH-6",
+    "roomNumber": "SH-6",
+    "classroomNumber": "SH-6",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "f9149539-9a11-4847-916e-d50dd2b016ea",
+    "name": "SH-12",
+    "roomNumber": "SH-12",
+    "classroomNumber": "SH-12",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "a4d87bbb-420d-4fd7-85d1-cabbc2cc36d2",
+    "name": "Colloquium Hall J101",
+    "roomNumber": "J101",
+    "classroomNumber": "J101",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 150,
+    "seatingCapacity": 150,
+    "roomType": "Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Audio-Visual System",
+      "Stage & Podium",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Audio-Visual System",
+      "Stage & Podium",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "4b8fa2b7-dd73-47be-a809-9795760a0041",
+    "name": "SH-7 J102",
+    "roomNumber": "J102",
+    "classroomNumber": "J102",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "c8c8166b-20bd-4082-8209-406e31517a4c",
+    "name": "SH-8 J103",
+    "roomNumber": "J103",
+    "classroomNumber": "J103",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "ee7db535-9b94-453e-93c6-3f3bc4876fc8",
+    "name": "SH-9 J104",
+    "roomNumber": "J104",
+    "classroomNumber": "J104",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "93553c18-2bd3-4164-bccc-3f8bda8ee063",
+    "name": "SH-10 J105",
+    "roomNumber": "J105",
+    "classroomNumber": "J105",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "3307808e-245b-4e65-8e55-00bd7d31f002",
+    "name": "SH-11 J106",
+    "roomNumber": "J106",
+    "classroomNumber": "J106",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Seminar Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "Projector",
+      "Sound System",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "e5f00210-0b61-492d-94df-1a1003db4cf0",
+    "name": "Classroom 104 J107",
+    "roomNumber": "J107",
+    "classroomNumber": "J107",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "3ee0c047-3082-4e1f-9156-ce2c9fb06d6c",
+    "name": "Classroom 105 J108",
+    "roomNumber": "J108",
+    "classroomNumber": "J108",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "name": "Classroom 106 J109",
+    "roomNumber": "J109",
+    "classroomNumber": "J109",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "name": "Classroom 107 J110",
+    "roomNumber": "J110",
+    "classroomNumber": "J110",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "20e11b12-b138-4b55-9b81-5b9547681340",
+    "name": "Classroom 108 J111",
+    "roomNumber": "J111",
+    "classroomNumber": "J111",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "0acb51a6-b17c-4ae3-9860-c1f8824e9dcb",
+    "name": "Classroom 109 J112",
+    "roomNumber": "J112",
+    "classroomNumber": "J112",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "ea19c219-996b-431a-bf34-2c84ea69a557",
+    "name": "Classroom 110 J113",
+    "roomNumber": "J113",
+    "classroomNumber": "J113",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "0527f8c0-1599-4dfd-a547-9c47c34c2f8a",
+    "name": "Classroom 113A J115",
+    "roomNumber": "J115",
+    "classroomNumber": "J115",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "e3b223c1-1854-4768-afc3-49d119774df5",
+    "name": "Classroom 113B J116",
+    "roomNumber": "J116",
+    "classroomNumber": "J116",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "da6ed281-bd40-4768-baca-12944f91a521",
+    "name": "Classroom 114 J117",
+    "roomNumber": "J117",
+    "classroomNumber": "J117",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "c02e451c-594e-4a9d-98d5-09b75eff6c2b",
+    "name": "Classroom 115 J118",
+    "roomNumber": "J118",
+    "classroomNumber": "J118",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "205dff73-1334-4a34-bbad-1596a3706d18",
+    "name": "Classroom 119 J119",
+    "roomNumber": "J119",
+    "classroomNumber": "J119",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "3d9fd81b-5da5-4dd3-971a-0aa47d47e0ae",
+    "name": "Classroom 103A J121",
+    "roomNumber": "J121",
+    "classroomNumber": "J121",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "a6afc696-0f85-4044-bc6e-2965fbd1b7b9",
+    "name": "Classroom 103B J122",
+    "roomNumber": "J122",
+    "classroomNumber": "J122",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "be321185-96ff-4d20-975b-9df813fe9b31",
+    "name": "Drawing Hall J124",
+    "roomNumber": "J124",
+    "classroomNumber": "J124",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 90,
+    "seatingCapacity": 90,
+    "roomType": "Drawing Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Drawing Tables",
+      "Whiteboard",
+      "Overhead Lighting"
+    ],
+    "resources": [
+      "Drawing Tables",
+      "Whiteboard",
+      "Overhead Lighting"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "90c043b2-0c78-4c8a-8eea-476bebf9ef72",
+    "name": "Classroom 101 J125",
+    "roomNumber": "J125",
+    "classroomNumber": "J125",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "60dd3c09-8e3a-4b29-9aba-86eaf8287513",
+    "name": "Classroom 102 J126",
+    "roomNumber": "J126",
+    "classroomNumber": "J126",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "9d341bca-6670-4cf5-879c-fe2e60431b49",
+    "name": "Classroom 116 J127",
+    "roomNumber": "J127",
+    "classroomNumber": "J127",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "3e2516ba-cac4-4a0e-b49c-a95e14f95954",
+    "name": "Classroom 117 J128",
+    "roomNumber": "J128",
+    "classroomNumber": "J128",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "66e3b10d-305b-49bc-9408-f683ebe84883",
+    "name": "Classroom 118 J129",
+    "roomNumber": "J129",
+    "classroomNumber": "J129",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "35f8891b-d039-4de4-9df8-b3f06d8aed00",
+    "name": "Examination Centre J130",
+    "roomNumber": "J130",
+    "classroomNumber": "J130",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Exam Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Exam Seating",
+      "CCTV",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Exam Seating",
+      "CCTV",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "53b529b0-96b4-4f6c-9eac-e6a6856ce7ce",
+    "name": "J131",
+    "roomNumber": "J131",
+    "classroomNumber": "J131",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "33f45ec6-899b-44ff-8035-5a74b4fa8fce",
+    "name": "J132",
+    "roomNumber": "J132",
+    "classroomNumber": "J132",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "813ca7cc-d5a6-44a0-8313-0b6b4236fe7a",
+    "name": "J134",
+    "roomNumber": "J134",
+    "classroomNumber": "J134",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "4b5c327b-8d47-447e-8981-c1fe51fd7977",
+    "name": "J135",
+    "roomNumber": "J135",
+    "classroomNumber": "J135",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "6448fa05-fc24-4d64-9339-3b92e855ce06",
+    "name": "J136",
+    "roomNumber": "J136",
+    "classroomNumber": "J136",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "e05ae495-7e0a-4279-b485-e422df5d46ce",
+    "name": "J138",
+    "roomNumber": "J138",
+    "classroomNumber": "J138",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "c3ca9ff4-3457-4f28-990c-9a6ec5e67dbc",
+    "name": "Exhibition Hall J147",
+    "roomNumber": "J147",
+    "classroomNumber": "J147",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 100,
+    "seatingCapacity": 100,
+    "roomType": "Exhibition Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Display Panels",
+      "Open Floor Space"
+    ],
+    "resources": [
+      "Display Panels",
+      "Open Floor Space"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "653c0cdb-270d-4497-a12c-08000e7961d4",
+    "name": "Exam Room J201",
+    "roomNumber": "J201",
+    "classroomNumber": "J201",
+    "building": "Main Building",
+    "floor": "2",
+    "floorNumber": 2,
+    "capacity": 80,
+    "seatingCapacity": 80,
+    "roomType": "Exam Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Exam Seating",
+      "CCTV",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Exam Seating",
+      "CCTV",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "2735a1e5-f1c3-4446-8204-01593827d6d7",
+    "name": "J205",
+    "roomNumber": "J205",
+    "classroomNumber": "J205",
+    "building": "Main Building",
+    "floor": "2",
+    "floorNumber": 2,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "bfbc0aa7-120b-456e-9174-237bf9df1239",
+    "name": "J206",
+    "roomNumber": "J206",
+    "classroomNumber": "J206",
+    "building": "Main Building",
+    "floor": "2",
+    "floorNumber": 2,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "35696a26-c3cb-4080-83e7-8663528aadf4",
+    "name": "J209",
+    "roomNumber": "J209",
+    "classroomNumber": "J209",
+    "building": "Main Building",
+    "floor": "2",
+    "floorNumber": 2,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-10T18:49:29.498Z"
+  }
+]
