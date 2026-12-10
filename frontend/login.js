@@ -16,12 +16,26 @@ async function requestJson(url, options = {}) {
   return result;
 }
 
+async function completeAdminLogin(result) {
+  if (result.role === 'admin') {
+    window.location.assign('admin.html');
+    return;
+  }
+  if (result.role === 'teacher') {
+    window.location.assign('timetable.html');
+    return;
+  }
+  await requestJson('/api/logout', { method: 'POST' });
+  throw new Error('Please sign in with an administrator or teacher account.');
+}
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = form.querySelector('button[type="submit"]');
   const credentials = Object.fromEntries(new FormData(form));
 
   button.disabled = true;
+  message.classList.remove('is-success');
   message.hidden = true;
   message.textContent = '';
 
@@ -31,12 +45,7 @@ form.addEventListener('submit', async (event) => {
       body: JSON.stringify(credentials)
     });
 
-    if (result.role !== 'admin') {
-      await requestJson('/api/logout', { method: 'POST' });
-      throw new Error('Please sign in with an administrator account.');
-    }
-
-    window.location.assign('admin.html');
+    await completeAdminLogin(result);
   } catch (error) {
     message.textContent = error.message || 'Sign in failed. Please try again.';
     message.hidden = false;
@@ -44,3 +53,10 @@ form.addEventListener('submit', async (event) => {
     button.disabled = false;
   }
 });
+
+if (typeof window.initEmailOtpLogin === 'function') {
+  window.initEmailOtpLogin({
+    portal: 'admin',
+    onSuccess: completeAdminLogin,
+  });
+}

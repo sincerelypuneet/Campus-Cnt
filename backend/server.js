@@ -40,6 +40,7 @@ import {
   searchUnifiedResources,
 } from './services/unifiedSearch.js';
 import { getDashboard, createLabRequest, markNotificationRead } from './controllers/studentController.js';
+import { requestEmailOtp, verifyEmailOtp } from './services/emailOtpAuth.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -332,6 +333,31 @@ app.post('/api/login', async (req, res) => {
   res.cookie('token', token, cookieOptions);
   res.json({ message: 'Login successful', role: user.role, email: user.email });
 });
+
+/** Passwordless Email OTP login endpoints */
+app.post('/api/auth/email-otp/request', handleAsync(async (req, res) => {
+  const outcome = await requestEmailOtp(req.body || {});
+  return res.status(outcome.status).json(outcome.body);
+}));
+
+app.post('/api/auth/email-otp/verify', handleAsync(async (req, res) => {
+  const outcome = await verifyEmailOtp(req.body || {});
+  if (outcome.status !== 200 || !outcome.user) {
+    return res.status(outcome.status).json(outcome.body);
+  }
+  const token = generateToken({
+    id: outcome.user.id,
+    role: outcome.user.role,
+    email: outcome.user.email,
+  });
+  res.cookie('token', token, cookieOptions);
+  return res.json({
+    message: 'Login successful',
+    role: outcome.user.role,
+    email: outcome.user.email,
+    created: Boolean(outcome.created),
+  });
+}));
 
 /** Current user endpoint */
 app.get('/api/auth/me', authenticate, (req, res) => {

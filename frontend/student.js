@@ -20,6 +20,7 @@
   let selectedTeacherId = null;
   let searchTerm = '';
   let toastTimer;
+  let otpLogin = null;
 
   const escapeHtml = (value) => String(value == null ? '' : value)
     .replace(/[&<>"']/g, (character) => ({
@@ -51,7 +52,10 @@
   function showLogin(message = '') {
     appShell.hidden = true;
     loginScreen.hidden = false;
-    document.getElementById('login-message').textContent = message;
+    otpLogin?.resetToEmailStep();
+    const msgEl = document.getElementById('login-message');
+    msgEl.classList.remove('is-success');
+    msgEl.textContent = message;
   }
 
   function initials(name) {
@@ -360,32 +364,47 @@
     }
   }
 
+  async function completeStudentLogin(result) {
+    if (result.role !== 'student') {
+      await requestJson('/api/logout', { method: 'POST' });
+      throw new Error('Please sign in with a student account.');
+    }
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (['find-classroom.html', 'find-teacher.html', 'computer-labs.html', 'find-resource.html'].includes(next)) {
+      window.location.assign(next);
+      return;
+    }
+    await loadDashboard();
+  }
+
   document.getElementById('login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const button = form.querySelector('button[type="submit"]');
+    const msgEl = document.getElementById('login-message');
     button.disabled = true;
-    document.getElementById('login-message').textContent = '';
+    msgEl.classList.remove('is-success');
+    msgEl.textContent = '';
     try {
       const credentials = Object.fromEntries(new FormData(form));
       const result = await requestJson('/api/login', { method: 'POST', body: JSON.stringify(credentials) });
-      if (result.role !== 'student') {
-        await requestJson('/api/logout', { method: 'POST' });
-        throw new Error('Please sign in with a student account.');
-      }
       form.reset();
-      const next = new URLSearchParams(window.location.search).get('next');
-      if (['find-classroom.html', 'find-teacher.html', 'find-resource.html'].includes(next)) {
-        window.location.assign(next);
-        return;
-      }
-      await loadDashboard();
+      await completeStudentLogin(result);
     } catch (error) {
-      document.getElementById('login-message').textContent = error.message || 'Sign in failed. Check your campus email and password.';
+      msgEl.textContent = error.message || 'Sign in failed. Check your campus email and password.';
     } finally {
       button.disabled = false;
     }
   });
+
+  if (typeof window.initEmailOtpLogin === 'function') {
+    otpLogin = window.initEmailOtpLogin({
+      portal: 'student',
+      onSuccess: async (result) => {
+        await completeStudentLogin(result);
+      },
+    });
+  }
 
   document.getElementById('logout-button').addEventListener('click', async () => {
     try {

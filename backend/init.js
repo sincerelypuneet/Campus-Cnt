@@ -8,6 +8,7 @@ import { promises as fs } from 'fs';
 // List of data files and their default empty structure
 const files = [
   'users.json',
+  'email_otps.json',
   'teachers.json',
   'students.json',
   'departments.json',

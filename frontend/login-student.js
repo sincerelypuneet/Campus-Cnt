@@ -16,6 +16,20 @@ document.addEventListener('DOMContentLoaded', () => {
     return result;
   }
 
+  async function completeStudentLogin(result) {
+    if (result.role !== 'student') {
+      await requestJson('/api/logout', { method: 'POST' });
+      throw new Error('Please sign in with a student account.');
+    }
+
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (['find-classroom.html', 'find-teacher.html', 'computer-labs.html', 'find-resource.html'].includes(next)) {
+      window.location.assign(next);
+    } else {
+      window.location.assign('student.html');
+    }
+  }
+
   if (form) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -23,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const credentials = Object.fromEntries(new FormData(form));
 
       button.disabled = true;
+      message.classList.remove('is-success');
       message.hidden = true;
       message.textContent = '';
 
@@ -32,23 +47,20 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify(credentials),
         });
 
-        if (result.role !== 'student') {
-          await requestJson('/api/logout', { method: 'POST' });
-          throw new Error('Please sign in with a student account.');
-        }
-
-        const next = new URLSearchParams(window.location.search).get('next');
-        if (['find-classroom.html', 'find-teacher.html', 'computer-labs.html', 'find-resource.html'].includes(next)) {
-          window.location.assign(next);
-        } else {
-          window.location.assign('student.html');
-        }
+        await completeStudentLogin(result);
       } catch (error) {
         message.textContent = error.message || 'Sign in failed. Check your campus email and password.';
         message.hidden = false;
       } finally {
         button.disabled = false;
       }
+    });
+  }
+
+  if (typeof window.initEmailOtpLogin === 'function') {
+    window.initEmailOtpLogin({
+      portal: 'student',
+      onSuccess: completeStudentLogin,
     });
   }
 });

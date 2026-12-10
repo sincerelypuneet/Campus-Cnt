@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="student.css" />
   <link rel="stylesheet" href="theme.css" />
   <script src="theme.js" defer></script>
+  <script src="email-otp-login.js" defer></script>
   <script src="login-student.js" defer></script>
 </head>
 <body>
@@ -17,12 +18,34 @@
       <p class="eyebrow">YOUR CAMPUS, MADE SIMPLE</p>
       <h1 id="login-title">Welcome to your student space</h1>
       <p class="muted">Sign in with your campus account to find teachers, rooms, and computer labs.</p>
+      <div class="auth-tabs" id="auth-method-tabs" role="tablist" aria-label="Sign-in method">
+        <button type="button" class="auth-tab is-active" id="tab-password" role="tab" aria-selected="true" aria-controls="login-form">Password</button>
+        <button type="button" class="auth-tab" id="tab-email-otp" role="tab" aria-selected="false" aria-controls="email-otp-form">Email code</button>
+      </div>
       <form id="login-form" class="login-form">
         <label for="login-email">Campus email</label>
         <input id="login-email" name="email" type="email" autocomplete="username" required />
         <label for="login-password">Password</label>
         <input id="login-password" name="password" type="password" autocomplete="current-password" required />
         <button class="button button--primary button--wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <form id="email-otp-form" class="login-form" novalidate hidden>
+        <div id="otp-step-email" class="otp-step">
+          <label for="otp-email">Email address</label>
+          <input id="otp-email" name="email" type="email" autocomplete="email" required />
+          <p class="otp-hint">Enter any valid email to receive a 6-digit verification code.</p>
+          <button class="button button--primary button--wide" id="otp-send-button" type="submit">Send verification code <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="otp-step-code" class="otp-step" hidden>
+          <div class="otp-target-row">
+            <span>Code sent to <strong id="otp-sent-target"></strong></span>
+            <button type="button" class="text-button" id="otp-change-email">Change email</button>
+          </div>
+          <label for="otp-code">6-digit verification code</label>
+          <input id="otp-code" class="otp-code-input" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" />
+          <button class="button button--primary button--wide" id="otp-verify-button" type="button">Verify &amp; sign in <span aria-hidden="true">→</span></button>
+          <button class="button button--quiet button--wide" id="otp-resend-button" type="button">Resend code</button>
+        </div>
       </form>
       <p class="form-message" id="login-message" role="alert" hidden></p>
       <a class="back-link" href="index.html">← Back to CampusSpace</a>
