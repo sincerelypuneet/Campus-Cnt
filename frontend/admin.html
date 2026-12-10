@@ -29,6 +29,7 @@
         
         <li><a href="#" class="nav-link" data-section="timetable"><i class="fas fa-calendar-alt"></i> Timetable Management</a></li>
         <li><a href="#" class="nav-link" data-section="labs"><i class="fas fa-flask"></i> Laboratory Management</a></li>
+        <li><a href="#" class="nav-link" data-section="map"><i class="fas fa-map-marked-alt"></i> Campus Map</a></li>
         
         <li><a href="#" class="nav-link" data-section="notifications"><i class="fas fa-bell"></i> Notifications</a></li>
         <li><a href="#" class="nav-link" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
@@ -61,6 +62,7 @@
           <button class="action-btn" id="add-teacher"><i class="fas fa-plus"></i> Add Teacher</button>
           <button class="action-btn" id="add-student"><i class="fas fa-plus"></i> Add Student</button>
           <button class="action-btn" id="create-classroom"><i class="fas fa-plus"></i> Create Classroom</button>
+          <button class="action-btn" id="open-campus-map"><i class="fas fa-map-marked-alt"></i> Campus Map</button>
         </div>
       </section>
       <section class="dashboard" id="teachers-section" hidden>
@@ -238,6 +240,12 @@
         </section>
       </section>
 
+      <section class="dashboard" id="map-section" hidden>
+        <h1 class="section-title">Campus Map</h1>
+        <p class="management-intro">Official MITS Gwalior interactive campus map (UniMap) for faculty and administrators.</p>
+        <div id="admin-campus-map-root"></div>
+      </section>
+
       <section class="placeholder" id="placeholder-section" hidden>
         <h2>Coming Soon</h2>
         <p>This section will be developed later.</p>
@@ -295,6 +303,7 @@
     </main>
   </div>
 
+  <script src="campus-map.js"></script>
   <script src="admin.js"></script>
   <script src="teachers.js"></script>
   <script src="timetable.js"></script>

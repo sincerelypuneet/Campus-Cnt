@@ -7,6 +7,7 @@
     resources: 'Find a Free Resource',
     labs: 'Computer Labs',
     requests: 'My Lab Requests',
+    map: 'Campus Map',
     notifications: 'Notifications',
     profile: 'My Profile'
   };
@@ -169,6 +170,7 @@
       <button class="quick-card" data-go="teachers"><span class="quick-icon quick-icon--violet">♙</span><span class="quick-card-copy"><strong>Find a Teacher</strong><small>Browse faculty profiles and contact details</small></span><span class="quick-arrow">›</span></button>
       <button class="quick-card" data-go="classrooms"><span class="quick-icon quick-icon--green">▤</span><span class="quick-card-copy"><strong>Find a Free Classroom</strong><small>See rooms not scheduled for use right now</small></span><span class="quick-arrow">›</span></button>
       <button class="quick-card" data-go="labs"><span class="quick-icon quick-icon--orange">▦</span><span class="quick-card-copy"><strong>Find a Computer Lab</strong><small>Explore campus labs and request a visit</small></span><span class="quick-arrow">›</span></button>
+      <button class="quick-card" data-go="map"><span class="quick-icon quick-icon--blue">🗺</span><span class="quick-card-copy"><strong>Campus Map</strong><small>Explore MITS Gwalior buildings &amp; UniMap</small></span><span class="quick-arrow">›</span></button>
     </section>
     <section class="dashboard-grid">
       <div class="panel"><div class="section-title-row"><div><h2>Today's available resources</h2><p class="panel-subtitle">Room schedule and campus lab information</p></div><button class="text-button" data-go="classrooms">See all</button></div><div class="resource-list">${roomsMarkup}</div></div>
@@ -287,6 +289,11 @@
       <section class="panel announcement-list">${announcements || emptyState('No announcements published', 'Campus notices will appear here when they are added.')}</section>`;
   }
 
+  function mapView() {
+    return `${pageHeading('Campus Map', 'Official interactive campus map of MITS Gwalior (UniMap) for students and faculty.')}
+      <div id="student-campus-map-root"></div>`;
+  }
+
   function profileView() {
     const profile = data.profile;
     const fields = [
@@ -304,9 +311,15 @@
     updateHeader();
     const renderers = {
       dashboard, teachers: teachersView, availability: availabilityView, classrooms: classroomsView,
-      resources: resourcesView, labs: labsView, requests: requestsView, notifications: notificationsView, profile: profileView
+      resources: resourcesView, labs: labsView, requests: requestsView, map: mapView, notifications: notificationsView, profile: profileView
     };
     page.innerHTML = renderers[activeView]();
+    if (activeView === 'map' && typeof window.renderCampusMap === 'function') {
+      window.renderCampusMap(document.getElementById('student-campus-map-root'), {
+        portal: 'student',
+        showFullPageLink: true,
+      });
+    }
   }
 
   function getRecentTeacherIds() {

@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     teachers: document.getElementById('teachers-section'),
     timetable: document.getElementById('timetable-section'),
     labs: document.getElementById('labs-section'),
+    map: document.getElementById('map-section'),
     placeholder: document.getElementById('placeholder-section'),
   };
   const sidebar = document.getElementById('sidebar');
@@ -116,6 +117,19 @@ document.addEventListener('DOMContentLoaded', () => {
       window.alert(error.message || 'Unable to log out. Please try again.');
     }
   });
+
+  const openCampusMapBtn = document.getElementById('open-campus-map');
+  if (openCampusMapBtn) {
+    openCampusMapBtn.addEventListener('click', () => {
+      showSection('map');
+      setNavigationCollapsed(mobileNavigation);
+    });
+  }
+
+  const adminMapRoot = document.getElementById('admin-campus-map-root');
+  if (adminMapRoot && typeof window.renderCampusMap === 'function') {
+    window.renderCampusMap(adminMapRoot, { portal: 'admin', showFullPageLink: true });
+  }
 
   const teacherModal = document.getElementById('teacher-modal');
   const addTeacher = () => {
