@@ -36,6 +36,8 @@
         <li><a href="#" class="nav-link" data-section="map"><i class="fas fa-map-marked-alt"></i> Campus Map</a></li>
         
         <li><a href="#" class="nav-link" data-section="notifications"><i class="fas fa-bell"></i> Notifications <span class="nav-badge" id="admin-notification-count" hidden></span></a></li>
+        <li><a href="#" class="nav-link" data-section="operations"><i class="fas fa-tasks"></i> Events, Blackouts &amp; Issues</a></li>
+        <li><a href="#" class="nav-link" data-section="audit"><i class="fas fa-user-shield"></i> Audit Logs</a></li>
         <li><a href="#" class="nav-link" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
         <li><a href="#" class="nav-link" id="logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
       </ul>
@@ -496,6 +498,10 @@
                 <input type="checkbox" name="enforceBookingQuota" style="width:auto;" /> Limit active bookings per student
               </label>
               <label>Max Active Bookings<input type="number" name="maxActiveBookingsPerStudent" min="1" max="50" value="5" /></label>
+              <label style="display:flex;align-items:center;gap:8px;grid-auto-flow:column;justify-content:start;">
+                <input type="checkbox" name="autoReleaseNoShows" style="width:auto;" /> Auto-release unchecked bookings after grace period
+              </label>
+              <label>Grace Period (minutes)<input type="number" name="noShowGraceMinutes" min="5" max="120" value="15" /></label>
               <div class="admin-lab-wide"><button type="submit" class="action-btn">Save Policies</button></div>
             </form>
             <p id="admin-settings-status" role="status" aria-live="polite" style="margin-top:8px;"></p>
@@ -505,13 +511,87 @@
             <form id="admin-password-form" class="admin-lab-form">
               <label class="admin-lab-wide">Current Password<input type="password" name="currentPassword" required /></label>
               <label class="admin-lab-wide">New Password (min 8 chars)<input type="password" name="newPassword" minlength="8" maxlength="128" required /></label>
-              <div class="admin-lab-wide"><button type="submit" class="action-btn">Update Password</button></div>
+              <div class="admin-lab-wide" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="submit" class="action-btn">Update Password</button>
+                <button type="button" id="admin-logout-all-btn" class="button button--quiet">Sign Out All Devices</button>
+                <button type="button" id="admin-enable-push-btn" class="button button--quiet">Desktop Alerts</button>
+              </div>
             </form>
             <p id="admin-password-status" role="status" aria-live="polite" style="margin-top:8px;"></p>
             <h2 style="margin-top:1.5rem;">Environment Diagnostics</h2>
             <div id="admin-diagnostics" style="display:grid;gap:10px;"></div>
           </section>
         </div>
+      </section>
+
+      <section class="dashboard" id="operations-section" hidden>
+        <h1 class="section-title">Events, Holidays &amp; Issue Tickets</h1>
+        <p class="management-intro">Approve multi-day seminar bookings, manage campus holiday/exam blackouts, trigger no-show sweeps, and convert reported facility issues into maintenance windows.</p>
+        <p id="admin-ops-status" role="status" aria-live="polite" style="margin-bottom:0.75rem;"></p>
+
+        <div class="admin-lab-layout">
+          <section class="admin-lab-panel">
+            <h2>Add Holiday / Exam Blackout</h2>
+            <form id="admin-blackout-form" class="admin-lab-form">
+              <label class="admin-lab-wide">Title<input type="text" name="title" maxlength="120" placeholder="e.g. Diwali Break / End-Sem Exams" required /></label>
+              <label>Type<select name="kind"><option value="holiday">Holiday</option><option value="exam">Exam Period</option><option value="maintenance_block">Campus Maintenance Block</option></select></label>
+              <label>Start Date<input type="date" name="startDate" required /></label>
+              <label>End Date<input type="date" name="endDate" required /></label>
+              <label style="display:flex;align-items:center;gap:8px;grid-auto-flow:column;justify-content:start;"><input type="checkbox" name="blockStudentBookings" checked style="width:auto;" /> Block student bookings</label>
+              <label style="display:flex;align-items:center;gap:8px;grid-auto-flow:column;justify-content:start;"><input type="checkbox" name="pauseRegularClasses" checked style="width:auto;" /> Pause regular timetable classes</label>
+              <div class="admin-lab-wide" style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="action-btn">Save Blackout Period</button>
+                <button type="button" id="admin-run-noshow-btn" class="button button--quiet">Sweep Unchecked No-Shows Now</button>
+              </div>
+            </form>
+            <div id="admin-blackouts-list" style="margin-top:12px;display:grid;gap:8px;"></div>
+          </section>
+
+          <section class="admin-lab-panel">
+            <h2>Seminar Hall / Multi-Day Event Requests</h2>
+            <div id="admin-events-list" style="display:grid;gap:10px;margin-top:8px;"></div>
+          </section>
+        </div>
+
+        <section class="admin-lab-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <h2 style="margin:0;">Facility &amp; Equipment Issue Tickets</h2>
+            <select id="issue-status-filter" class="input" style="max-width:190px;" aria-label="Filter issue status">
+              <option value="all">All Statuses</option>
+              <option value="open" selected>Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+              <option value="dismissed">Dismissed</option>
+            </select>
+          </div>
+          <div id="admin-issues-list" style="display:grid;gap:10px;"></div>
+        </section>
+      </section>
+
+      <section class="dashboard" id="audit-section" hidden>
+        <h1 class="section-title">Security &amp; Activity Audit Logs</h1>
+        <p class="management-intro">Immutable record of logins, role/password changes, session revocations, bookings, imports, and maintenance changes.</p>
+        <div class="admin-lab-actions" style="margin-bottom:1rem;">
+          <input type="text" id="audit-search-input" class="input" style="max-width:280px;" placeholder="Filter by email, action, or summary..." aria-label="Search audit logs" />
+          <button type="button" id="audit-refresh-btn" class="action-btn">Refresh Logs</button>
+          <button type="button" id="audit-export-csv" class="button button--quiet">Export Audit CSV</button>
+        </div>
+        <section class="management-card management-table-card">
+          <div class="table-scroll">
+            <table class="teacher-table" id="admin-audit-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Actor</th>
+                  <th>Role</th>
+                  <th>Action</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
       </section>
 
       <section class="placeholder" id="placeholder-section" hidden>
@@ -696,6 +776,7 @@
     </main>
   </div>
 
+  <script src="live-events.js"></script>
   <script src="campus-map.js"></script>
   <script src="qr-svg.js"></script>
   <script src="admin-quick-create.js"></script>

@@ -55,10 +55,25 @@
     }
   }
 
-  function renderClassrooms(classrooms) {
+  async function renderClassrooms(classrooms) {
     summary.textContent = `${classrooms.length} available classroom${classrooms.length === 1 ? '' : 's'} for your selected time.`;
     if (!classrooms.length) {
-      results.innerHTML = '<div class="empty-state"><strong>No classrooms available</strong>Try another time, building, floor, or seating capacity.</div>';
+      let waitlistOptions = '';
+      try {
+        const allRooms = await requestJson('/api/student/free-classrooms');
+        const filtered = (Array.isArray(allRooms) ? allRooms : []).filter((r) =>
+          (!lastSearch?.building || r.building === lastSearch.building)
+        );
+        if (filtered.length) {
+          waitlistOptions = `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;">
+            <select id="waitlist-room-select" class="input" style="max-width:260px;" aria-label="Room for waitlist">
+              ${filtered.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name || r.roomNumber)} (${escapeHtml(r.building)})</option>`).join('')}
+            </select>
+            <button type="button" class="button button--primary" id="join-room-waitlist-btn">Join Waitlist for Slot</button>
+          </div>`;
+        }
+      } catch (_) {}
+      results.innerHTML = `<div class="empty-state"><strong>No classrooms available</strong>Try another time, building, floor, or seating capacity.${waitlistOptions}</div>`;
       return;
     }
     results.innerHTML = classrooms.map((room) => {
@@ -103,12 +118,13 @@
         return `<article class="classroom-card">
           <div class="room-heading">
             <div><h3>${escapeHtml(item.roomName || item.roomNumber || 'Classroom')}</h3><p>${escapeHtml([item.building, item.floor !== '' && item.floor !== undefined ? `Floor ${item.floor}` : ''].filter(Boolean).join(' · ') || 'Campus building')}</p></div>
-            <span class="room-capacity">${escapeHtml(item.status || 'confirmed')}</span>
+            <span class="room-capacity">${escapeHtml(item.status || 'confirmed')}${item.checkedInAt ? ' · Checked In' : ''}</span>
           </div>
           <div class="room-time"><span aria-hidden="true">◷</span><strong>${escapeHtml(item.date)} · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}</strong></div>
           <div class="room-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            ${canCancel && !item.checkedInAt ? `<button class="button button--primary" type="button" data-checkin-room="${escapeHtml(item.id)}">Check In</button>` : ''}
             ${canCancel ? `<button class="button button--quiet" type="button" data-cancel-reservation="${escapeHtml(item.id)}">Cancel reservation</button>` : ''}
-            ${status !== 'cancelled' ? `<button class="text-button" type="button" data-ics-reservation="${escapeHtml(item.id)}" data-ics-title="${escapeHtml(item.roomName || item.roomNumber || 'Classroom')}" data-ics-location="${escapeHtml([item.building, item.roomName || item.roomNumber].filter(Boolean).join(' · '))}" data-ics-date="${escapeHtml(item.date)}" data-ics-start="${escapeHtml(item.startTime)}" data-ics-end="${escapeHtml(item.endTime)}">Export .ics</button>` : ''}
+            ${status !== 'cancelled' && status !== 'released' ? `<button class="text-button" type="button" data-ics-reservation="${escapeHtml(item.id)}" data-ics-title="${escapeHtml(item.roomName || item.roomNumber || 'Classroom')}" data-ics-location="${escapeHtml([item.building, item.roomName || item.roomNumber].filter(Boolean).join(' · '))}" data-ics-date="${escapeHtml(item.date)}" data-ics-start="${escapeHtml(item.startTime)}" data-ics-end="${escapeHtml(item.endTime)}">Export .ics</button>` : ''}
             <a class="text-button" href="${escapeHtml(mapHref)}">Locate on map</a>
           </div>
         </article>`;
@@ -126,7 +142,7 @@
       body: JSON.stringify(criteria),
     });
     lastSearch = criteria;
-    renderClassrooms(response.classrooms || []);
+    await renderClassrooms(response.classrooms || []);
     if (updateMessage) showMessage('Availability checked. No room was reserved.');
   }
 
@@ -148,6 +164,22 @@
           startTime: icsBtn.dataset.icsStart || '',
           endTime: icsBtn.dataset.icsEnd || '',
         }, `classroom-${icsBtn.dataset.icsDate || 'slot'}.ics`);
+        return;
+      }
+      const checkinBtn = event.target.closest('[data-checkin-room]');
+      if (checkinBtn) {
+        checkinBtn.disabled = true;
+        try {
+          const res = await requestJson('/api/bookings/check-in', {
+            method: 'POST',
+            body: JSON.stringify({ kind: 'classroom', bookingId: checkinBtn.dataset.checkinRoom }),
+          });
+          showMessage(res.message || 'Checked in to your classroom reservation.');
+          await loadMyReservations();
+        } catch (error) {
+          showMessage(error.message || 'Could not check in yet.', true);
+          checkinBtn.disabled = false;
+        }
         return;
       }
       const cancelBtn = event.target.closest('[data-cancel-reservation]');
@@ -188,6 +220,30 @@
   });
 
   results.addEventListener('click', async (event) => {
+    const waitlistBtn = event.target.closest('#join-room-waitlist-btn');
+    if (waitlistBtn && lastSearch) {
+      const sel = document.getElementById('waitlist-room-select');
+      if (!sel?.value) return;
+      waitlistBtn.disabled = true;
+      try {
+        const res = await requestJson('/api/student/waitlist', {
+          method: 'POST',
+          body: JSON.stringify({
+            resourceKind: 'classroom',
+            resourceId: sel.value,
+            date: lastSearch.date,
+            startTime: lastSearch.startTime,
+            endTime: lastSearch.endTime,
+          }),
+        });
+        showMessage(res.message || 'Added to classroom waitlist.');
+      } catch (error) {
+        showMessage(error.message || 'Could not join waitlist.', true);
+      } finally {
+        waitlistBtn.disabled = false;
+      }
+      return;
+    }
     const button = event.target.closest('[data-reserve]');
     if (!button || !lastSearch) return;
     if (!window.confirm('Reserve this classroom for the selected time?')) return;

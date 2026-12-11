@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="classroom-finder.css" />
   <link rel="stylesheet" href="theme.css" />
   <script src="theme.js" defer></script>
+  <script src="live-events.js" defer></script>
   <script src="campus-map.js" defer></script>
   <script src="room.js" defer></script>
 </head>
@@ -38,6 +39,7 @@
         <span class="status" id="room-status-badge"></span>
       </div>
       <div id="room-meta-grid" style="display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px;"></div>
+      <div id="room-checkin-panel" style="margin:12px 0;" hidden></div>
       <div class="form-actions" style="display:flex;gap:10px;flex-wrap:wrap;" id="room-actions"></div>
     </section>
 
@@ -51,6 +53,37 @@
         </div>
       </div>
       <div id="room-schedule-list" class="classroom-results"></div>
+    </section>
+
+    <section class="finder-panel" id="room-issue-panel" hidden style="margin-top:22px;">
+      <div class="panel-heading">
+        <div>
+          <h2>Report Facility or Equipment Issue</h2>
+          <p>Spot a broken projector, faulty PC, AC/network outage? Notify Campus Admin immediately.</p>
+        </div>
+      </div>
+      <form id="room-issue-form" class="finder-form" style="margin-top:14px;">
+        <label class="form-field"><span>Category</span>
+          <select name="category">
+            <option value="equipment">Projector / AV / PC Hardware</option>
+            <option value="network">Wi-Fi / Network</option>
+            <option value="electrical">AC / Lighting / Power</option>
+            <option value="furniture">Seating / Whiteboard</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label class="form-field"><span>Severity</span>
+          <select name="severity">
+            <option value="medium">Medium</option>
+            <option value="high">High (Urgent)</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <label class="form-field"><span>Issue Summary</span><input type="text" name="title" maxlength="140" placeholder="e.g. Projector HDMI cable loose" required /></label>
+        <label class="form-field" style="grid-column:1 / -1;"><span>Details</span><textarea class="textarea" name="description" rows="2" maxlength="1000" placeholder="Describe the issue..." required></textarea></label>
+        <div class="form-actions"><button type="submit" class="button button--primary">Submit Issue Ticket</button></div>
+      </form>
+      <p id="room-issue-feedback" class="message" role="status" aria-live="polite"></p>
     </section>
   </main>
 </body>

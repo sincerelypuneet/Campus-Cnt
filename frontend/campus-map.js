@@ -248,6 +248,15 @@
     const buildingTabsEl = createEl('div', 'floor-tabs-row');
     const floorTabsEl = createEl('div', 'floor-tabs-row floor-tabs-sub');
     const summaryStripEl = createEl('div', 'floor-summary-strip');
+    const viewSwitchEl = createEl('div', 'category-switch floor-view-switch');
+    viewSwitchEl.setAttribute('role', 'group');
+    viewSwitchEl.setAttribute('aria-label', 'Floor map view mode');
+    const gridViewBtn = createEl('button', 'category-button is-active', 'Grid Cards');
+    gridViewBtn.type = 'button';
+    const blueprintViewBtn = createEl('button', 'category-button', 'Floor Blueprint (SVG)');
+    blueprintViewBtn.type = 'button';
+    viewSwitchEl.append(gridViewBtn, blueprintViewBtn);
+
     const gridWrapEl = createEl('div', 'floor-room-grid-wrap');
     const inspectorEl = createEl('div', 'floor-inspector');
     inspectorEl.hidden = true;
@@ -257,6 +266,7 @@
       floorControls,
       buildingTabsEl,
       floorTabsEl,
+      viewSwitchEl,
       summaryStripEl,
       inspectorEl,
       gridWrapEl
@@ -266,6 +276,7 @@
       selectedBuilding: queryFocus?.building || '',
       selectedFloor: queryFocus?.floor !== undefined && queryFocus?.floor !== '' ? String(queryFocus.floor) : '',
       selectedRoomId: queryFocus?.roomId || '',
+      viewMode: 'grid',
       payload: null,
     };
 
@@ -418,33 +429,170 @@
         return;
       }
 
-      const cards = scopedRooms.map((room) => {
-        const card = createEl(
-          'button',
-          `floor-room-tile floor-tile--${room.status}${floorState.selectedRoomId === room.id ? ' is-selected' : ''}`
-        );
-        card.type = 'button';
-        const head = createEl('div', 'floor-tile-head');
-        head.append(
-          createEl('span', 'floor-tile-code', room.roomNumber || room.name),
-          createEl('span', `floor-status-pill floor-status--${room.status}`, STATUS_LABELS[room.status] || room.status)
-        );
-        const nameEl = createEl('strong', 'floor-tile-name', room.name);
-        const metaEl = createEl('span', 'floor-tile-meta', `${room.kind === 'lab' ? 'Lab' : 'Room'} · Cap ${room.capacity || '—'} · ${room.floorLabel}`);
-        const detailEl = createEl('span', 'floor-tile-detail', room.detail);
-        card.append(head, nameEl, metaEl, detailEl);
+      const STATUS_STROKE = {
+        free: '#16a34a',
+        in_class: '#2563eb',
+        reserved: '#d97706',
+        maintenance: '#dc2626',
+      };
+      const STATUS_FILL = {
+        free: 'rgba(22, 163, 74, 0.14)',
+        in_class: 'rgba(37, 99, 235, 0.14)',
+        reserved: 'rgba(217, 119, 6, 0.16)',
+        maintenance: 'rgba(220, 38, 38, 0.16)',
+      };
 
-        card.addEventListener('click', () => {
-          floorState.selectedRoomId = room.id;
-          renderInspector(room);
-          renderFloorGrid();
+      function renderBlueprintSvg(rooms) {
+        const half = Math.ceil(rooms.length / 2);
+        const topRooms = rooms.slice(0, half);
+        const bottomRooms = rooms.slice(half);
+        const cols = Math.max(2, topRooms.length, bottomRooms.length);
+        const cellW = 148;
+        const gap = 14;
+        const padX = 24;
+        const svgW = Math.max(580, padX * 2 + cols * cellW + (cols - 1) * gap);
+        const topY = 44;
+        const boxH = 82;
+        const corridorY = topY + boxH + 18;
+        const corridorH = 38;
+        const botY = corridorY + corridorH + 18;
+        const svgH = bottomRooms.length ? botY + boxH + 26 : corridorY + corridorH + 26;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('class', 'floor-blueprint-svg');
+        svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', `${floorState.selectedBuilding || 'Campus'} floor blueprint`);
+
+        const shellRect = document.createElementNS(ns, 'rect');
+        shellRect.setAttribute('x', '6');
+        shellRect.setAttribute('y', '6');
+        shellRect.setAttribute('width', String(svgW - 12));
+        shellRect.setAttribute('height', String(svgH - 12));
+        shellRect.setAttribute('rx', '16');
+        shellRect.setAttribute('class', 'blueprint-shell');
+        svg.append(shellRect);
+
+        const titleLabel = document.createElementNS(ns, 'text');
+        titleLabel.setAttribute('x', String(padX));
+        titleLabel.setAttribute('y', '28');
+        titleLabel.setAttribute('class', 'blueprint-heading');
+        const floorText = floorState.selectedFloor === 'all' ? 'All Floors' : (rooms[0]?.floorLabel || '');
+        titleLabel.textContent = `${floorState.selectedBuilding || 'Building'} · ${floorText} — Architectural Wing View`;
+        svg.append(titleLabel);
+
+        const corr = document.createElementNS(ns, 'rect');
+        corr.setAttribute('x', String(padX));
+        corr.setAttribute('y', String(corridorY));
+        corr.setAttribute('width', String(svgW - padX * 2));
+        corr.setAttribute('height', String(corridorH));
+        corr.setAttribute('rx', '8');
+        corr.setAttribute('class', 'blueprint-corridor');
+        svg.append(corr);
+
+        const corrText = document.createElementNS(ns, 'text');
+        corrText.setAttribute('x', String(svgW / 2));
+        corrText.setAttribute('y', String(corridorY + 23));
+        corrText.setAttribute('text-anchor', 'middle');
+        corrText.setAttribute('class', 'blueprint-corridor-label');
+        corrText.textContent = 'CENTRAL WALKWAY / STAIR & ELEVATOR CORE';
+        svg.append(corrText);
+
+        const drawWing = (list, y) => {
+          list.forEach((room, idx) => {
+            const x = padX + idx * (cellW + gap);
+            const g = document.createElementNS(ns, 'g');
+            g.setAttribute('class', `blueprint-room${floorState.selectedRoomId === room.id ? ' is-selected' : ''}`);
+            g.setAttribute('tabindex', '0');
+            g.setAttribute('role', 'button');
+            g.setAttribute('aria-label', `${room.name}, ${STATUS_LABELS[room.status] || room.status}`);
+
+            const rect = document.createElementNS(ns, 'rect');
+            rect.setAttribute('x', String(x));
+            rect.setAttribute('y', String(y));
+            rect.setAttribute('width', String(cellW));
+            rect.setAttribute('height', String(boxH));
+            rect.setAttribute('rx', '10');
+            rect.setAttribute('fill', STATUS_FILL[room.status] || STATUS_FILL.free);
+            rect.setAttribute('stroke', STATUS_STROKE[room.status] || STATUS_STROKE.free);
+            rect.setAttribute('stroke-width', floorState.selectedRoomId === room.id ? '3' : '1.6');
+
+            const codeEl = document.createElementNS(ns, 'text');
+            codeEl.setAttribute('x', String(x + 10));
+            codeEl.setAttribute('y', String(y + 22));
+            codeEl.setAttribute('class', 'blueprint-room-code');
+            codeEl.textContent = String(room.roomNumber || room.name).slice(0, 14);
+
+            const nameEl = document.createElementNS(ns, 'text');
+            nameEl.setAttribute('x', String(x + 10));
+            nameEl.setAttribute('y', String(y + 42));
+            nameEl.setAttribute('class', 'blueprint-room-name');
+            const cleanName = String(room.name || '');
+            nameEl.textContent = cleanName.length > 18 ? `${cleanName.slice(0, 17)}…` : cleanName;
+
+            const statusEl = document.createElementNS(ns, 'text');
+            statusEl.setAttribute('x', String(x + 10));
+            statusEl.setAttribute('y', String(y + 64));
+            statusEl.setAttribute('class', 'blueprint-room-meta');
+            statusEl.textContent = `${STATUS_LABELS[room.status] || room.status} · Cap ${room.capacity || '—'}`;
+
+            g.append(rect, codeEl, nameEl, statusEl);
+            const activate = () => {
+              floorState.selectedRoomId = room.id;
+              renderInspector(room);
+              renderFloorGrid();
+            };
+            g.addEventListener('click', activate);
+            g.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                activate();
+              }
+            });
+            svg.append(g);
+          });
+        };
+
+        drawWing(topRooms, topY);
+        drawWing(bottomRooms, botY);
+
+        const wrap = createEl('div', 'floor-blueprint-scroll');
+        wrap.append(svg);
+        gridWrapEl.replaceChildren(wrap);
+      }
+
+      if (floorState.viewMode === 'blueprint') {
+        renderBlueprintSvg(scopedRooms);
+      } else {
+        const cards = scopedRooms.map((room) => {
+          const card = createEl(
+            'button',
+            `floor-room-tile floor-tile--${room.status}${floorState.selectedRoomId === room.id ? ' is-selected' : ''}`
+          );
+          card.type = 'button';
+          const head = createEl('div', 'floor-tile-head');
+          head.append(
+            createEl('span', 'floor-tile-code', room.roomNumber || room.name),
+            createEl('span', `floor-status-pill floor-status--${room.status}`, STATUS_LABELS[room.status] || room.status)
+          );
+          const nameEl = createEl('strong', 'floor-tile-name', room.name);
+          const metaEl = createEl('span', 'floor-tile-meta', `${room.kind === 'lab' ? 'Lab' : 'Room'} · Cap ${room.capacity || '—'} · ${room.floorLabel}`);
+          const detailEl = createEl('span', 'floor-tile-detail', room.detail);
+          card.append(head, nameEl, metaEl, detailEl);
+
+          card.addEventListener('click', () => {
+            floorState.selectedRoomId = room.id;
+            renderInspector(room);
+            renderFloorGrid();
+          });
+          return card;
         });
-        return card;
-      });
 
-      const grid = createEl('div', 'floor-room-grid');
-      grid.append(...cards);
-      gridWrapEl.replaceChildren(grid);
+        const grid = createEl('div', 'floor-room-grid');
+        grid.append(...cards);
+        gridWrapEl.replaceChildren(grid);
+      }
 
       if (floorState.selectedRoomId) {
         const match = (data.rooms || []).find((r) => r.id === floorState.selectedRoomId);
@@ -480,6 +628,19 @@
       }
     }
 
+    gridViewBtn.addEventListener('click', () => {
+      floorState.viewMode = 'grid';
+      gridViewBtn.classList.add('is-active');
+      blueprintViewBtn.classList.remove('is-active');
+      renderFloorGrid();
+    });
+    blueprintViewBtn.addEventListener('click', () => {
+      floorState.viewMode = 'blueprint';
+      blueprintViewBtn.classList.add('is-active');
+      gridViewBtn.classList.remove('is-active');
+      renderFloorGrid();
+    });
+
     liveNowBtn.addEventListener('click', () => {
       dateInput.value = todayKey;
       startInput.value = '';
@@ -491,6 +652,15 @@
     [dateInput, startInput, endInput].forEach((input) => input.addEventListener('change', loadFloorStatus));
     statusSelect.addEventListener('change', renderFloorGrid);
     searchInput.addEventListener('input', renderFloorGrid);
+
+    if (typeof container._floorLiveUnsub === 'function') {
+      container._floorLiveUnsub();
+    }
+    if (window.CampusLive?.subscribe) {
+      container._floorLiveUnsub = window.CampusLive.subscribe('floor-status', () => {
+        if (document.body.contains(floorSection)) loadFloorStatus();
+      });
+    }
 
     loadFloorStatus();
 

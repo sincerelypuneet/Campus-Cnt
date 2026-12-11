@@ -65,7 +65,7 @@ function publicProfile(student, user, account) {
 }
 
 export async function getDashboard(request, response) {
-  const [teachers, departments, subjects, timetableRecords, classrooms, labs, announcements, bookings, classroomReservations, appointments] = await Promise.all([
+  const [teachers, departments, subjects, timetableRecords, classrooms, labs, announcements, bookings, classroomReservations, appointments, waitlist, issues, eventRequests, blackouts] = await Promise.all([
     db.read('teachers.json'),
     db.read('departments.json'),
     db.read('subjects.json'),
@@ -76,6 +76,10 @@ export async function getDashboard(request, response) {
     db.read('lab_bookings.json'),
     db.read('classroom_reservations.json'),
     db.read('appointments.json'),
+    db.read('waitlist.json'),
+    db.read('issues.json'),
+    db.read('event_requests.json'),
+    db.read('blackouts.json'),
   ]);
   const { student, studentId, account } = await getStudentContext(request.user);
   const departmentById = new Map(departments.map((item) => [item.id, item.name]));
@@ -158,6 +162,10 @@ export async function getDashboard(request, response) {
     requests,
     classroomReservations: roomBookings,
     appointments: studentAppointments,
+    waitlist: (Array.isArray(waitlist) ? waitlist : []).filter((w) => w && w.active !== false && (w.userId === request.user.id || w.studentId === studentId)),
+    issues: (Array.isArray(issues) ? issues : []).filter((i) => i && i.active !== false && i.reporterUserId === request.user.id),
+    eventRequests: (Array.isArray(eventRequests) ? eventRequests : []).filter((e) => e && e.active !== false && e.requesterUserId === request.user.id),
+    blackouts: (Array.isArray(blackouts) ? blackouts : []).filter((b) => b && b.active !== false),
     notifications: relevantNotifications,
     date: localDateKey(now),
   });

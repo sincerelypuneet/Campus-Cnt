@@ -65,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div><strong>${escapeHtml(computer.name || 'Computer')}</strong><small>${escapeHtml(computer.id || '')}</small></div>
             <span class="state ${stateClass}">${stateLabel}</span>
             ${available ? `<button class="button button--primary" type="button" data-book-lab="${escapeHtml(lab.id)}" data-computer="${escapeHtml(computer.id)}">Reserve</button>` : ''}
+            ${hasAvailability && availability === 'occupied' ? `<button class="button button--quiet" type="button" data-waitlist-lab="${escapeHtml(lab.id)}">Waitlist</button>` : ''}
           </div>`;
         }).join('') : '<p class="empty-state">No active PCs are listed. Contact the Lab Head/Admin.</p>'}</div>`
         : `<p class="muted">Submit a booking request with your student details and purpose. No PC is held until the request is approved.</p>`;
@@ -146,6 +147,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   labList.addEventListener('click', async (event) => {
     const reserveButton = event.target.closest('[data-book-lab]');
+    const waitlistBtn = event.target.closest('[data-waitlist-lab]');
+    if (waitlistBtn) {
+      const slot = slotValues();
+      if (!slot.date || !slot.startTime || !slot.endTime) {
+        showMessage('Choose date and time above first.');
+        return;
+      }
+      waitlistBtn.disabled = true;
+      try {
+        const res = await requestJson('/api/student/waitlist', {
+          method: 'POST',
+          body: JSON.stringify({
+            resourceKind: 'lab',
+            resourceId: waitlistBtn.dataset.waitlistLab,
+            ...slot,
+          }),
+        });
+        showMessage(res.message || 'Added to lab waitlist.', true);
+      } catch (err) {
+        showMessage(err.message || 'Could not join waitlist.');
+        waitlistBtn.disabled = false;
+      }
+      return;
+    }
     const requestButton = event.target.closest('[data-request-lab]');
     if (reserveButton) {
       if (!availabilityForm.reportValidity()) return;

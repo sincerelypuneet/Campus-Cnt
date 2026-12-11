@@ -41,8 +41,21 @@ import {
 } from './services/unifiedSearch.js';
 import { getDashboard, createLabRequest } from './controllers/studentController.js';
 import { requestEmailOtp, verifyEmailOtp, requestPasswordReset, confirmPasswordReset } from './services/emailOtpAuth.js';
-import { checkStudentBookingPolicy, pushNotification, sendActorEmailAlert } from './services/policyAndNotifications.js';
+import {
+  checkStudentBookingPolicy,
+  findActiveBlackoutForDate,
+  pushNotification,
+  sendActorEmailAlert,
+} from './services/policyAndNotifications.js';
 import { createExtendedRouter } from './routes/extendedRoutes.js';
+import { createOpsRouter } from './routes/opsRoutes.js';
+import { recordAuditLog } from './services/auditService.js';
+import { publishCampusEvent } from './services/eventBus.js';
+import {
+  expandApprovedEventsToReservations,
+  releaseExpiredNoShows,
+  resolveActor,
+} from './services/smartCampusOps.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -80,22 +93,24 @@ function generateToken(payload) {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 }
 
-/** Middleware: verify JWT and attach user */
-async function authenticate(req, res, next) {
+async function resolveAuthenticatedAccount(req) {
   let token = req.cookies?.token;
   if (!token && typeof req.headers.authorization === 'string' && req.headers.authorization.startsWith('Bearer ')) {
     token = req.headers.authorization.slice(7).trim();
   }
-  if (!token) return res.status(401).json({ message: 'Authentication required' });
+  if (!token) return { errorStatus: 401, errorMessage: 'Authentication required' };
   try {
     const payload = jwt.verify(token, JWT_SECRET);
     if (!payload || !payload.id) {
-      return res.status(401).json({ message: 'Invalid or expired token' });
+      return { errorStatus: 401, errorMessage: 'Invalid or expired token' };
     }
     const users = await db.read('users.json');
     const user = Array.isArray(users) ? users.find((u) => u && u.id === payload.id) : null;
     if (!user || user.active === false) {
-      return res.status(401).json({ message: 'Account not found or deactivated' });
+      return { errorStatus: 401, errorMessage: 'Account not found or deactivated' };
+    }
+    if (Number(payload.tokenVersion || 0) !== Number(user.tokenVersion || 0)) {
+      return { errorStatus: 401, errorMessage: 'Session revoked. Please sign in again.' };
     }
     if (user.role === 'student') {
       const students = await db.read('students.json');
@@ -109,14 +124,28 @@ async function authenticate(req, res, next) {
           )
         : null;
       if (student && student.active === false) {
-        return res.status(401).json({ message: 'Account not found or deactivated' });
+        return { errorStatus: 401, errorMessage: 'Account not found or deactivated' };
       }
     }
-    req.user = { id: user.id, role: user.role, email: user.email };
-    next();
+    return { user: { id: user.id, role: user.role, email: user.email, tokenVersion: Number(user.tokenVersion || 0) } };
   } catch (err) {
-    return res.status(401).json({ message: 'Invalid or expired token' });
+    return { errorStatus: 401, errorMessage: 'Invalid or expired token' };
   }
+}
+
+async function optionalResolveUser(req) {
+  const outcome = await resolveAuthenticatedAccount(req);
+  return outcome.user || null;
+}
+
+/** Middleware: verify JWT and attach user */
+async function authenticate(req, res, next) {
+  const outcome = await resolveAuthenticatedAccount(req);
+  if (!outcome.user) {
+    return res.status(outcome.errorStatus || 401).json({ message: outcome.errorMessage || 'Invalid or expired token' });
+  }
+  req.user = outcome.user;
+  next();
 }
 
 /** Middleware: role check */
@@ -316,6 +345,36 @@ function createRateLimiter({ windowMs = 60_000, max = 60, message = 'Too many re
 
 const loginRateLimiter = createRateLimiter({ windowMs: 60_000, max: 120, message: 'Too many login attempts. Please wait a minute and try again.' });
 const otpRateLimiter = createRateLimiter({ windowMs: 60_000, max: 40, message: 'Too many verification code requests. Please wait a minute and try again.' });
+const passwordResetConfirmLimiter = createRateLimiter({ windowMs: 60_000, max: 25, message: 'Too many password reset confirmation attempts. Please wait a minute and try again.' });
+
+const failedLoginsByEmail = new Map();
+const MAX_CONSECUTIVE_LOGIN_FAILS = 8;
+const LOGIN_FAIL_LOCK_MS = 60_000;
+
+function checkAccountLoginLock(cleanEmail) {
+  const rec = failedLoginsByEmail.get(cleanEmail);
+  if (!rec) return null;
+  const now = Date.now();
+  if (now >= rec.resetAt) {
+    failedLoginsByEmail.delete(cleanEmail);
+    return null;
+  }
+  if (rec.count >= MAX_CONSECUTIVE_LOGIN_FAILS) {
+    return Math.max(1, Math.ceil((rec.resetAt - now) / 1000));
+  }
+  return null;
+}
+
+function recordFailedLoginAttempt(cleanEmail) {
+  const now = Date.now();
+  const rec = failedLoginsByEmail.get(cleanEmail);
+  if (!rec || now >= rec.resetAt) {
+    failedLoginsByEmail.set(cleanEmail, { count: 1, resetAt: now + LOGIN_FAIL_LOCK_MS });
+  } else {
+    rec.count += 1;
+    rec.resetAt = now + LOGIN_FAIL_LOCK_MS;
+  }
+}
 
 /** Login endpoint */
 app.post('/api/login', loginRateLimiter, async (req, res) => {
@@ -323,13 +382,20 @@ app.post('/api/login', loginRateLimiter, async (req, res) => {
   if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ message: 'Email and password are required' });
   }
+  const cleanEmail = email.trim().toLowerCase();
+  const lockSeconds = checkAccountLoginLock(cleanEmail);
+  if (lockSeconds) {
+    res.set('Retry-After', String(lockSeconds));
+    return res.status(429).json({ message: `Too many failed login attempts for this account. Try again in ${lockSeconds}s.` });
+  }
+
   const users = await db.read('users.json');
   if (!Array.isArray(users)) {
     return res.status(500).json({ message: 'User database unavailable' });
   }
-  const cleanEmail = email.trim().toLowerCase();
   const user = users.find(u => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail);
   if (!user || typeof user.passwordHash !== 'string' || !user.passwordHash) {
+    recordFailedLoginAttempt(cleanEmail);
     return res.status(401).json({ message: 'Invalid credentials' });
   }
   if (user.active === false) {
@@ -354,13 +420,30 @@ app.post('/api/login', loginRateLimiter, async (req, res) => {
   try {
     match = await bcrypt.compare(password, user.passwordHash);
   } catch (_) {
+    recordFailedLoginAttempt(cleanEmail);
     return res.status(401).json({ message: 'Invalid credentials' });
   }
   if (!match) {
+    recordFailedLoginAttempt(cleanEmail);
     return res.status(401).json({ message: 'Invalid credentials' });
   }
-  const token = generateToken({ id: user.id, role: user.role, email: user.email });
+  failedLoginsByEmail.delete(cleanEmail);
+  const token = generateToken({
+    id: user.id,
+    role: user.role,
+    email: user.email,
+    tokenVersion: Number(user.tokenVersion || 0),
+  });
   res.cookie('token', token, cookieOptions);
+  await recordAuditLog({
+    actorId: user.id,
+    actorEmail: user.email,
+    actorRole: user.role,
+    action: 'auth.login',
+    targetType: 'user',
+    targetId: user.id,
+    summary: `${user.email} signed in (${user.role})`,
+  });
   res.json({ message: 'Login successful', role: user.role, email: user.email });
 });
 
@@ -379,8 +462,18 @@ app.post('/api/auth/email-otp/verify', handleAsync(async (req, res) => {
     id: outcome.user.id,
     role: outcome.user.role,
     email: outcome.user.email,
+    tokenVersion: Number(outcome.user.tokenVersion || 0),
   });
   res.cookie('token', token, cookieOptions);
+  await recordAuditLog({
+    actorId: outcome.user.id,
+    actorEmail: outcome.user.email,
+    actorRole: outcome.user.role,
+    action: 'auth.email_otp_login',
+    targetType: 'user',
+    targetId: outcome.user.id,
+    summary: `${outcome.user.email} signed in via Email OTP`,
+  });
   return res.json({
     message: 'Login successful',
     role: outcome.user.role,
@@ -395,8 +488,17 @@ app.post('/api/auth/password-reset/request', otpRateLimiter, handleAsync(async (
   return res.status(outcome.status).json(outcome.body);
 }));
 
-app.post('/api/auth/password-reset/confirm', handleAsync(async (req, res) => {
+app.post('/api/auth/password-reset/confirm', passwordResetConfirmLimiter, handleAsync(async (req, res) => {
   const outcome = await confirmPasswordReset(req.body || {});
+  if (outcome.status === 200) {
+    await recordAuditLog({
+      actorEmail: outcome.body.email,
+      actorRole: outcome.body.role || 'user',
+      action: 'auth.password_reset',
+      targetType: 'user',
+      summary: `${outcome.body.email} reset password via email verification code`,
+    });
+  }
   return res.status(outcome.status).json(outcome.body);
 }));
 
@@ -404,6 +506,29 @@ app.post('/api/auth/password-reset/confirm', handleAsync(async (req, res) => {
 app.get('/api/auth/me', authenticate, (req, res) => {
   res.json({ user: req.user });
 });
+
+/** Revoke all active sessions for current user */
+app.post('/api/auth/logout-all', authenticate, handleAsync(async (req, res) => {
+  const user = await db.getById('users.json', req.user.id);
+  const nextVersion = Number(user?.tokenVersion || 0) + 1;
+  if (user) {
+    await db.update('users.json', user.id, {
+      tokenVersion: nextVersion,
+      sessionsRevokedAt: new Date().toISOString(),
+    });
+  }
+  res.clearCookie('token', cookieOptions);
+  await recordAuditLog({
+    actorId: req.user.id,
+    actorEmail: req.user.email,
+    actorRole: req.user.role,
+    action: 'auth.logout_all',
+    targetType: 'user',
+    targetId: req.user.id,
+    summary: `${req.user.email} revoked all active sessions`,
+  });
+  res.json({ message: 'All sessions have been signed out. Please log in again.' });
+}));
 
 /** Change password for authenticated account */
 app.post('/api/auth/change-password', authenticate, handleAsync(async (req, res) => {
@@ -425,7 +550,28 @@ app.post('/api/auth/change-password', authenticate, handleAsync(async (req, res)
     }
   }
   const passwordHash = await bcrypt.hash(newPassword, 12);
-  await db.update('users.json', user.id, { passwordHash, passwordUpdatedAt: new Date().toISOString() });
+  const nextVersion = Number(user.tokenVersion || 0) + 1;
+  await db.update('users.json', user.id, {
+    passwordHash,
+    tokenVersion: nextVersion,
+    passwordUpdatedAt: new Date().toISOString(),
+  });
+  const freshToken = generateToken({
+    id: user.id,
+    role: user.role,
+    email: user.email,
+    tokenVersion: nextVersion,
+  });
+  res.cookie('token', freshToken, cookieOptions);
+  await recordAuditLog({
+    actorId: req.user.id,
+    actorEmail: req.user.email,
+    actorRole: req.user.role,
+    action: 'auth.change_password',
+    targetType: 'user',
+    targetId: user.id,
+    summary: `${req.user.email} changed account password (old tokens revoked)`,
+  });
   res.json({ message: 'Password updated successfully.' });
 }));
 
@@ -1318,18 +1464,31 @@ app.post('/api/student/classrooms/search', authenticate, requireRole('student'),
   const validation = validateClassroomSearch(req.body);
   if (validation.error) return res.status(400).json({ message: validation.error });
   const filters = validation.value;
-  const [rooms, timetable, reservations, classroomMaintenance, generalMaintenance] = await Promise.all([
+  const [rooms, timetable, reservations, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
     db.read('classrooms.json'),
     db.read('timetable.json'),
     db.read('classroom_reservations.json'),
     db.read('classroom_maintenance.json'),
     db.read('maintenance.json'),
+    db.read('event_requests.json'),
+    db.read('blackouts.json'),
   ]);
   const maintenance = [
     ...(Array.isArray(classroomMaintenance) ? classroomMaintenance : []),
     ...(Array.isArray(generalMaintenance) ? generalMaintenance.filter(m => m.type === 'classroom') : []),
   ];
-  const available = findAvailableClassrooms({ rooms, timetable, reservations, maintenance, ...filters });
+  const pauseClasses = Boolean(findActiveBlackoutForDate(filters.date, blackouts, { requireClassPause: true }));
+  const mergedReservations = [
+    ...(Array.isArray(reservations) ? reservations : []),
+    ...expandApprovedEventsToReservations(eventRequests),
+  ];
+  const available = findAvailableClassrooms({
+    rooms,
+    timetable: pauseClasses ? [] : timetable,
+    reservations: mergedReservations,
+    maintenance,
+    ...filters,
+  });
   res.json({ classrooms: available });
 }));
 
@@ -1341,11 +1500,13 @@ app.post('/api/student/classroom-reservations', authenticate, requireRole('stude
   const validation = validateClassroomSearch({ ...req.body, minCapacity: 1 });
   if (validation.error) return res.status(400).json({ message: validation.error });
   const filters = validation.value;
-  const [rooms, timetable, classroomMaintenance, generalMaintenance] = await Promise.all([
+  const [rooms, timetable, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
     db.read('classrooms.json'),
     db.read('timetable.json'),
     db.read('classroom_maintenance.json'),
     db.read('maintenance.json'),
+    db.read('event_requests.json'),
+    db.read('blackouts.json'),
   ]);
   const maintenance = [
     ...(Array.isArray(classroomMaintenance) ? classroomMaintenance : []),
@@ -1362,10 +1523,11 @@ app.post('/api/student/classroom-reservations', authenticate, requireRole('stude
   if (!policy.allowed) {
     return res.status(policy.status).json({ message: policy.message });
   }
+  const pauseClasses = Boolean(findActiveBlackoutForDate(filters.date, blackouts, { requireClassPause: true }));
   const available = findAvailableClassrooms({
     rooms,
-    timetable,
-    reservations: [],
+    timetable: pauseClasses ? [] : timetable,
+    reservations: expandApprovedEventsToReservations(eventRequests),
     maintenance,
     ...filters,
   }).some((room) => room.id === classroomId);
@@ -1453,7 +1615,7 @@ async function handleUnifiedResourceSearch(req, res) {
   const validation = validateUnifiedSearch(input);
   if (validation.error) return res.status(400).json({ message: validation.error });
 
-  const [classrooms, timetable, classroomReservations, classroomMaintenance, generalMaintenance, laboratories, labBookings] = await Promise.all([
+  const [classrooms, timetable, classroomReservations, classroomMaintenance, generalMaintenance, laboratories, labBookings, eventRequests, blackouts] = await Promise.all([
     db.read('classrooms.json'),
     db.read('timetable.json'),
     db.read('classroom_reservations.json'),
@@ -1461,13 +1623,21 @@ async function handleUnifiedResourceSearch(req, res) {
     db.read('maintenance.json'),
     db.read('laboratories.json'),
     db.read('lab_bookings.json'),
+    db.read('event_requests.json'),
+    db.read('blackouts.json'),
   ]);
+
+  const pauseClasses = Boolean(findActiveBlackoutForDate(validation.value.date, blackouts, { requireClassPause: true }));
+  const mergedClassroomReservations = [
+    ...(Array.isArray(classroomReservations) ? classroomReservations : []),
+    ...expandApprovedEventsToReservations(eventRequests),
+  ];
 
   const results = searchUnifiedResources({
     criteria: validation.value,
     classrooms,
-    timetable,
-    classroomReservations,
+    timetable: pauseClasses ? [] : timetable,
+    classroomReservations: mergedClassroomReservations,
     classroomMaintenance,
     maintenance: generalMaintenance,
     laboratories,
@@ -1998,6 +2168,16 @@ app.post('/api/admin/maintenance', authenticate, requireRole('admin'), handleAsy
   };
 
   const created = await db.add('maintenance.json', record);
+  await recordAuditLog({
+    actorId: req.user.id,
+    actorEmail: req.user.email,
+    actorRole: req.user.role,
+    action: 'maintenance.created',
+    targetType: candidate.type,
+    targetId: created.id,
+    summary: `Scheduled ${candidate.type} maintenance for ${resourceName} (${candidate.date} ${candidate.startTime}–${candidate.endTime})`,
+  });
+  publishCampusEvent('floor-status', { reason: 'maintenance_created' });
   res.status(201).json({ maintenance: created });
 }));
 
@@ -2106,6 +2286,16 @@ app.use('/api', createExtendedRouter({
   handleAsync,
   localDateKey,
   findTimetableConflict,
+  optionalResolveUser,
+}));
+
+app.use('/api', createOpsRouter({
+  authenticate,
+  requireRole,
+  handleAsync,
+  localDateKey,
+  findTimetableConflict,
+  resolveActor,
 }));
 
 export { app };
@@ -2113,6 +2303,10 @@ export default app;
 
 const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 if (isMainModule) {
+  const noShowTimer = setInterval(() => {
+    releaseExpiredNoShows().catch(() => {});
+  }, 60_000);
+  if (typeof noShowTimer.unref === 'function') noShowTimer.unref();
   const server = app.listen(PORT, () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
   });

@@ -1,6 +1,7 @@
 import db from '../db.js';
-import { minuteOfDay } from './classroomAvailability.js';
+import { isValidDateKey, minuteOfDay } from './classroomAvailability.js';
 import { createMailTransporter, getSmtpConfig, normalizeEmail } from './emailOtpAuth.js';
+import { publishCampusEvent } from './eventBus.js';
 
 export const DEFAULT_CAMPUS_SETTINGS = Object.freeze({
   operatingHours: {
@@ -13,6 +14,8 @@ export const DEFAULT_CAMPUS_SETTINGS = Object.freeze({
     allowStudentLabs: true,
     maxActiveBookingsPerStudent: 5,
     enforceBookingQuota: false,
+    autoReleaseNoShows: false,
+    noShowGraceMinutes: 15,
   },
   campusName: 'MITS Gwalior CampusSpace',
 });
@@ -31,6 +34,11 @@ export function normalizeCampusSettings(raw = {}) {
     ? quota
     : DEFAULT_CAMPUS_SETTINGS.reservations.maxActiveBookingsPerStudent;
 
+  const grace = Number(rawRes.noShowGraceMinutes);
+  const noShowGraceMinutes = Number.isInteger(grace) && grace >= 5 && grace <= 120
+    ? grace
+    : DEFAULT_CAMPUS_SETTINGS.reservations.noShowGraceMinutes;
+
   return {
     campusName: typeof input.campusName === 'string' && input.campusName.trim()
       ? input.campusName.trim().slice(0, 120)
@@ -45,6 +53,8 @@ export function normalizeCampusSettings(raw = {}) {
       allowStudentLabs: rawRes.allowStudentLabs !== false,
       maxActiveBookingsPerStudent,
       enforceBookingQuota: Boolean(rawRes.enforceBookingQuota),
+      autoReleaseNoShows: Boolean(rawRes.autoReleaseNoShows),
+      noShowGraceMinutes,
     },
     updatedAt: input.updatedAt || null,
   };
@@ -98,13 +108,37 @@ export async function saveCampusSettings(patch) {
   return validation;
 }
 
+export function findActiveBlackoutForDate(dateKey, blackouts = [], { requireBookingBlock = false, requireClassPause = false } = {}) {
+  if (!isValidDateKey(dateKey)) return null;
+  return (Array.isArray(blackouts) ? blackouts : []).find((b) => {
+    if (!b || b.active === false) return false;
+    if (!b.startDate || !b.endDate) return false;
+    if (dateKey < b.startDate || dateKey > b.endDate) return false;
+    if (requireBookingBlock && b.blockStudentBookings === false) return false;
+    if (requireClassPause && !b.pauseRegularClasses) return false;
+    return true;
+  }) || null;
+}
+
 export async function checkStudentBookingPolicy({ resourceKind, date, startTime, endTime, userId, studentId, todayKey }) {
-  const settings = await getCampusSettings();
+  const [settings, blackouts] = await Promise.all([
+    getCampusSettings(),
+    db.read('blackouts.json'),
+  ]);
   if (resourceKind === 'classroom' && !settings.reservations.allowStudentClassrooms) {
     return { allowed: false, status: 403, message: 'Student classroom reservations are currently disabled by administration.' };
   }
   if (resourceKind === 'lab' && !settings.reservations.allowStudentLabs) {
     return { allowed: false, status: 403, message: 'Student computer lab bookings are currently disabled by administration.' };
+  }
+
+  const activeBlackout = findActiveBlackoutForDate(date, blackouts, { requireBookingBlock: true });
+  if (activeBlackout) {
+    return {
+      allowed: false,
+      status: 409,
+      message: `Student bookings are blocked on ${date} due to campus ${activeBlackout.kind || 'blackout'}: ${activeBlackout.title}.`,
+    };
   }
 
   if (settings.operatingHours.enforceOperatingHours) {
@@ -163,7 +197,7 @@ export async function pushNotification({
   meta = null,
 }) {
   try {
-    return await db.add('notifications.json', {
+    const record = await db.add('notifications.json', {
       targetRole,
       userId,
       studentId,
@@ -176,6 +210,8 @@ export async function pushNotification({
       active: true,
       createdAt: new Date().toISOString(),
     });
+    publishCampusEvent('notification', { notification: record });
+    return record;
   } catch (err) {
     console.warn('Unable to store notification:', err.message);
     return null;

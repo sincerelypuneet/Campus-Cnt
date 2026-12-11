@@ -8,6 +8,7 @@ const SHELL_ASSETS = [
   '/theme.js',
   '/icons.js',
   '/calendar-export.js',
+  '/live-events.js',
   '/campusspace-logo.jpg',
   '/manifest.webmanifest',
 ];
@@ -46,5 +47,31 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(() => caches.match(request))
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (_) {}
+  const title = payload.title || 'CampusSpace Update';
+  const options = {
+    body: payload.message || payload.body || 'New campus update available.',
+    icon: '/campusspace-logo.jpg',
+    data: payload.url || '/',
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data || '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+      return null;
+    })
   );
 });

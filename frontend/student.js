@@ -326,11 +326,12 @@
       return `<div class="timetable-item">
         <div>
           <strong>${escapeHtml(item.roomName || 'Classroom')} · ${escapeHtml(item.building || '')}</strong>
-          <small>${escapeHtml(displayDate(item.date))} · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}</small>
+          <small>${escapeHtml(displayDate(item.date))} · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}${item.checkedInAt ? ' · ✓ Checked in' : ''}</small>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <span class="status ${status === 'cancelled' ? 'status--busy' : ''}">${escapeHtml(item.status || 'confirmed')}</span>
-          ${status !== 'cancelled' ? `<button type="button" class="text-button" data-ics-room="${escapeHtml(item.id)}">.ics</button>` : ''}
+          <span class="status ${['cancelled', 'released'].includes(status) ? 'status--busy' : ''}">${escapeHtml(item.status || 'confirmed')}</span>
+          ${canCancel && !item.checkedInAt ? `<button type="button" class="text-button" data-checkin-booking="classroom:${escapeHtml(item.id)}">Check In</button>` : ''}
+          ${!['cancelled', 'released'].includes(status) ? `<button type="button" class="text-button" data-ics-room="${escapeHtml(item.id)}">.ics</button>` : ''}
           ${canCancel ? `<button type="button" class="text-button" data-cancel-room="${escapeHtml(item.id)}">Cancel</button>` : ''}
         </div>
       </div>`;
@@ -339,14 +340,16 @@
     const rows = (data.requests || []).map((item) => {
       const st = String(item.status || 'pending').toLowerCase();
       const canCancel = ['pending', 'confirmed', 'approved'].includes(st) && item.active !== false;
+      const canCheckIn = ['confirmed', 'approved'].includes(st) && !item.checkedInAt && item.active !== false;
       return `<div class="timetable-item">
         <div>
           <strong>${escapeHtml(item.labName || 'Computer lab request')} · ${escapeHtml(item.purpose || item.category || 'Lab slot')}</strong>
-          <small>${escapeHtml(displayDate(item.date))}${item.startTime ? ` · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}` : item.timeSlot ? ` · ${escapeHtml(item.timeSlot)}` : ''}${item.computerName ? ` · ${escapeHtml(item.computerName)}` : ''}</small>
+          <small>${escapeHtml(displayDate(item.date))}${item.startTime ? ` · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}` : item.timeSlot ? ` · ${escapeHtml(item.timeSlot)}` : ''}${item.computerName ? ` · ${escapeHtml(item.computerName)}` : ''}${item.checkedInAt ? ' · ✓ Checked in' : ''}</small>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <span class="status ${st === 'rejected' || st === 'cancelled' ? 'status--busy' : 'status--neutral'}">${escapeHtml(item.status || 'Pending')}</span>
-          ${item.startTime && st !== 'cancelled' && st !== 'rejected' ? `<button type="button" class="text-button" data-ics-lab="${escapeHtml(item.id)}">.ics</button>` : ''}
+          <span class="status ${['rejected', 'cancelled', 'released'].includes(st) ? 'status--busy' : 'status--neutral'}">${escapeHtml(item.status || 'Pending')}</span>
+          ${canCheckIn ? `<button type="button" class="text-button" data-checkin-booking="lab:${escapeHtml(item.id)}">Check In</button>` : ''}
+          ${item.startTime && !['cancelled', 'rejected', 'released'].includes(st) ? `<button type="button" class="text-button" data-ics-lab="${escapeHtml(item.id)}">.ics</button>` : ''}
           ${canCancel ? `<button type="button" class="text-button" data-cancel-lab="${escapeHtml(item.id)}">Cancel</button>` : ''}
         </div>
       </div>`;
@@ -368,13 +371,85 @@
       </div>`;
     }).join('');
 
-    return `${pageHeading('My Bookings & Requests', 'Manage your classroom reservations, computer lab bookings, and faculty appointments.')}
+    const waitlistRows = (data.waitlist || []).map((w) => `
+      <div class="timetable-item">
+        <div>
+          <strong>${escapeHtml(w.resourceName || 'Resource')} (${escapeHtml(w.resourceKind || 'room')})</strong>
+          <small>${escapeHtml(displayDate(w.date))} · ${escapeHtml(w.startTime)}–${escapeHtml(w.endTime)}</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="status ${w.status === 'notified' ? '' : 'status--neutral'}">${escapeHtml(w.status || 'waiting')}</span>
+          <button type="button" class="text-button" data-leave-waitlist="${escapeHtml(w.id)}">Remove</button>
+        </div>
+      </div>`).join('');
+
+    const eventRows = (data.eventRequests || []).map((evt) => {
+      const st = String(evt.status || 'pending').toLowerCase();
+      return `<div class="timetable-item">
+        <div>
+          <strong>${escapeHtml(evt.title)} · ${escapeHtml((evt.roomNames || []).join(', '))}</strong>
+          <small>${escapeHtml(evt.startDate)}${evt.endDate && evt.endDate !== evt.startDate ? `..${escapeHtml(evt.endDate)}` : ''} · ${escapeHtml(evt.startTime)}–${escapeHtml(evt.endTime)}${evt.decisionNote ? ` · ${escapeHtml(evt.decisionNote)}` : ''}</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="status ${st === 'rejected' || st === 'cancelled' ? 'status--busy' : st === 'approved' ? '' : 'status--neutral'}">${escapeHtml(evt.status || 'pending')}</span>
+          ${['pending', 'approved'].includes(st) ? `<button type="button" class="text-button" data-cancel-event="${escapeHtml(evt.id)}">Cancel</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const issueRows = (data.issues || []).map((iss) => `
+      <div class="timetable-item">
+        <div>
+          <strong>[${escapeHtml(String(iss.severity || 'medium').toUpperCase())}] ${escapeHtml(iss.title)}</strong>
+          <small>${escapeHtml([iss.resourceName, iss.category, iss.resolutionNote].filter(Boolean).join(' · '))}</small>
+        </div>
+        <span class="status ${iss.status === 'resolved' ? '' : 'status--neutral'}">${escapeHtml(iss.status || 'open')}</span>
+      </div>`).join('');
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const roomSelectOpts = (data.classrooms || []).map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name || c.roomNumber)} (${escapeHtml(c.building || '')})</option>`).join('');
+    const labSelectOpts = (data.labs || []).map((l) => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)} (${escapeHtml(l.building || '')})</option>`).join('');
+    const upcomingBlackouts = (data.blackouts || []).filter((b) => b.endDate >= todayKey);
+    const blackoutBanner = upcomingBlackouts.length
+      ? `<section class="panel" style="margin-bottom:20px;"><div class="section-title-row"><h2>Upcoming Campus Holidays / Blackout Dates</h2></div>${upcomingBlackouts.map((b) => `<div class="timetable-item"><div><strong>${escapeHtml(b.title)} (${escapeHtml(b.kind || 'holiday')})</strong><small>${escapeHtml(b.startDate)} to ${escapeHtml(b.endDate)}${b.blockStudentBookings ? ' · Student bookings blocked' : ''}</small></div></div>`).join('')}</section>`
+      : '';
+
+    return `${pageHeading('My Bookings & Requests', 'Manage classroom reservations, labs, consultations, waitlists, events, and issue reports.')}
+      ${blackoutBanner}
       <div class="section-title-row"><h2>Classroom reservations</h2><a class="text-button" href="find-classroom.html">Reserve another room</a></div>
       <section class="panel" style="margin-bottom:20px;">${roomRows || emptyState('No classroom reservations yet', 'Use Find Free Classroom to search and reserve an available room.')}</section>
       <div class="section-title-row"><h2>Computer lab bookings &amp; requests</h2><a class="text-button" href="computer-labs.html#my-requests">Open lab portal</a></div>
       <section class="panel" style="margin-bottom:20px;">${rows || emptyState('No lab bookings or requests yet', 'Reserve an LPC PC or request an HPC session in Computer Labs.')}</section>
       <div class="section-title-row"><h2>Faculty office-hour appointments</h2><a class="text-button" href="find-teacher.html">Book with faculty</a></div>
-      <section class="panel">${apptRows || emptyState('No faculty appointments yet', 'Open Find a Teacher to view published office hours and request a meeting.')}</section>`;
+      <section class="panel" style="margin-bottom:20px;">${apptRows || emptyState('No faculty appointments yet', 'Open Find a Teacher to view published office hours and request a meeting.')}</section>
+      <div class="section-title-row"><h2>Resource Waitlist</h2></div>
+      <section class="panel" style="margin-bottom:20px;">${waitlistRows || emptyState('Not waiting on any slots', 'Use Classroom Finder or Computer Labs to join a waitlist when a slot is occupied.')}</section>
+      <section class="panel" style="margin-bottom:20px;">
+        <div class="section-title-row"><div><h2>Seminar Hall / Multi-Day Event Booking</h2><p class="panel-subtitle">Request a hall or classroom for a workshop, club meeting, or multi-day event.</p></div></div>
+        <form id="student-event-form" class="request-form" style="margin-bottom:14px;">
+          <label>Event Title<input class="input" type="text" name="title" maxlength="140" placeholder="e.g. Coding Club Workshop" required /></label>
+          <label>Classroom / Hall<select class="input" name="classroomId" required>${roomSelectOpts}</select></label>
+          <label>Start Date<input class="input" type="date" name="startDate" min="${escapeHtml(todayKey)}" value="${escapeHtml(todayKey)}" required /></label>
+          <label>End Date<input class="input" type="date" name="endDate" min="${escapeHtml(todayKey)}" value="${escapeHtml(todayKey)}" required /></label>
+          <label>Start Time<input class="input" type="time" name="startTime" required /></label>
+          <label>End Time<input class="input" type="time" name="endTime" required /></label>
+          <label class="form-wide">Purpose<input class="input" type="text" name="purpose" maxlength="500" placeholder="Event details and expected attendees" required /></label>
+          <div class="form-wide"><button type="submit" class="button button--primary">Request Event Booking</button></div>
+        </form>
+        ${eventRows || ''}
+      </section>
+      <section class="panel">
+        <div class="section-title-row"><div><h2>Facility &amp; Equipment Issues</h2><p class="panel-subtitle">Report broken projectors, PCs, or room hardware to Campus Admin.</p></div></div>
+        <form id="student-issue-form" class="request-form" style="margin-bottom:14px;">
+          <label>Resource Type<select class="input" name="resourceKind"><option value="classroom">Classroom</option><option value="lab">Computer Lab</option><option value="other">Other</option></select></label>
+          <label>Space<select class="input" name="resourceId"><option value="">General Campus</option>${roomSelectOpts}${labSelectOpts}</select></label>
+          <label>Severity<select class="input" name="severity"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></label>
+          <label>Title<input class="input" type="text" name="title" maxlength="140" placeholder="Short summary" required /></label>
+          <label class="form-wide">Description<input class="input" type="text" name="description" maxlength="1000" placeholder="Describe what needs attention" required /></label>
+          <div class="form-wide"><button type="submit" class="button button--primary">Submit Issue Ticket</button></div>
+        </form>
+        ${issueRows || ''}
+      </section>`;
   }
 
   function notificationsView() {
@@ -428,6 +503,10 @@
           <label>New password<input class="input" type="password" name="newPassword" minlength="8" maxlength="128" required /></label>
           <div class="form-wide"><button type="submit" class="button button--primary">${profile.hasPassword ? 'Update password' : 'Set password'}</button></div>
         </form>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <button type="button" class="button button--quiet" data-action="enable-push">Enable Desktop Alerts</button>
+          <button type="button" class="button button--quiet" data-action="logout-all">Sign Out All Devices</button>
+        </div>
       </section>`;
   }
 
@@ -531,6 +610,16 @@
       return;
     }
     await loadDashboard();
+    if (window.CampusLive?.subscribe) {
+      window.CampusLive.subscribe('notification', (payload) => {
+        if (data && payload?.notification) {
+          data.notifications = [payload.notification, ...(data.notifications || []).filter((n) => n.id !== payload.notification.id)];
+          updateHeader();
+          if (activeView === 'notifications' || activeView === 'dashboard') render();
+          showToast(payload.notification.title || 'New campus notification');
+        }
+      });
+    }
   }
 
   document.getElementById('login-form').addEventListener('submit', async (event) => {
@@ -564,6 +653,7 @@
 
   document.getElementById('logout-button').addEventListener('click', async () => {
     try {
+      window.CampusLive?.disconnect();
       await requestJson('/api/logout', { method: 'POST' });
       data = null;
       showLogin('You have been logged out.');
@@ -582,6 +672,76 @@
     if (nav) return setView(nav.dataset.go);
     const teacher = event.target.closest('[data-teacher]');
     if (teacher) return openTeacher(teacher.dataset.teacher);
+    const checkinPairBtn = event.target.closest('[data-checkin-booking]');
+    if (checkinPairBtn) {
+      const [kind, bookingId] = String(checkinPairBtn.dataset.checkinBooking || '').split(':');
+      checkinPairBtn.disabled = true;
+      try {
+        const res = await requestJson('/api/bookings/check-in', {
+          method: 'POST',
+          body: JSON.stringify({ kind, bookingId }),
+        });
+        const list = kind === 'lab' ? data.requests : data.classroomReservations;
+        const found = (list || []).find((x) => x.id === bookingId);
+        if (found) found.checkedInAt = new Date().toISOString();
+        showToast(res.message || 'Checked in.');
+        render();
+      } catch (err) {
+        showToast(err.message || 'Could not check in yet.');
+        checkinPairBtn.disabled = false;
+      }
+      return;
+    }
+
+    const leaveWaitBtn = event.target.closest('[data-leave-waitlist]');
+    if (leaveWaitBtn) {
+      leaveWaitBtn.disabled = true;
+      try {
+        await requestJson(`/api/student/waitlist/${encodeURIComponent(leaveWaitBtn.dataset.leaveWaitlist)}`, { method: 'DELETE' });
+        data.waitlist = (data.waitlist || []).filter((w) => w.id !== leaveWaitBtn.dataset.leaveWaitlist);
+        showToast('Removed from waitlist.');
+        render();
+      } catch (err) {
+        showToast(err.message || 'Could not update waitlist.');
+        leaveWaitBtn.disabled = false;
+      }
+      return;
+    }
+
+    const cancelEventBtn = event.target.closest('[data-cancel-event]');
+    if (cancelEventBtn) {
+      cancelEventBtn.disabled = true;
+      try {
+        await requestJson(`/api/event-requests/${encodeURIComponent(cancelEventBtn.dataset.cancelEvent)}`, { method: 'DELETE' });
+        data.eventRequests = (data.eventRequests || []).filter((e) => e.id !== cancelEventBtn.dataset.cancelEvent);
+        showToast('Event request cancelled.');
+        render();
+      } catch (err) {
+        showToast(err.message || 'Could not cancel event.');
+        cancelEventBtn.disabled = false;
+      }
+      return;
+    }
+
+    if (event.target.closest('[data-action="enable-push"]')) {
+      const perm = await window.CampusLive?.enableBrowserNotifications();
+      showToast(perm?.granted ? 'Desktop alerts enabled!' : `Notification permission: ${perm?.status || 'unavailable'}`);
+      return;
+    }
+
+    if (event.target.closest('[data-action="logout-all"]')) {
+      if (!window.confirm('Sign out across all browsers and devices?')) return;
+      try {
+        window.CampusLive?.disconnect();
+        await requestJson('/api/auth/logout-all', { method: 'POST' });
+        data = null;
+        showLogin('All active sessions have been signed out.');
+      } catch (err) {
+        showToast(err.message || 'Could not sign out other sessions.');
+      }
+      return;
+    }
+
     if (event.target.closest('[data-action="back-teachers"]')) {
       selectedTeacherId = null;
       render();
@@ -837,6 +997,48 @@
       } catch (error) {
         showToast(error.message || 'Could not update profile.');
       } finally {
+        submit.disabled = false;
+      }
+      return;
+    }
+
+    if (event.target.id === 'student-event-form') {
+      event.preventDefault();
+      const form = event.target;
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const res = await requestJson('/api/event-requests', {
+          method: 'POST',
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        if (!Array.isArray(data.eventRequests)) data.eventRequests = [];
+        if (res.event) data.eventRequests.unshift(res.event);
+        showToast(res.message || 'Event booking request submitted.');
+        render();
+      } catch (err) {
+        showToast(err.message || 'Could not submit event request.');
+        submit.disabled = false;
+      }
+      return;
+    }
+
+    if (event.target.id === 'student-issue-form') {
+      event.preventDefault();
+      const form = event.target;
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const res = await requestJson('/api/issues', {
+          method: 'POST',
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        if (!Array.isArray(data.issues)) data.issues = [];
+        if (res.issue) data.issues.unshift(res.issue);
+        showToast(res.message || 'Issue ticket submitted.');
+        render();
+      } catch (err) {
+        showToast(err.message || 'Could not submit issue.');
         submit.disabled = false;
       }
       return;

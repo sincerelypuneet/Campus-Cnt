@@ -12,6 +12,7 @@ import {
 import { getSmtpConfig } from '../services/emailOtpAuth.js';
 import {
   deleteNotificationForActor,
+  findActiveBlackoutForDate,
   getCampusSettings,
   listNotificationsForActor,
   markAllNotificationsRead,
@@ -20,6 +21,13 @@ import {
   sendActorEmailAlert,
   setNotificationRead,
 } from '../services/policyAndNotifications.js';
+import { publishCampusEvent } from '../services/eventBus.js';
+import { recordAuditLog } from '../services/auditService.js';
+import {
+  expandApprovedEventsToReservations,
+  notifyWaitlistForFreedSlot,
+  resolveActor,
+} from '../services/smartCampusOps.js';
 
 const VALID_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -159,34 +167,9 @@ export function createExtendedRouter({
   handleAsync,
   localDateKey,
   findTimetableConflict,
+  optionalResolveUser = null,
 }) {
   const router = express.Router();
-
-  async function resolveActor(req) {
-    const role = req.user.role;
-    const users = await db.read('users.json');
-    const account = (Array.isArray(users) ? users : []).find((u) => u && u.id === req.user.id);
-    if (role === 'teacher') {
-      return { role: 'teacher', userId: req.user.id, teacherId: account?.teacherId || '' };
-    }
-    if (role === 'student') {
-      const students = await db.read('students.json');
-      const student = (Array.isArray(students) ? students : []).find((s) =>
-        s && (
-          s.id === account?.studentId ||
-          s.userId === req.user.id ||
-          (s.email && req.user.email && s.email.toLowerCase() === req.user.email.toLowerCase())
-        )
-      );
-      return {
-        role: 'student',
-        userId: req.user.id,
-        studentId: student?.studentId || student?.id || account?.studentId || req.user.id,
-        studentRecordId: student?.id || account?.studentId || '',
-      };
-    }
-    return { role: 'admin', userId: req.user.id };
-  }
 
   function mountNotificationRoutes(basePath, role) {
     router.get(basePath, authenticate, requireRole(role), handleAsync(async (req, res) => {
@@ -347,9 +330,20 @@ export function createExtendedRouter({
       await db.update('users.json', linkedUser.id, {
         email,
         active: nextActive,
+        ...(nextActive ? {} : { tokenVersion: Number(linkedUser.tokenVersion || 0) + 1 }),
         updatedAt: new Date().toISOString(),
       });
     }
+
+    await recordAuditLog({
+      actorId: req.user.id,
+      actorEmail: req.user.email,
+      actorRole: req.user.role,
+      action: nextActive ? 'student.updated' : 'student.deactivated',
+      targetType: 'student',
+      targetId: existing.id,
+      summary: `${nextActive ? 'Updated' : 'Deactivated'} student ${updatedStudent.fullName} (${updatedStudent.email})`,
+    });
 
     res.json({ student: updatedStudent });
   }));
@@ -361,8 +355,20 @@ export function createExtendedRouter({
     const users = await db.read('users.json');
     const linked = users.find((u) => u && (u.studentId === student.id || u.id === student.userId));
     if (linked) {
-      await db.update('users.json', linked.id, { active: false });
+      await db.update('users.json', linked.id, {
+        active: false,
+        tokenVersion: Number(linked.tokenVersion || 0) + 1,
+      });
     }
+    await recordAuditLog({
+      actorId: req.user.id,
+      actorEmail: req.user.email,
+      actorRole: req.user.role,
+      action: 'student.deactivated',
+      targetType: 'student',
+      targetId: student.id,
+      summary: `Deactivated student ${student.fullName || student.email}`,
+    });
     res.json({ message: 'Student deactivated.' });
   }));
 
@@ -823,6 +829,14 @@ export function createExtendedRouter({
   router.put('/admin/settings', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
     const result = await saveCampusSettings(req.body || {});
     if (result.error) return res.status(400).json({ message: result.error });
+    await recordAuditLog({
+      actorId: req.user.id,
+      actorEmail: req.user.email,
+      actorRole: req.user.role,
+      action: 'settings.updated',
+      targetType: 'settings',
+      summary: `Updated campus settings (${result.value.campusName})`,
+    });
     res.json({ settings: result.value, message: 'Settings saved.' });
   }));
 
@@ -1331,13 +1345,36 @@ export function createExtendedRouter({
       return { changed: true, value: { status: 200, body: { message: 'Classroom reservation cancelled.', reservation: item } } };
     });
     if (outcome.status === 200) {
-      await pushNotification({
-        userId: actor.userId,
-        studentId: actor.studentId,
-        type: 'classroom_booking',
-        title: 'Classroom reservation cancelled',
-        message: `Cancelled classroom reservation on ${outcome.body.reservation.date} (${outcome.body.reservation.startTime}–${outcome.body.reservation.endTime}).`,
-      });
+      const resItem = outcome.body.reservation;
+      const room = await db.getById('classrooms.json', resItem.classroomId);
+      const roomLabel = room?.name || room?.roomNumber || 'Classroom';
+      await Promise.all([
+        pushNotification({
+          userId: actor.userId,
+          studentId: actor.studentId,
+          type: 'classroom_booking',
+          title: 'Classroom reservation cancelled',
+          message: `Cancelled classroom reservation on ${resItem.date} (${resItem.startTime}–${resItem.endTime}).`,
+        }),
+        notifyWaitlistForFreedSlot({
+          resourceKind: 'classroom',
+          resourceId: resItem.classroomId,
+          date: resItem.date,
+          startTime: resItem.startTime,
+          endTime: resItem.endTime,
+          resourceLabel: roomLabel,
+        }),
+        recordAuditLog({
+          actorId: actor.userId,
+          actorEmail: req.user.email,
+          actorRole: req.user.role,
+          action: 'classroom_reservation.cancelled',
+          targetType: 'classroom',
+          targetId: resItem.classroomId,
+          summary: `Cancelled classroom reservation ${roomLabel} (${resItem.date} ${resItem.startTime}–${resItem.endTime})`,
+        }),
+      ]);
+      publishCampusEvent('floor-status', { reason: 'reservation_cancelled', classroomId: resItem.classroomId });
     }
     res.status(outcome.status).json(outcome.body);
   }));
@@ -1361,13 +1398,33 @@ export function createExtendedRouter({
     });
     if (outcome.status === 200) {
       const booking = outcome.body.booking;
-      await pushNotification({
-        userId: actor.userId,
-        studentId: actor.studentId,
-        type: 'lab_booking',
-        title: 'Lab booking cancelled',
-        message: `Cancelled ${booking.labName || 'lab'} slot on ${booking.date} (${booking.startTime}–${booking.endTime}).`,
-      });
+      await Promise.all([
+        pushNotification({
+          userId: actor.userId,
+          studentId: actor.studentId,
+          type: 'lab_booking',
+          title: 'Lab booking cancelled',
+          message: `Cancelled ${booking.labName || 'lab'} slot on ${booking.date} (${booking.startTime}–${booking.endTime}).`,
+        }),
+        notifyWaitlistForFreedSlot({
+          resourceKind: 'lab',
+          resourceId: booking.labId,
+          date: booking.date,
+          startTime: booking.startTime,
+          endTime: booking.endTime,
+          resourceLabel: booking.labName || 'Computer Lab',
+        }),
+        recordAuditLog({
+          actorId: actor.userId,
+          actorEmail: req.user.email,
+          actorRole: req.user.role,
+          action: 'lab_booking.cancelled',
+          targetType: 'lab',
+          targetId: booking.labId,
+          summary: `Cancelled lab booking in ${booking.labName || booking.labId} (${booking.date} ${booking.startTime}–${booking.endTime})`,
+        }),
+      ]);
+      publishCampusEvent('floor-status', { reason: 'lab_booking_cancelled', labId: booking.labId });
     }
     res.status(outcome.status).json(outcome.body);
   }));
@@ -1375,7 +1432,7 @@ export function createExtendedRouter({
   // ---------- Live Room / Lab Status (QR & Quick Check-In View) ----------
   router.get('/rooms/:id/status', handleAsync(async (req, res) => {
     const { id } = req.params;
-    const [classrooms, labs, timetable, reservations, labBookings, maintenance, classroomMaintenance] = await Promise.all([
+    const [classrooms, labs, timetable, reservations, labBookings, maintenance, classroomMaintenance, eventRequests, blackouts] = await Promise.all([
       db.read('classrooms.json'),
       db.read('laboratories.json'),
       db.read('timetable.json'),
@@ -1383,17 +1440,22 @@ export function createExtendedRouter({
       db.read('lab_bookings.json'),
       db.read('maintenance.json'),
       db.read('classroom_maintenance.json'),
+      db.read('event_requests.json'),
+      db.read('blackouts.json'),
     ]);
 
+    const viewer = typeof optionalResolveUser === 'function' ? await optionalResolveUser(req) : null;
     const now = new Date();
     const today = localDateKey(now);
     const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
     const nowTime = currentHhMm(now);
     const nowMin = minuteOfDay(nowTime);
+    const activeBlackout = findActiveBlackoutForDate(today, blackouts);
+    const pauseClasses = Boolean(activeBlackout?.pauseRegularClasses);
 
     const classroom = (classrooms || []).find((c) => c && c.id === id && c.active !== false);
     if (classroom) {
-      const todayClasses = (timetable || [])
+      const todayClasses = pauseClasses ? [] : (timetable || [])
         .filter((e) => e && e.active !== false && e.classroomId === id && String(e.day || '').toLowerCase() === weekday.toLowerCase())
         .map((e) => ({
           kind: 'class',
@@ -1401,11 +1463,15 @@ export function createExtendedRouter({
           startTime: e.startTime,
           endTime: e.endTime,
         }));
-      const todayReservations = (reservations || [])
-        .filter((r) => r && r.active !== false && r.classroomId === id && r.date === today && !['cancelled', 'rejected'].includes(String(r.status || '').toLowerCase()))
+      const mergedRoomReservations = [
+        ...(Array.isArray(reservations) ? reservations : []),
+        ...expandApprovedEventsToReservations(eventRequests),
+      ];
+      const todayReservations = mergedRoomReservations
+        .filter((r) => r && r.active !== false && r.classroomId === id && r.date === today && !['cancelled', 'rejected', 'released'].includes(String(r.status || '').toLowerCase()))
         .map((r) => ({
-          kind: 'reservation',
-          label: 'Student Reservation',
+          kind: r.isEvent ? 'event' : 'reservation',
+          label: r.isEvent ? `Event: ${r.title}` : (r.bookingKind === 'faculty_makeup' ? `Makeup: ${r.purpose || 'Class'}` : 'Student Reservation'),
           startTime: r.startTime,
           endTime: r.endTime,
         }));
@@ -1429,8 +1495,20 @@ export function createExtendedRouter({
         return ss !== null && se !== null && ss <= nowMin && nowMin < se;
       });
 
+      const myEligibleBookings = viewer
+        ? (reservations || [])
+            .filter((r) =>
+              r && r.active !== false && r.classroomId === id && r.date === today &&
+              String(r.status || '').toLowerCase() === 'confirmed' && !r.checkedInAt &&
+              (viewer.role === 'admin' || viewer.role === 'teacher' || r.studentId === viewer.id)
+            )
+            .map((r) => ({ id: r.id, kind: 'classroom', startTime: r.startTime, endTime: r.endTime }))
+        : [];
+
       let currentStatus = 'free';
-      let currentDetail = 'Available right now';
+      let currentDetail = pauseClasses && activeBlackout
+        ? `Holiday / Blackout (${activeBlackout.title})`
+        : 'Available right now';
       if (activeMaint) {
         currentStatus = 'maintenance';
         currentDetail = `Under maintenance${activeMaint.reason ? `: ${activeMaint.reason}` : ''}`;
@@ -1446,6 +1524,8 @@ export function createExtendedRouter({
         checkedAt: nowTime,
         currentStatus,
         currentDetail,
+        blackout: activeBlackout ? { title: activeBlackout.title, kind: activeBlackout.kind } : null,
+        myEligibleBookings,
         resource: {
           id: classroom.id,
           name: classroom.name || classroom.roomNumber || 'Classroom',
@@ -1478,6 +1558,16 @@ export function createExtendedRouter({
         }))
         .sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
 
+      const myEligibleBookings = viewer
+        ? (labBookings || [])
+            .filter((b) =>
+              b && b.active !== false && b.labId === id && b.date === today &&
+              ['confirmed', 'approved'].includes(String(b.status || '').toLowerCase()) && !b.checkedInAt &&
+              (viewer.role === 'admin' || viewer.role === 'teacher' || b.userId === viewer.id || b.studentId === viewer.id)
+            )
+            .map((b) => ({ id: b.id, kind: 'lab', startTime: b.startTime, endTime: b.endTime, computerName: b.computerName || '' }))
+        : [];
+
       const labMaint = (maintenance || []).filter((m) => {
         if (!m || m.type !== 'lab' || m.labId !== id || m.active === false) return false;
         const s = getMaintenanceStatus(m, now);
@@ -1499,6 +1589,8 @@ export function createExtendedRouter({
         currentDetail: wholeLabMaint
           ? `Lab under maintenance (${wholeLabMaint.startTime}–${wholeLabMaint.endTime})`
           : `${(lab.computers || []).filter((c) => c.active !== false).length} workstation(s) configured`,
+        blackout: activeBlackout ? { title: activeBlackout.title, kind: activeBlackout.kind } : null,
+        myEligibleBookings,
         resource: {
           id: lab.id,
           name: lab.name || 'Computer Laboratory',
@@ -1793,7 +1885,7 @@ export function createExtendedRouter({
 
   // ---------- Interactive Floor-by-Floor Live Availability Map API ----------
   router.get('/campus-map/floor-status', authenticate, handleAsync(async (req, res) => {
-    const [classrooms, labs, timetable, reservations, labBookings, maintenance, classroomMaintenance] = await Promise.all([
+    const [classrooms, labs, timetable, reservations, labBookings, maintenance, classroomMaintenance, eventRequests, blackouts] = await Promise.all([
       db.read('classrooms.json'),
       db.read('laboratories.json'),
       db.read('timetable.json'),
@@ -1801,6 +1893,8 @@ export function createExtendedRouter({
       db.read('lab_bookings.json'),
       db.read('maintenance.json'),
       db.read('classroom_maintenance.json'),
+      db.read('event_requests.json'),
+      db.read('blackouts.json'),
     ]);
 
     const now = new Date();
@@ -1836,6 +1930,12 @@ export function createExtendedRouter({
     const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${queryDate}T00:00:00.000Z`));
     const filterBuilding = typeof req.query.building === 'string' ? req.query.building.trim().toLowerCase() : '';
     const filterFloor = typeof req.query.floor === 'string' ? req.query.floor.trim() : '';
+    const activeBlackout = findActiveBlackoutForDate(queryDate, blackouts);
+    const pauseClasses = Boolean(activeBlackout?.pauseRegularClasses);
+    const mergedReservations = [
+      ...(Array.isArray(reservations) ? reservations : []),
+      ...expandApprovedEventsToReservations(eventRequests),
+    ];
 
     const activeRooms = (classrooms || []).filter((c) => c && c.active !== false);
     const activeLabs = (labs || []).filter((l) => l && l.active !== false);
@@ -1856,7 +1956,7 @@ export function createExtendedRouter({
         return ms === null || me === null || intervalsOverlap(winStartMin, winEndMin, ms, me);
       });
 
-      const classHit = (timetable || []).find((e) => {
+      const classHit = pauseClasses ? null : (timetable || []).find((e) => {
         if (!e || e.active === false || e.classroomId !== room.id) return false;
         if (String(e.day || '').toLowerCase() !== weekday.toLowerCase()) return false;
         const cs = minuteOfDay(e.startTime);
@@ -1864,9 +1964,9 @@ export function createExtendedRouter({
         return cs !== null && ce !== null && intervalsOverlap(winStartMin, winEndMin, cs, ce);
       });
 
-      const resHit = (reservations || []).find((r) => {
+      const resHit = mergedReservations.find((r) => {
         if (!r || r.active === false || r.classroomId !== room.id || r.date !== queryDate) return false;
-        if (['cancelled', 'rejected'].includes(String(r.status || '').toLowerCase())) return false;
+        if (['cancelled', 'rejected', 'released'].includes(String(r.status || '').toLowerCase())) return false;
         const rs = minuteOfDay(r.startTime);
         const re = minuteOfDay(r.endTime);
         return rs !== null && re !== null && intervalsOverlap(winStartMin, winEndMin, rs, re);
@@ -1882,7 +1982,9 @@ export function createExtendedRouter({
         detail = `${classHit.subjectName || 'Class'} (${classHit.startTime}–${classHit.endTime})`;
       } else if (resHit) {
         status = 'reserved';
-        detail = `Reserved (${resHit.startTime}–${resHit.endTime})`;
+        detail = resHit.isEvent
+          ? `Event: ${resHit.title} (${resHit.startTime}–${resHit.endTime})`
+          : `Reserved (${resHit.startTime}–${resHit.endTime})`;
       }
 
       return {
@@ -1995,6 +2097,7 @@ export function createExtendedRouter({
       startTime: winStart,
       endTime: winEnd,
       isCustomWindow,
+      blackout: activeBlackout ? { title: activeBlackout.title, kind: activeBlackout.kind } : null,
       buildings,
       summary,
       rooms: filteredSpaces,

@@ -13,6 +13,11 @@
   const scheduleSection = document.getElementById('room-schedule-section');
   const scheduleDateEl = document.getElementById('room-schedule-date');
   const scheduleListEl = document.getElementById('room-schedule-list');
+  const checkinPanelEl = document.getElementById('room-checkin-panel');
+  const issuePanelEl = document.getElementById('room-issue-panel');
+  const issueFormEl = document.getElementById('room-issue-form');
+  const issueFeedbackEl = document.getElementById('room-issue-feedback');
+  let activePayload = null;
 
   const escapeHtml = (value) => String(value == null ? '' : value)
     .replace(/[&<>"']/g, (character) => ({
@@ -41,6 +46,7 @@
       if (!response.ok) {
         throw new Error(payload.message || `Could not load status (${response.status})`);
       }
+      activePayload = payload;
 
       const r = payload.resource || {};
       titleEl.textContent = r.name || r.roomNumber || 'Campus Space';
@@ -87,6 +93,23 @@
       ];
       scheduleListEl.innerHTML = cards.join('') || '<div class="empty-state"><strong>No scheduled classes or bookings today</strong>This space has no classes, reservations, or maintenance windows recorded for today.</div>';
       scheduleSection.hidden = false;
+
+      if (checkinPanelEl) {
+        const eligible = Array.isArray(payload.myEligibleBookings) ? payload.myEligibleBookings : [];
+        if (eligible.length) {
+          checkinPanelEl.hidden = false;
+          checkinPanelEl.innerHTML = eligible.map((b) => `
+            <div class="room-time" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <span><strong>Your reservation (${escapeHtml(b.startTime)}–${escapeHtml(b.endTime)})</strong>${b.computerName ? ` · ${escapeHtml(b.computerName)}` : ''}</span>
+              <button type="button" class="button button--primary" data-checkin-id="${escapeHtml(b.id)}" data-checkin-kind="${escapeHtml(b.kind || payload.kind)}">QR Check In Now</button>
+            </div>`).join('');
+        } else {
+          checkinPanelEl.hidden = true;
+          checkinPanelEl.innerHTML = '';
+        }
+      }
+
+      if (issuePanelEl) issuePanelEl.hidden = false;
     } catch (err) {
       titleEl.textContent = 'Room not found';
       subtitleEl.textContent = 'The requested classroom or laboratory could not be loaded.';
@@ -94,6 +117,69 @@
       errorEl.hidden = false;
     }
   }
+
+  checkinPanelEl?.addEventListener('click', async (event) => {
+    const btn = event.target.closest('[data-checkin-id]');
+    if (!btn) return;
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/bookings/check-in', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: btn.dataset.checkinKind, bookingId: btn.dataset.checkinId }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.message || 'Check-in failed.');
+      btn.textContent = '✓ Checked In';
+      await loadRoomStatus();
+    } catch (err) {
+      btn.disabled = false;
+      errorEl.textContent = err.message || 'Check-in failed.';
+      errorEl.hidden = false;
+    }
+  });
+
+  issueFormEl?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!activePayload?.resource?.id) return;
+    const submitBtn = issueFormEl.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    if (issueFeedbackEl) {
+      issueFeedbackEl.textContent = '';
+      issueFeedbackEl.className = 'message';
+    }
+    try {
+      const values = Object.fromEntries(new FormData(issueFormEl));
+      const res = await fetch('/api/issues', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resourceKind: activePayload.kind === 'lab' ? 'lab' : 'classroom',
+          resourceId: activePayload.resource.id,
+          category: values.category,
+          severity: values.severity,
+          title: values.title,
+          description: values.description,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.message || (res.status === 401 ? 'Sign in first to submit an issue ticket.' : 'Could not submit issue.'));
+      issueFormEl.reset();
+      if (issueFeedbackEl) {
+        issueFeedbackEl.textContent = body.message || 'Issue ticket submitted.';
+        issueFeedbackEl.className = 'message is-success';
+      }
+    } catch (err) {
+      if (issueFeedbackEl) {
+        issueFeedbackEl.textContent = err.message || 'Could not submit issue.';
+        issueFeedbackEl.className = 'message message--error';
+      }
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
 
   loadRoomStatus();
 })();

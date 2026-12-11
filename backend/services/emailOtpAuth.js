@@ -528,6 +528,7 @@ export async function confirmPasswordReset(
   const passwordHash = await bcrypt.hash(newPassword, 12);
   await db.update('users.json', activeUser.id, {
     passwordHash,
+    tokenVersion: Number(activeUser.tokenVersion || 0) + 1,
     passwordUpdatedAt: new Date().toISOString(),
   });
 

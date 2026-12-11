@@ -24,6 +24,11 @@ const files = [
   'notifications.json',
   'announcements.json',
   'settings.json',
+  'waitlist.json',
+  'issues.json',
+  'event_requests.json',
+  'blackouts.json',
+  'audit_logs.json',
 ];
 
 async function ensureFiles() {

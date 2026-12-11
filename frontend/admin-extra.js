@@ -112,6 +112,7 @@
               <td><span class="status ${isActive ? 'status-active' : 'status-inactive'}">${isActive ? 'Active' : 'Inactive'}</span></td>
               <td class="classroom-actions">
                 <button type="button" class="edit-btn" data-edit-student="${escapeHtml(s.id)}">Edit</button>
+                ${s.userId && isActive ? `<button type="button" class="edit-btn" data-revoke-user="${escapeHtml(s.userId)}">Revoke</button>` : ''}
                 ${isActive
                   ? `<button type="button" class="delete-btn" data-deactivate-student="${escapeHtml(s.id)}">Deactivate</button>`
                   : `<button type="button" class="edit-btn" data-restore-student="${escapeHtml(s.id)}">Restore</button>`}
@@ -219,8 +220,35 @@
           setMessage(studentDirectoryStatus, err.message || 'Could not restore student.', true);
           restoreBtn.disabled = false;
         }
+        return;
+      }
+
+      const revokeBtn = event.target.closest('[data-revoke-user]');
+      if (revokeBtn) {
+        revokeBtn.disabled = true;
+        try {
+          const res = await fetchJSON(`/api/admin/users/${encodeURIComponent(revokeBtn.dataset.revokeUser)}/revoke-sessions`, {
+            method: 'POST',
+          });
+          setMessage(studentDirectoryStatus, res.message || 'Active sessions revoked.');
+        } catch (err) {
+          setMessage(studentDirectoryStatus, err.message || 'Could not revoke sessions.', true);
+        } finally {
+          revokeBtn.disabled = false;
+        }
       }
     });
+
+    function downloadCsvRows(rows, filename) {
+      const csv = rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
 
     // ---------- 2. Reports & Utilization ----------
     const reportsStatsGrid = document.getElementById('reports-stats-grid');
@@ -400,14 +428,7 @@
             c.name, c.roomNumber, c.building, c.capacity, c.scheduledClasses, c.reservationCount, c.totalBookings,
           ]),
         ];
-        const csv = rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'campusspace-classroom-utilization.csv';
-        link.click();
-        URL.revokeObjectURL(url);
+        downloadCsvRows(rows, 'campusspace-classroom-utilization.csv');
       });
     }
 
@@ -584,6 +605,12 @@
         settingsForm.elements.allowStudentLabs.checked = s.reservations?.allowStudentLabs !== false;
         settingsForm.elements.enforceBookingQuota.checked = Boolean(s.reservations?.enforceBookingQuota);
         settingsForm.elements.maxActiveBookingsPerStudent.value = s.reservations?.maxActiveBookingsPerStudent || 5;
+        if (settingsForm.elements.autoReleaseNoShows) {
+          settingsForm.elements.autoReleaseNoShows.checked = Boolean(s.reservations?.autoReleaseNoShows);
+        }
+        if (settingsForm.elements.noShowGraceMinutes) {
+          settingsForm.elements.noShowGraceMinutes.value = s.reservations?.noShowGraceMinutes || 15;
+        }
 
         if (diagnosticsEl && res.diagnostics) {
           const d = res.diagnostics;
@@ -635,6 +662,8 @@
                 allowStudentLabs: settingsForm.elements.allowStudentLabs.checked,
                 enforceBookingQuota: settingsForm.elements.enforceBookingQuota.checked,
                 maxActiveBookingsPerStudent: Number(settingsForm.elements.maxActiveBookingsPerStudent.value),
+                autoReleaseNoShows: Boolean(settingsForm.elements.autoReleaseNoShows?.checked),
+                noShowGraceMinutes: Number(settingsForm.elements.noShowGraceMinutes?.value || 15),
               },
             }),
           });
@@ -666,6 +695,22 @@
         }
       });
     }
+
+    document.getElementById('admin-logout-all-btn')?.addEventListener('click', async () => {
+      if (!window.confirm('Sign out all browsers and devices for your admin account?')) return;
+      try {
+        window.CampusLive?.disconnect();
+        await fetchJSON('/api/auth/logout-all', { method: 'POST' });
+        window.location.assign('login.html');
+      } catch (err) {
+        setMessage(adminPasswordStatus, err.message || 'Could not sign out sessions.', true);
+      }
+    });
+
+    document.getElementById('admin-enable-push-btn')?.addEventListener('click', async () => {
+      const res = await window.CampusLive?.enableBrowserNotifications();
+      setMessage(adminPasswordStatus, res?.granted ? 'Desktop alerts enabled!' : `Notification permission: ${res?.status || 'unavailable'}`, !res?.granted);
+    });
 
     // ---------- 5. Shared Parameterized Bulk CSV Import (Timetable, Teachers, Students) ----------
     const timetableImportBtn = document.getElementById('timetable-import-btn');
@@ -831,16 +876,268 @@
     if (importPreviewBtn) importPreviewBtn.addEventListener('click', () => runCsvImport(true));
     if (importCommitBtn) importCommitBtn.addEventListener('click', () => runCsvImport(false));
 
+    // ---------- 6. Operations: Events, Holidays/Blackouts, No-Show Sweep & Issue Tickets ----------
+    const opsStatusEl = document.getElementById('admin-ops-status');
+    const blackoutForm = document.getElementById('admin-blackout-form');
+    const blackoutsListEl = document.getElementById('admin-blackouts-list');
+    const eventsListEl = document.getElementById('admin-events-list');
+    const issuesListEl = document.getElementById('admin-issues-list');
+    const issueFilterEl = document.getElementById('issue-status-filter');
+    const noShowSweepBtn = document.getElementById('admin-run-noshow-btn');
+
+    async function loadOperationsData() {
+      if (!blackoutsListEl && !eventsListEl && !issuesListEl) return;
+      try {
+        const issQuery = issueFilterEl?.value ? `?status=${encodeURIComponent(issueFilterEl.value)}` : '';
+        const [blkRes, evtRes, issRes] = await Promise.all([
+          fetchJSON('/api/blackouts'),
+          fetchJSON('/api/event-requests'),
+          fetchJSON(`/api/admin/issues${issQuery}`),
+        ]);
+
+        if (blackoutsListEl) {
+          const blackouts = blkRes.blackouts || [];
+          blackoutsListEl.innerHTML = blackouts.length
+            ? blackouts.map((b) => `
+                <article class="admin-maintenance-card">
+                  <div class="admin-maintenance-info">
+                    <strong>${escapeHtml(b.title)} (${escapeHtml(b.kind || 'holiday')})</strong>
+                    <small>${escapeHtml(b.startDate)} to ${escapeHtml(b.endDate)} · ${b.blockStudentBookings ? 'Bookings Blocked' : 'Bookings Allowed'} · ${b.pauseRegularClasses ? 'Classes Paused' : 'Classes Active'}</small>
+                  </div>
+                  <div class="admin-maintenance-actions">
+                    <button type="button" class="admin-small-button admin-danger-button" data-del-blackout="${escapeHtml(b.id)}">Remove</button>
+                  </div>
+                </article>`).join('')
+            : '<p class="admin-lab-muted">No active holiday or exam blackout dates configured.</p>';
+        }
+
+        if (eventsListEl) {
+          const events = evtRes.events || [];
+          eventsListEl.innerHTML = events.length
+            ? events.map((e) => {
+                const st = String(e.status || 'pending').toLowerCase();
+                return `<article class="admin-maintenance-card">
+                  <div class="admin-maintenance-info">
+                    <strong>${escapeHtml(e.title)} · ${escapeHtml((e.roomNames || []).join(', '))}</strong>
+                    <small>${escapeHtml(e.requesterEmail)} · ${escapeHtml(e.startDate)}${e.endDate !== e.startDate ? `..${escapeHtml(e.endDate)}` : ''} (${escapeHtml(e.startTime)}–${escapeHtml(e.endTime)}) · ${escapeHtml(st)}</small>
+                    <p>${escapeHtml(e.purpose || '')}</p>
+                  </div>
+                  <div class="admin-maintenance-actions">
+                    ${st === 'pending' ? `
+                      <button type="button" class="admin-small-button" data-event-decision="approved:${escapeHtml(e.id)}">Approve</button>
+                      <button type="button" class="admin-small-button admin-danger-button" data-event-decision="rejected:${escapeHtml(e.id)}">Decline</button>
+                    ` : ''}
+                  </div>
+                </article>`;
+              }).join('')
+            : '<p class="admin-lab-muted">No seminar or event booking requests.</p>';
+        }
+
+        if (issuesListEl) {
+          const issues = issRes.issues || [];
+          issuesListEl.innerHTML = issues.length
+            ? issues.map((iss) => `
+                <article class="admin-maintenance-card">
+                  <div class="admin-maintenance-info">
+                    <strong>[${escapeHtml(String(iss.severity || 'medium').toUpperCase())}] ${escapeHtml(iss.title)} (${escapeHtml(iss.status || 'open')})</strong>
+                    <small>${escapeHtml([iss.resourceName || 'General', iss.reporterEmail, iss.createdAt ? new Date(iss.createdAt).toLocaleString() : ''].filter(Boolean).join(' · '))}</small>
+                    <p>${escapeHtml(iss.description || '')}</p>
+                  </div>
+                  <div class="admin-maintenance-actions">
+                    ${iss.status === 'open' ? `<button type="button" class="admin-small-button" data-issue-status="in_progress:${escapeHtml(iss.id)}">In Progress</button>` : ''}
+                    ${iss.status !== 'resolved' ? `<button type="button" class="admin-small-button" data-issue-status="resolved:${escapeHtml(iss.id)}">Resolve</button>` : ''}
+                    ${iss.resourceId && !iss.maintenanceId ? `<button type="button" class="admin-small-button" data-issue-maint="${escapeHtml(iss.id)}">Schedule Maint</button>` : ''}
+                  </div>
+                </article>`).join('')
+            : '<p class="admin-lab-muted">No facility issue tickets matching this filter.</p>';
+        }
+      } catch (err) {
+        console.warn('Unable to load operations data:', err);
+      }
+    }
+
+    blackoutForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = blackoutForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        await fetchJSON('/api/admin/blackouts', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: blackoutForm.elements.title.value.trim(),
+            kind: blackoutForm.elements.kind.value,
+            startDate: blackoutForm.elements.startDate.value,
+            endDate: blackoutForm.elements.endDate.value,
+            blockStudentBookings: blackoutForm.elements.blockStudentBookings.checked,
+            pauseRegularClasses: blackoutForm.elements.pauseRegularClasses.checked,
+          }),
+        });
+        blackoutForm.reset();
+        setMessage(opsStatusEl, 'Blackout period added.');
+        await loadOperationsData();
+      } catch (err) {
+        setMessage(opsStatusEl, err.message || 'Could not add blackout.', true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    noShowSweepBtn?.addEventListener('click', async () => {
+      noShowSweepBtn.disabled = true;
+      try {
+        const res = await fetchJSON('/api/admin/no-shows/sweep', {
+          method: 'POST',
+          body: JSON.stringify({ force: true }),
+        });
+        setMessage(opsStatusEl, `No-show sweep complete: ${res.releasedCount || 0} reservation(s) released.`);
+      } catch (err) {
+        setMessage(opsStatusEl, err.message || 'No-show sweep failed.', true);
+      } finally {
+        noShowSweepBtn.disabled = false;
+      }
+    });
+
+    issueFilterEl?.addEventListener('change', loadOperationsData);
+
+    document.getElementById('operations-section')?.addEventListener('click', async (event) => {
+      const delBlackout = event.target.closest('[data-del-blackout]');
+      if (delBlackout) {
+        delBlackout.disabled = true;
+        try {
+          await fetchJSON(`/api/admin/blackouts/${encodeURIComponent(delBlackout.dataset.delBlackout)}`, { method: 'DELETE' });
+          setMessage(opsStatusEl, 'Blackout period removed.');
+          await loadOperationsData();
+        } catch (err) {
+          setMessage(opsStatusEl, err.message || 'Could not remove blackout.', true);
+          delBlackout.disabled = false;
+        }
+        return;
+      }
+
+      const evtDecisionBtn = event.target.closest('[data-event-decision]');
+      if (evtDecisionBtn) {
+        const [decision, id] = evtDecisionBtn.dataset.eventDecision.split(':');
+        const note = decision === 'rejected' ? (window.prompt('Optional decline reason:') || '') : '';
+        evtDecisionBtn.disabled = true;
+        try {
+          await fetchJSON(`/api/admin/event-requests/${encodeURIComponent(id)}/decision`, {
+            method: 'POST',
+            body: JSON.stringify({ decision, note }),
+          });
+          setMessage(opsStatusEl, `Event request ${decision}.`);
+          await loadOperationsData();
+        } catch (err) {
+          setMessage(opsStatusEl, err.message || `Could not mark event ${decision}.`, true);
+          evtDecisionBtn.disabled = false;
+        }
+        return;
+      }
+
+      const issStatusBtn = event.target.closest('[data-issue-status]');
+      if (issStatusBtn) {
+        const [status, id] = issStatusBtn.dataset.issueStatus.split(':');
+        issStatusBtn.disabled = true;
+        try {
+          await fetchJSON(`/api/admin/issues/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status }),
+          });
+          setMessage(opsStatusEl, `Issue updated to ${status}.`);
+          await loadOperationsData();
+        } catch (err) {
+          setMessage(opsStatusEl, err.message || 'Could not update issue.', true);
+          issStatusBtn.disabled = false;
+        }
+        return;
+      }
+
+      const issMaintBtn = event.target.closest('[data-issue-maint]');
+      if (issMaintBtn) {
+        const date = window.prompt('Maintenance date (YYYY-MM-DD):', new Date().toISOString().slice(0, 10));
+        if (!date) return;
+        const startTime = window.prompt('Start time (HH:MM):', '17:00');
+        const endTime = window.prompt('End time (HH:MM):', '18:00');
+        if (!startTime || !endTime) return;
+        issMaintBtn.disabled = true;
+        try {
+          await fetchJSON(`/api/admin/issues/${encodeURIComponent(issMaintBtn.dataset.issueMaint)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              status: 'in_progress',
+              createMaintenance: true,
+              date,
+              startTime,
+              endTime,
+            }),
+          });
+          setMessage(opsStatusEl, 'Maintenance window scheduled from issue ticket.');
+          await loadOperationsData();
+        } catch (err) {
+          setMessage(opsStatusEl, err.message || 'Could not schedule maintenance from ticket.', true);
+          issMaintBtn.disabled = false;
+        }
+      }
+    });
+
+    // ---------- 7. Security Audit Logs ----------
+    const auditTableBody = document.querySelector('#admin-audit-table tbody');
+    const auditSearchInput = document.getElementById('audit-search-input');
+    const auditRefreshBtn = document.getElementById('audit-refresh-btn');
+    const auditExportBtn = document.getElementById('audit-export-csv');
+    let cachedAuditLogs = [];
+
+    async function loadAuditLogs() {
+      if (!auditTableBody) return;
+      try {
+        const q = auditSearchInput?.value?.trim();
+        const res = await fetchJSON(`/api/admin/audit-logs${q ? `?search=${encodeURIComponent(q)}` : ''}`);
+        cachedAuditLogs = res.logs || [];
+        auditTableBody.innerHTML = cachedAuditLogs.length
+          ? cachedAuditLogs.map((log) => `<tr>
+              <td>${escapeHtml(log.createdAt ? new Date(log.createdAt).toLocaleString() : '')}</td>
+              <td>${escapeHtml(log.actorEmail || 'system')}</td>
+              <td>${escapeHtml(log.actorRole || '')}</td>
+              <td><code>${escapeHtml(log.action || '')}</code></td>
+              <td>${escapeHtml(log.summary || '')}</td>
+            </tr>`).join('')
+          : '<tr><td colspan="5">No matching audit events recorded yet.</td></tr>';
+      } catch (err) {
+        console.warn('Unable to load audit logs:', err);
+      }
+    }
+
+    auditRefreshBtn?.addEventListener('click', loadAuditLogs);
+    auditSearchInput?.addEventListener('input', loadAuditLogs);
+    auditExportBtn?.addEventListener('click', () => {
+      const rows = [
+        ['Timestamp', 'Actor', 'Role', 'Action', 'Summary'],
+        ...cachedAuditLogs.map((l) => [l.createdAt, l.actorEmail, l.actorRole, l.action, l.summary]),
+      ];
+      downloadCsvRows(rows, 'campusspace-audit-logs.csv');
+    });
+
     // Initial load & live sync
     loadStudentsDirectory();
     loadReports();
     loadAdminNotificationsAndAnnouncements();
     loadSettings();
+    loadOperationsData();
+
+    if (window.CampusLive?.subscribe) {
+      window.CampusLive.subscribe('notification', () => loadAdminNotificationsAndAnnouncements());
+      window.CampusLive.subscribe('issues', () => loadOperationsData());
+      window.CampusLive.subscribe('events-booking', () => loadOperationsData());
+      window.CampusLive.subscribe('blackouts', () => loadOperationsData());
+      window.CampusLive.subscribe('audit', () => {
+        if (!document.getElementById('audit-section')?.hidden) loadAuditLogs();
+      });
+    }
 
     window.addEventListener('campusspace:data-changed', () => {
       loadStudentsDirectory();
       loadReports();
       loadAdminNotificationsAndAnnouncements();
+      loadOperationsData();
     });
 
     window.addEventListener('campusspace:section-changed', (event) => {
@@ -848,6 +1145,8 @@
       if (section === 'students') loadStudentsDirectory();
       if (section === 'reports') loadReports();
       if (section === 'notifications') loadAdminNotificationsAndAnnouncements();
+      if (section === 'operations') loadOperationsData();
+      if (section === 'audit') loadAuditLogs();
       if (section === 'settings') loadSettings();
     });
   });

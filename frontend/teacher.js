@@ -17,6 +17,7 @@
   let timetableFilter = 'weekly';
   let spaceSearch = '';
   let toastTimer = null;
+  let roomFinderState = null;
 
   const escapeHtml = (value) => String(value == null ? '' : value)
     .replace(/[&<>"']/g, (character) => ({
@@ -262,7 +263,33 @@
         </div>
       </article>`).join('');
 
-    return `${pageHeading('Classrooms & Labs', 'Explore MITS Gwalior rooms, live schedules, and map locations.')}
+    const finderCard = `
+      <section class="panel" style="margin-bottom:20px;">
+        <div class="section-title-row"><div><h2>Substitute / Room-Swap Finder</h2><p class="panel-subtitle">Find capacity-matched available classrooms for extra or makeup sessions.</p></div></div>
+        <form id="faculty-room-finder-form" class="request-form">
+          <label>Date<input class="input" type="date" name="date" min="${escapeHtml(localDateKey())}" value="${escapeHtml(roomFinderState?.date || localDateKey())}" required /></label>
+          <label>Start Time<input class="input" type="time" name="startTime" value="${escapeHtml(roomFinderState?.startTime || '10:00')}" required /></label>
+          <label>End Time<input class="input" type="time" name="endTime" value="${escapeHtml(roomFinderState?.endTime || '11:00')}" required /></label>
+          <label>Min Capacity<input class="input" type="number" name="minCapacity" min="1" max="500" value="${escapeHtml(roomFinderState?.minCapacity || 30)}" /></label>
+          <label class="form-wide">Makeup Subject / Topic<input class="input" type="text" name="subjectName" maxlength="160" placeholder="e.g. CS301 Extra Tutorial" value="${escapeHtml(roomFinderState?.subjectName || '')}" /></label>
+          <div class="form-wide"><button type="submit" class="button button--primary">Find Available Classrooms</button></div>
+        </form>
+        ${roomFinderState ? `
+          <div style="margin-top:14px;">
+            <p class="panel-subtitle" style="margin-bottom:8px;">${roomFinderState.rooms.length} room(s) open on ${escapeHtml(roomFinderState.date)} (${escapeHtml(roomFinderState.startTime)}–${escapeHtml(roomFinderState.endTime)})</p>
+            <div class="card-grid">
+              ${roomFinderState.rooms.slice(0, 20).map((r) => `
+                <article class="info-card">
+                  <div class="section-title-row"><h3>${escapeHtml(r.roomNumber || 'Room')}</h3><span class="badge badge--neutral">${escapeHtml(r.seatingCapacity || 0)} seats</span></div>
+                  <p>${escapeHtml([r.building, r.floor !== null && r.floor !== '' ? `Floor ${r.floor}` : '', r.roomType].filter(Boolean).join(' · '))}</p>
+                  <button type="button" class="button button--primary" data-book-makeup="${escapeHtml(r.id)}" style="margin-top:8px;">Book Makeup Class</button>
+                </article>`).join('') || emptyState('No matching free classrooms', 'Try adjusting time or minimum capacity.')}
+            </div>
+          </div>` : ''}
+      </section>`;
+
+    return `${pageHeading('Classrooms & Labs', 'Find substitute classrooms, check live schedules, and locate MITS Gwalior rooms.')}
+      ${finderCard}
       <div class="toolbar"><input class="input" id="faculty-space-search" type="search" placeholder="Search classroom, lab, building, or facility..." value="${escapeHtml(spaceSearch)}" /></div>
       <div class="section-title-row"><h2>Classrooms (${rooms.length})</h2></div>
       <section class="card-grid" style="margin-bottom:24px;">${roomCards || emptyState('No classrooms match', 'Try a different filter.')}</section>
@@ -312,6 +339,10 @@
           <label>New password<input class="input" type="password" name="newPassword" minlength="8" required /></label>
           <div class="form-wide"><button class="button button--primary" type="submit">Update password</button></div>
         </form>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <button type="button" class="button button--quiet" data-action="enable-push">Enable Desktop Alerts</button>
+          <button type="button" class="button button--quiet" data-action="logout-all">Sign Out All Devices</button>
+        </div>
       </section>`;
   }
 
@@ -361,6 +392,16 @@
     try {
       data = await requestJson('/api/teacher/dashboard');
       render();
+      if (window.CampusLive?.subscribe) {
+        window.CampusLive.subscribe('notification', (payload) => {
+          if (data && payload?.notification) {
+            data.notifications = [payload.notification, ...(data.notifications || []).filter((n) => n.id !== payload.notification.id)];
+            updateHeader();
+            if (activeView === 'notifications' || activeView === 'dashboard') render();
+            showToast(payload.notification.title || 'New notification');
+          }
+        });
+      }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         window.location.replace('login.html');
@@ -376,6 +417,7 @@
   });
 
   document.getElementById('logout-button').addEventListener('click', async () => {
+    window.CampusLive?.disconnect();
     try {
       await requestJson('/api/logout', { method: 'POST' });
     } catch (_) {}
@@ -394,6 +436,48 @@
   page.addEventListener('click', async (event) => {
     const goBtn = event.target.closest('[data-go]');
     if (goBtn) return setView(goBtn.dataset.go);
+
+    const makeupBtn = event.target.closest('[data-book-makeup]');
+    if (makeupBtn && roomFinderState) {
+      makeupBtn.disabled = true;
+      try {
+        const res = await requestJson('/api/teacher/makeup-sessions', {
+          method: 'POST',
+          body: JSON.stringify({
+            classroomId: makeupBtn.dataset.bookMakeup,
+            date: roomFinderState.date,
+            startTime: roomFinderState.startTime,
+            endTime: roomFinderState.endTime,
+            subjectName: roomFinderState.subjectName || 'Extra / Makeup Class',
+          }),
+        });
+        showToast(`Booked ${res.roomName || 'classroom'} for makeup session.`);
+        roomFinderState.rooms = roomFinderState.rooms.filter((r) => r.id !== makeupBtn.dataset.bookMakeup);
+        render();
+      } catch (err) {
+        showToast(err.message || 'Could not reserve classroom.');
+        makeupBtn.disabled = false;
+      }
+      return;
+    }
+
+    if (event.target.closest('[data-action="enable-push"]')) {
+      const perm = await window.CampusLive?.enableBrowserNotifications();
+      showToast(perm?.granted ? 'Desktop alerts enabled!' : `Notification permission: ${perm?.status || 'unavailable'}`);
+      return;
+    }
+
+    if (event.target.closest('[data-action="logout-all"]')) {
+      if (!window.confirm('Sign out across all browsers and devices?')) return;
+      try {
+        window.CampusLive?.disconnect();
+        await requestJson('/api/auth/logout-all', { method: 'POST' });
+        window.location.assign('login.html');
+      } catch (err) {
+        showToast(err.message || 'Could not revoke sessions.');
+      }
+      return;
+    }
 
     if (event.target.closest('[data-export-teacher-tt]')) {
       if (!data.timetable.length) return showToast('No timetable classes to export.');
@@ -524,6 +608,32 @@
   });
 
   page.addEventListener('submit', async (event) => {
+    if (event.target.id === 'faculty-room-finder-form') {
+      event.preventDefault();
+      const form = event.target;
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      const values = Object.fromEntries(new FormData(form));
+      try {
+        const res = await requestJson('/api/teacher/room-finder', {
+          method: 'POST',
+          body: JSON.stringify({
+            date: values.date,
+            startTime: values.startTime,
+            endTime: values.endTime,
+            minCapacity: Number(values.minCapacity) || 1,
+          }),
+        });
+        roomFinderState = { ...values, rooms: res.rooms || [] };
+        render();
+      } catch (err) {
+        showToast(err.message || 'Could not search available rooms.');
+      } finally {
+        submit.disabled = false;
+      }
+      return;
+    }
+
     if (event.target.id === 'teacher-availability-form') {
       event.preventDefault();
       const form = event.target;

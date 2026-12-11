@@ -2154,6 +2154,69 @@ body[data-theme="dark"] .floor-tab.is-active {
   color: #081626;
 }
 
+.floor-blueprint-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.floor-blueprint-svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+
+.blueprint-shell {
+  fill: var(--glass-bg-subtle);
+  stroke: var(--glass-border);
+  stroke-width: 1.5;
+}
+
+.blueprint-heading {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.blueprint-corridor {
+  fill: rgba(23, 105, 170, 0.08);
+  stroke: var(--glass-border-subtle);
+  stroke-dasharray: 4 3;
+}
+
+.blueprint-corridor-label {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+}
+
+.blueprint-room {
+  cursor: pointer;
+}
+
+.blueprint-room:hover rect {
+  filter: brightness(0.97);
+}
+
+.blueprint-room-code {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.blueprint-room-name {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.blueprint-room-meta {
+  fill: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
 @media (max-width: 720px) {
   .floor-map-panel,
   .campus-map-focus-panel {

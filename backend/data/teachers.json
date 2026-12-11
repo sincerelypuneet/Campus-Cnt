@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "id": "7484404e-fe1d-4207-bdc0-d356f3beeb39",
+    "fullName": "Prof Test 1796964236683",
+    "email": "prof.1796964236683@campusspace.local",
+    "contactNumber": "",
+    "departmentId": "dept-1",
+    "designation": "Assistant Professor",
+    "subjectsTaught": [],
+    "assignedClassrooms": [],
+    "profileImage": null,
+    "active": true,
+    "createdAt": "2026-12-11T04:43:56.693Z"
+  },
+  {
+    "id": "b8908968-6ee1-4f5a-abd3-8251c3389710",
+    "fullName": "CSV Prof 1796964237543",
+    "email": "csv.prof.1796964237543@campusspace.local",
+    "contactNumber": "",
+    "departmentId": "dept-1",
+    "designation": "Professor",
+    "subjectsTaught": [],
+    "assignedClassrooms": [],
+    "profileImage": null,
+    "active": true,
+    "createdAt": "2026-12-11T04:43:59.329Z"
+  }
+]

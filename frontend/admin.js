@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
     reports: document.getElementById('reports-section'),
     map: document.getElementById('map-section'),
     notifications: document.getElementById('notifications-section'),
+    operations: document.getElementById('operations-section'),
+    audit: document.getElementById('audit-section'),
     settings: document.getElementById('settings-section'),
     placeholder: document.getElementById('placeholder-section'),
   };
