@@ -38,10 +38,64 @@
     applyTheme(currentTheme);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeThemeControl, { once: true });
-  } else {
+  function initializeLiveClock() {
+    if (document.getElementById("live-digital-clock")) return;
+
+    const clock = document.createElement("aside");
+    clock.id = "live-digital-clock";
+    clock.className = "live-digital-clock";
+    clock.setAttribute("aria-label", "Live digital clock");
+
+    const dot = document.createElement("span");
+    dot.className = "live-clock-dot";
+    dot.setAttribute("aria-hidden", "true");
+
+    const readout = document.createElement("div");
+    readout.className = "live-clock-readout";
+
+    const timeEl = document.createElement("span");
+    timeEl.className = "live-clock-time";
+
+    const dateEl = document.createElement("small");
+    dateEl.className = "live-clock-date";
+
+    readout.append(timeEl, dateEl);
+    clock.append(dot, readout);
+    document.body.append(clock);
+
+    function updateClock() {
+      const now = new Date();
+      timeEl.textContent = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+      dateEl.textContent = now.toLocaleDateString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    }
+
+    updateClock();
+    window.setInterval(() => {
+      if (!document.hidden) updateClock();
+    }, 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) updateClock();
+    });
+  }
+
+  function initSharedControls() {
     initializeThemeControl();
+    initializeLiveClock();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initSharedControls, { once: true });
+  } else {
+    initSharedControls();
   }
 
   if ("serviceWorker" in navigator) {

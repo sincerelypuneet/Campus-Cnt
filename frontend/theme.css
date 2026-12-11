@@ -135,6 +135,82 @@ body > .theme-toggle {
   margin-left: auto;
 }
 
+/* Live Digital Clock (Bottom-Right) */
+.live-digital-clock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  pointer-events: none;
+  user-select: none;
+}
+
+.live-clock-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  animation: liveClockPulse 2s infinite;
+}
+
+.live-clock-readout {
+  display: grid;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.live-clock-time {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.live-clock-date {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes liveClockPulse {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+  70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+@media (max-width: 560px) {
+  .live-digital-clock {
+    right: 12px;
+    bottom: 12px;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 12px;
+  }
+
+  .live-clock-time {
+    font-size: 13px;
+  }
+
+  .live-clock-date {
+    font-size: 10px;
+  }
+}
+
 /* Transparent Layout Shells over Atmospheric Canvas */
 .wrapper {
   min-height: 100vh;
@@ -3461,6 +3537,7 @@ body[data-theme="dark"] .dev-feedback-status.is-success { color: #86efac; }
   .sidebar,
   .topbar,
   .theme-toggle,
+  .live-digital-clock,
   .admin-lab-actions,
   .management-overview-grid,
   .toast,
