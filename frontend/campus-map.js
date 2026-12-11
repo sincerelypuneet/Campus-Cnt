@@ -34,15 +34,95 @@
 
   window.CampusMapConfig = CAMPUS_MAP_CONFIG;
 
+  function resolveUniMapFloorCode(building = '', floor = '') {
+    const b = String(building || '').trim().toLowerCase();
+    const f = String(floor ?? '').trim().toLowerCase();
+    const isZero = f === '0' || f === 'gf' || f.includes('ground');
+    const isOne = f === '1' || f === 'ff' || f.includes('first');
+    const isTwo = f === '2' || f === 'sf' || f.includes('second');
+    if (b.includes('ai')) {
+      if (isOne) return 'AI_FF';
+      if (isTwo) return 'AI_SF';
+      return 'AI_GF';
+    }
+    if (b.includes('main')) {
+      if (isOne) return 'Main_FF';
+      if (isTwo) return 'Main_SF';
+      return 'Main_GF';
+    }
+    return 'Campus_Map';
+  }
+
+  function buildMapHref({ from = '', building = '', floor = '', room = '', roomId = '', kind = '' } = {}) {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (building) params.set('building', building);
+    if (floor !== undefined && floor !== null && String(floor).trim() !== '') params.set('floor', String(floor));
+    if (room) params.set('room', room);
+    if (roomId) params.set('roomId', roomId);
+    if (kind) params.set('kind', kind);
+    const qs = params.toString();
+    return qs ? `campus-map.html?${qs}` : 'campus-map.html';
+  }
+
+  window.CampusMapHelpers = Object.freeze({
+    resolveUniMapFloorCode,
+    buildMapHref,
+  });
+
   window.renderCampusMap = function renderCampusMap(container, options = {}) {
     if (!container) return null;
 
-    const { portal = '', showFullPageLink = false } = options;
+    const { portal = '', showFullPageLink = false, focus = null } = options;
     const isAdminLayout = portal === 'admin';
     const primaryBtnClass = isAdminLayout ? 'action-btn' : 'button button--primary';
     const secondaryBtnClass = isAdminLayout ? 'button button--quiet' : 'button button--quiet';
 
     const stack = createEl('div', 'campus-map-stack');
+
+    const queryFocus = focus || (() => {
+      const p = new URLSearchParams(window.location.search);
+      const room = p.get('room') || '';
+      const building = p.get('building') || '';
+      const floor = p.get('floor') || '';
+      const roomId = p.get('roomId') || '';
+      const kind = p.get('kind') || '';
+      return room || building || roomId ? { room, building, floor, roomId, kind } : null;
+    })();
+
+    if (queryFocus) {
+      const floorCode = resolveUniMapFloorCode(queryFocus.building, queryFocus.floor);
+      const focusPanel = createEl('section', 'panel campus-map-focus-panel');
+      focusPanel.setAttribute('aria-label', 'Selected Campus Location');
+      const focusHeader = createEl('div', 'section-title-row');
+      const focusTitleWrap = createEl('div');
+      const locationTitle = queryFocus.room || 'Selected Campus Space';
+      const locationMeta = [
+        queryFocus.building,
+        queryFocus.floor !== '' ? `Floor ${queryFocus.floor}` : '',
+        `UniMap Layer: ${floorCode}`,
+      ].filter(Boolean).join(' · ');
+      focusTitleWrap.append(
+        createEl('h2', '', `Locating: ${locationTitle}`),
+        createEl('p', 'panel-subtitle', locationMeta)
+      );
+      const focusActions = createEl('div', 'campus-map-actions');
+      focusActions.append(createExternalLink(CAMPUS_MAP_CONFIG.unimapUrl, primaryBtnClass, `Find in UniMap (${floorCode}) ↗`));
+      if (queryFocus.roomId) {
+        const statusLink = createEl('a', secondaryBtnClass, 'Live Room Status');
+        statusLink.href = `room.html?id=${encodeURIComponent(queryFocus.roomId)}`;
+        focusActions.append(statusLink);
+      }
+      const clearBtn = createEl('button', secondaryBtnClass, 'Clear Focus');
+      clearBtn.type = 'button';
+      clearBtn.addEventListener('click', () => {
+        focusPanel.remove();
+      });
+      focusActions.append(clearBtn);
+      focusHeader.append(focusTitleWrap);
+      focusPanel.append(focusHeader, focusActions);
+      stack.append(focusPanel);
+    }
 
     // 1. Official UniMap Card (MITS Gwalior)
     const heroCard = createEl('section', 'panel campus-map-hero');
@@ -173,8 +253,8 @@
         backLink.textContent = '← Admin dashboard';
         portal = 'admin';
       } else if (from === 'faculty') {
-        backLink.href = 'timetable.html';
-        backLink.textContent = '← Faculty timetable';
+        backLink.href = 'teacher.html';
+        backLink.textContent = '← Faculty portal';
         portal = 'faculty';
       } else {
         try {
@@ -191,8 +271,8 @@
               backLink.textContent = '← Admin dashboard';
               portal = 'admin';
             } else if (role === 'teacher') {
-              backLink.href = 'timetable.html';
-              backLink.textContent = '← Faculty timetable';
+              backLink.href = 'teacher.html';
+              backLink.textContent = '← Faculty portal';
               portal = 'faculty';
             }
           }

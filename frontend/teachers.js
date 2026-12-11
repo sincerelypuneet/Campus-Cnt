@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
       editButton.dataset.action = 'edit';
       editButton.title = 'Edit';
       editButton.setAttribute('aria-label', `Edit ${t.fullName}`);
-      editButton.innerHTML = '<i class="fas fa-edit" aria-hidden="true"></i>';
+      editButton.textContent = 'Edit';
 
       const deactivateButton = document.createElement('button');
       deactivateButton.type = 'button';
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
       deactivateButton.dataset.action = 'deactivate';
       deactivateButton.title = 'Deactivate';
       deactivateButton.setAttribute('aria-label', `Deactivate ${t.fullName}`);
-      deactivateButton.innerHTML = '<i class="fas fa-trash-alt" aria-hidden="true"></i>';
+      deactivateButton.textContent = 'Deactivate';
       actions.append(editButton, deactivateButton);
       teacherTableBody.appendChild(tr);
     });

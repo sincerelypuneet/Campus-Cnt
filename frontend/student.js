@@ -6,7 +6,7 @@
     classrooms: 'Find Free Classroom',
     resources: 'Find a Free Resource',
     labs: 'Computer Labs',
-    requests: 'My Lab Requests',
+    requests: 'My Bookings & Requests',
     map: 'Campus Map',
     notifications: 'Notifications',
     profile: 'My Profile'
@@ -225,11 +225,22 @@
       <section class="card-grid">${data.teachers.map((teacher) => `<article class="teacher-card" role="button" tabindex="0" data-teacher="${escapeHtml(teacher.id)}"><div class="teacher-card-top"><span class="teacher-avatar">${escapeHtml(initials(teacher.fullName))}</span><div><h3>${escapeHtml(teacher.fullName)}</h3><p>${escapeHtml(teacher.department || 'Faculty')}</p></div></div></article>`).join('') || emptyState('No faculty listed', 'Faculty schedules will appear once published.')}</section>`;
   }
 
+  function mapHrefFor(building, floor, room, roomId) {
+    if (window.CampusMapHelpers?.buildMapHref) {
+      return window.CampusMapHelpers.buildMapHref({ from: 'student', building, floor, room, roomId });
+    }
+    return 'campus-map.html?from=student';
+  }
+
   function classroomsView() {
     const available = data.classrooms.filter((room) => room.availability === 'free');
     const rooms = data.classrooms.map((room) => `<article class="info-card"><div class="section-title-row"><h3>${escapeHtml(room.name || 'Classroom')}</h3><span class="status ${room.availability === 'busy' ? 'status--busy' : room.availability === 'unknown' ? 'status--neutral' : ''}">${room.availability === 'busy' ? 'In use' : room.availability === 'unknown' ? 'No schedule' : 'Free now'}</span></div>
-      <p>${escapeHtml([room.building, room.floor, room.classroomNumber && `Room ${room.classroomNumber}`].filter(Boolean).join(' · ') || 'Location not listed')}</p>
-      <p>${escapeHtml([room.capacity && `${room.capacity} seats`, ...(room.resources || room.amenities || [])].filter(Boolean).join(' · ') || 'No room details listed')}</p></article>`).join('');
+      <p>${escapeHtml([room.building, room.floor !== '' && room.floor !== undefined ? `Floor ${room.floor}` : '', room.classroomNumber && `Room ${room.classroomNumber}`].filter(Boolean).join(' · ') || 'Location not listed')}</p>
+      <p>${escapeHtml([room.capacity && `${room.capacity} seats`, ...(room.resources || room.amenities || [])].filter(Boolean).join(' · ') || 'No room details listed')}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <a class="text-button" href="room.html?id=${encodeURIComponent(room.id)}">Live status</a>
+        <a class="text-button" href="${escapeHtml(mapHrefFor(room.building, room.floor, room.name || room.roomNumber, room.id))}">Locate on map</a>
+      </div></article>`).join('');
     return `${pageHeading('Find a Free Classroom', `${available.length} room${available.length === 1 ? '' : 's'} without a scheduled class right now, based on today's timetable.`, '<a class="button button--primary" href="find-classroom.html">Search by date &amp; time</a>')}
       <section class="card-grid">${rooms || emptyState('No classrooms listed', 'Classrooms will appear here when campus records are available.')}</section>`;
   }
@@ -262,25 +273,64 @@
   }
 
   function labsView() {
-    const labs = data.labs.map((lab) => `<article class="info-card"><div class="section-title-row"><h3>${escapeHtml(lab.name || 'Computer lab')}</h3><span class="status status--neutral">Open booking system</span></div>
-      <p>${escapeHtml([lab.building, lab.floor, lab.room].filter(Boolean).join(' · ') || 'Location not listed')}</p>
-      <p>${escapeHtml([...(lab.equipment || lab.resources || []), lab.capacity && `${lab.capacity} seats`].filter(Boolean).join(' · ') || 'Computer laboratory')}</p></article>`).join('');
+    const labs = data.labs.map((lab) => `<article class="info-card"><div class="section-title-row"><h3>${escapeHtml(lab.name || 'Computer lab')}</h3><span class="status status--neutral">${escapeHtml(lab.category || 'Lab')}</span></div>
+      <p>${escapeHtml([lab.building, lab.floor !== '' && lab.floor !== undefined ? `Floor ${lab.floor}` : '', lab.room].filter(Boolean).join(' · ') || 'Location not listed')}</p>
+      <p>${escapeHtml([...(lab.equipment || lab.resources || []), lab.capacity && `${lab.capacity} seats`].filter(Boolean).join(' · ') || 'Computer laboratory')}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <a class="text-button" href="room.html?id=${encodeURIComponent(lab.id)}">Live status</a>
+        <a class="text-button" href="${escapeHtml(mapHrefFor(lab.building, lab.floor, lab.name, lab.id))}">Locate on map</a>
+      </div></article>`).join('');
     return `${pageHeading('Computer Labs', 'Reserve an LPC computer or submit an HPC booking request for approval.', '<a class="button button--primary" href="computer-labs.html">Open lab booking system</a>')}
       <section class="card-grid">${labs || emptyState('No computer labs listed', 'Lab information will appear here when campus records are available.')}</section>
       <section class="panel detail-panel"><div class="section-title-row"><div><h2>Track computer lab requests</h2><p class="panel-subtitle">View HPC decisions and confirmed LPC reservations.</p></div><a class="button button--quiet" href="computer-labs.html#my-requests">My lab requests</a></div></section>`;
   }
 
   function requestsView() {
-    const rows = data.requests.map((item) => `<div class="timetable-item"><div><strong>${escapeHtml(item.labName || 'Computer lab request')} · ${escapeHtml(item.purpose || 'Purpose not listed')}</strong><small>${escapeHtml(displayDate(item.date))}${item.timeSlot ? ` · ${escapeHtml(item.timeSlot)}` : ''}</small></div><span class="status ${String(item.status).toLowerCase() === 'rejected' ? 'status--busy' : 'status--neutral'}">${escapeHtml(item.status || 'Pending')}</span></div>`).join('');
-    return `${pageHeading('My Lab Requests', 'Track requests submitted using your campus account.')}
-      <section class="panel">${rows || emptyState('No lab requests yet', 'When you request lab access, its status will show up here.')}</section>
-      <p class="muted" style="font-size:11px">For PC bookings and current request statuses, <a href="computer-labs.html#my-requests">open the computer lab booking system</a>.</p>`;
+    const roomReservations = data.classroomReservations || [];
+    const roomRows = roomReservations.map((item) => {
+      const status = String(item.status || 'confirmed').toLowerCase();
+      const canCancel = status === 'confirmed' && item.active !== false;
+      return `<div class="timetable-item">
+        <div>
+          <strong>${escapeHtml(item.roomName || 'Classroom')} · ${escapeHtml(item.building || '')}</strong>
+          <small>${escapeHtml(displayDate(item.date))} · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="status ${status === 'cancelled' ? 'status--busy' : ''}">${escapeHtml(item.status || 'confirmed')}</span>
+          ${canCancel ? `<button type="button" class="text-button" data-cancel-room="${escapeHtml(item.id)}">Cancel</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const rows = (data.requests || []).map((item) => {
+      const st = String(item.status || 'pending').toLowerCase();
+      const canCancel = ['pending', 'confirmed', 'approved'].includes(st) && item.active !== false;
+      return `<div class="timetable-item">
+        <div>
+          <strong>${escapeHtml(item.labName || 'Computer lab request')} · ${escapeHtml(item.purpose || item.category || 'Lab slot')}</strong>
+          <small>${escapeHtml(displayDate(item.date))}${item.startTime ? ` · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}` : item.timeSlot ? ` · ${escapeHtml(item.timeSlot)}` : ''}${item.computerName ? ` · ${escapeHtml(item.computerName)}` : ''}</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="status ${st === 'rejected' || st === 'cancelled' ? 'status--busy' : 'status--neutral'}">${escapeHtml(item.status || 'Pending')}</span>
+          ${canCancel ? `<button type="button" class="text-button" data-cancel-lab="${escapeHtml(item.id)}">Cancel</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    return `${pageHeading('My Bookings & Requests', 'Manage your classroom reservations and computer lab bookings.')}
+      <div class="section-title-row"><h2>Classroom reservations</h2><a class="text-button" href="find-classroom.html">Reserve another room</a></div>
+      <section class="panel" style="margin-bottom:20px;">${roomRows || emptyState('No classroom reservations yet', 'Use Find Free Classroom to search and reserve an available room.')}</section>
+      <div class="section-title-row"><h2>Computer lab bookings &amp; requests</h2><a class="text-button" href="computer-labs.html#my-requests">Open lab portal</a></div>
+      <section class="panel">${rows || emptyState('No lab bookings or requests yet', 'Reserve an LPC PC or request an HPC session in Computer Labs.')}</section>`;
   }
 
   function notificationsView() {
     const notifications = data.notifications.map((item) => `<article class="notification-card ${item.read ? '' : 'is-unread'}">
       <span class="announcement-dot"></span><div class="notification-copy"><strong>${escapeHtml(item.title || 'Campus update')}</strong><p>${escapeHtml(item.message || item.summary || '')}</p><small>${escapeHtml(displayDate(item.createdAt))}</small></div>
-      ${item.read ? '' : `<button class="text-button" data-read="${escapeHtml(item.id)}">Mark read</button>`}</article>`).join('');
+      <div style="display:flex;gap:8px;align-items:center;">
+        ${item.read ? '' : `<button class="text-button" data-read="${escapeHtml(item.id)}">Mark read</button>`}
+        <button class="text-button" data-delete-notif="${escapeHtml(item.id)}">Delete</button>
+      </div></article>`).join('');
     const announcements = data.announcements.map(announcementRow).join('');
     return `${pageHeading('Notifications', 'Important updates and messages for your student account.')}
       <div class="section-title-row"><h2>Your notifications</h2>${data.notifications.some((item) => !item.read) ? '<button class="text-button" data-action="mark-all-read">Mark all read</button>' : ''}</div>
@@ -444,6 +494,53 @@
       render();
       return;
     }
+    const cancelRoomBtn = event.target.closest('[data-cancel-room]');
+    if (cancelRoomBtn) {
+      if (!window.confirm('Cancel this classroom reservation?')) return;
+      cancelRoomBtn.disabled = true;
+      try {
+        await requestJson(`/api/student/classroom-reservations/${encodeURIComponent(cancelRoomBtn.dataset.cancelRoom)}`, { method: 'DELETE' });
+        const item = (data.classroomReservations || []).find((r) => r.id === cancelRoomBtn.dataset.cancelRoom);
+        if (item) { item.status = 'cancelled'; item.active = false; }
+        showToast('Classroom reservation cancelled.');
+        render();
+      } catch (error) {
+        showToast(error.message || 'Could not cancel reservation.');
+        cancelRoomBtn.disabled = false;
+      }
+      return;
+    }
+
+    const cancelLabBtn = event.target.closest('[data-cancel-lab]');
+    if (cancelLabBtn) {
+      if (!window.confirm('Cancel this lab booking/request?')) return;
+      cancelLabBtn.disabled = true;
+      try {
+        await requestJson(`/api/student/computer-lab-bookings/${encodeURIComponent(cancelLabBtn.dataset.cancelLab)}`, { method: 'DELETE' });
+        const item = (data.requests || []).find((r) => r.id === cancelLabBtn.dataset.cancelLab);
+        if (item) { item.status = 'cancelled'; item.active = false; }
+        showToast('Lab booking cancelled.');
+        render();
+      } catch (error) {
+        showToast(error.message || 'Could not cancel lab booking.');
+        cancelLabBtn.disabled = false;
+      }
+      return;
+    }
+
+    const delNotif = event.target.closest('[data-delete-notif]');
+    if (delNotif) {
+      try {
+        await requestJson(`/api/student/notifications/${encodeURIComponent(delNotif.dataset.deleteNotif)}`, { method: 'DELETE' });
+        data.notifications = data.notifications.filter((item) => item.id !== delNotif.dataset.deleteNotif);
+        showToast('Notification deleted.');
+        render();
+      } catch (error) {
+        showToast(error.message || 'Could not delete notification.');
+      }
+      return;
+    }
+
     const mark = event.target.closest('[data-read]');
     if (mark) {
       try {
@@ -459,12 +556,9 @@
       return;
     }
     if (event.target.closest('[data-action="mark-all-read"]')) {
-      const unread = data.notifications.filter((item) => !item.read);
       try {
-        await Promise.all(unread.map((item) => requestJson(`/api/student/notifications/${encodeURIComponent(item.id)}`, {
-          method: 'PATCH', body: JSON.stringify({ read: true })
-        })));
-        unread.forEach((item) => { item.read = true; });
+        await requestJson('/api/student/notifications/read-all', { method: 'PATCH' });
+        data.notifications.forEach((item) => { item.read = true; });
         render();
       } catch (error) {
         showToast(error.message || 'Could not update notifications.');

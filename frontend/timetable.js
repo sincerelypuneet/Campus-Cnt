@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
       closeModal();
       setStatus('Timetable entry saved.');
       await loadEntries();
-      window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'timetable' } }));
+      window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'timetable', source: 'timetable' } }));
     } catch (error) {
       setStatus(error.message || 'Unable to save timetable entry.', true);
     }
@@ -213,6 +213,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         renderEntries();
       }).catch(() => {});
+    } else if (event.detail?.type === 'timetable' && event.detail?.source !== 'timetable') {
+      loadEntries().catch(() => {});
     }
   });
 });

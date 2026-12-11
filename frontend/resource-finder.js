@@ -165,8 +165,10 @@
             </div>
           </div>
 
-          <div class="resource-card-footer">
+          <div class="resource-card-footer" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             ${actionMarkup}
+            <a class="text-button" href="room.html?id=${encodeURIComponent(res.labId || res.id)}">Live status</a>
+            <a class="text-button" href="campus-map.html?from=student&building=${encodeURIComponent(res.building || '')}&floor=${encodeURIComponent(res.floor ?? '')}&room=${encodeURIComponent(res.name || '')}&roomId=${encodeURIComponent(res.labId || res.id)}">Map</a>
           </div>
         </article>
       `;

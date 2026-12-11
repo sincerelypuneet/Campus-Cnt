@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <title>Live Room Status | CampusSpace</title>
+  <link rel="stylesheet" href="classroom-finder.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
+  <script src="campus-map.js" defer></script>
+  <script src="room.js" defer></script>
+</head>
+<body>
+  <header class="finder-topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">C</span> CampusSpace</a>
+    <div class="topbar-actions">
+      <a class="back-link" href="find-classroom.html">Classroom Finder</a>
+      <a class="back-link" href="campus-map.html">Campus Map</a>
+      <a class="back-link" href="index.html">← Home</a>
+    </div>
+  </header>
+
+  <main class="finder-main">
+    <section class="intro">
+      <p class="eyebrow">QR ROOM CHECK-IN · LIVE STATUS</p>
+      <h1 id="room-title">Loading room status…</h1>
+      <p id="room-subtitle">Checking today's schedule, reservations, and maintenance.</p>
+    </section>
+
+    <section class="finder-panel" id="room-status-card" hidden>
+      <div class="panel-heading">
+        <div>
+          <h2 id="room-status-heading">Current Status</h2>
+          <p id="room-status-detail"></p>
+        </div>
+        <span class="status" id="room-status-badge"></span>
+      </div>
+      <div id="room-meta-grid" style="display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px;"></div>
+      <div class="form-actions" style="display:flex;gap:10px;flex-wrap:wrap;" id="room-actions"></div>
+    </section>
+
+    <p id="room-error" class="message message--error" role="alert" hidden></p>
+
+    <section class="results-section" id="room-schedule-section" hidden>
+      <div class="results-heading">
+        <div>
+          <h2>Today's Schedule &amp; Bookings</h2>
+          <p id="room-schedule-date"></p>
+        </div>
+      </div>
+      <div id="room-schedule-list" class="classroom-results"></div>
+    </section>
+  </main>
+</body>
+</html>

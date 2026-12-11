@@ -11,6 +11,7 @@ let studentCookie;
 let testLabId;
 let testComputerId;
 let testClassroomId;
+let initialNotificationIds = new Set();
 
 function futureDateKey(daysAhead) {
   const date = new Date();
@@ -28,6 +29,8 @@ const cancelMaintDate = futureDateKey(5);
 const classroomMaintDate = futureDateKey(6);
 
 test.before(async () => {
+  const existingNotifications = await db.read('notifications.json');
+  initialNotificationIds = new Set((Array.isArray(existingNotifications) ? existingNotifications : []).map((n) => n.id));
   server = app.listen(0);
   const { port } = server.address();
   baseUrl = `http://localhost:${port}`;
@@ -88,6 +91,12 @@ test.after(async () => {
     (r) => r.labId !== testLabId && r.classroomId !== testClassroomId
   );
   await db.write('maintenance.json', remaining);
+  await db.mutate('notifications.json', (records) => {
+    const kept = records.filter((n) => n && initialNotificationIds.has(n.id));
+    if (kept.length === records.length) return { changed: false, value: 0 };
+    records.splice(0, records.length, ...kept);
+    return { changed: true, value: 1 };
+  });
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 

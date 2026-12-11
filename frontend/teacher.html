@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <title>Faculty Portal | CampusSpace</title>
+  <link rel="stylesheet" href="student.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
+  <script src="campus-map.js" defer></script>
+  <script src="teacher.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="teacher.html"><span class="brand-mark">C</span> CampusSpace</a>
+      <p class="sidebar-label">FACULTY MENU</p>
+      <nav class="navigation" aria-label="Faculty navigation">
+        <button class="nav-item is-active" data-view="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+        <button class="nav-item" data-view="timetable"><span class="nav-icon">◷</span>My Timetable</button>
+        <button class="nav-item" data-view="availability"><span class="nav-icon">✓</span>Office Availability</button>
+        <button class="nav-item" data-view="spaces"><span class="nav-icon">▤</span>Classrooms &amp; Labs</button>
+        <button class="nav-item" data-view="map"><span class="nav-icon">🗺</span>Campus Map</button>
+        <button class="nav-item" data-view="notifications"><span class="nav-icon">🔔</span>Notifications<span class="nav-badge" id="notification-count" hidden></span></button>
+        <button class="nav-item" data-view="profile"><span class="nav-icon">◉</span>My Profile</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-help"><span class="help-icon">?</span><span><strong>Schedule updates?</strong><small>Contact Academic Admin</small></span></div>
+        <button class="nav-item nav-logout" id="logout-button"><span class="nav-icon">↪</span>Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button class="menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb"><span>Faculty portal</span><span class="breadcrumb-divider">/</span><strong id="view-name">Dashboard</strong></div>
+        <div class="topbar-profile"><span class="online-dot"></span><span id="teacher-email"></span><span class="user-avatar" id="user-avatar">F</span></div>
+      </header>
+      <main class="page-content" id="page-content" tabindex="-1"></main>
+      <footer class="page-footer">CampusSpace <span>·</span> Faculty workspace</footer>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="backdrop" id="backdrop" hidden></div>
+</body>
+</html>

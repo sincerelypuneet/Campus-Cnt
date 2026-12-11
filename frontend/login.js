@@ -22,7 +22,7 @@ async function completeAdminLogin(result) {
     return;
   }
   if (result.role === 'teacher') {
-    window.location.assign('timetable.html');
+    window.location.assign('teacher.html');
     return;
   }
   await requestJson('/api/logout', { method: 'POST' });

@@ -1,4 +1,9 @@
 import db from '../db.js';
+import {
+  listNotificationsForActor,
+  pushNotification,
+  setNotificationRead,
+} from '../services/policyAndNotifications.js';
 
 const active = (record) => record.active !== false;
 const asList = (value) => Array.isArray(value) ? value : value ? [value] : [];
@@ -59,7 +64,7 @@ function publicProfile(student, user) {
 }
 
 export async function getDashboard(request, response) {
-  const [teachers, departments, subjects, timetableRecords, classrooms, labs, announcements, bookings, notifications] = await Promise.all([
+  const [teachers, departments, subjects, timetableRecords, classrooms, labs, announcements, bookings, classroomReservations] = await Promise.all([
     db.read('teachers.json'),
     db.read('departments.json'),
     db.read('subjects.json'),
@@ -68,7 +73,7 @@ export async function getDashboard(request, response) {
     db.read('laboratories.json'),
     db.read('announcements.json'),
     db.read('lab_bookings.json'),
-    db.read('notifications.json'),
+    db.read('classroom_reservations.json'),
   ]);
   const { student, studentId } = await getStudentContext(request.user);
   const departmentById = new Map(departments.map((item) => [item.id, item.name]));
@@ -99,9 +104,25 @@ export async function getDashboard(request, response) {
       resources: asList(room.resources || room.amenities),
     };
   });
-  const relevantNotifications = notifications.filter((item) =>
-    item.studentId === studentId || item.userId === request.user.id
-  );
+  const relevantNotifications = await listNotificationsForActor({
+    role: 'student',
+    userId: request.user.id,
+    studentId,
+  });
+  const roomById = new Map(classrooms.map((room) => [room.id, room]));
+  const roomBookings = (Array.isArray(classroomReservations) ? classroomReservations : [])
+    .filter((item) => item.studentId === request.user.id || item.studentId === studentId)
+    .map((item) => {
+      const room = roomById.get(item.classroomId);
+      return {
+        ...item,
+        roomName: room?.name || room?.roomNumber || 'Classroom',
+        roomNumber: room?.roomNumber || room?.classroomNumber || room?.name || '',
+        building: room?.building || '',
+        floor: room?.floor ?? '',
+      };
+    })
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
   const requests = bookings
     .filter((item) => item.userId === request.user.id || item.studentId === studentId)
     .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
@@ -122,6 +143,7 @@ export async function getDashboard(request, response) {
     })),
     announcements: announcements.filter(active).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))),
     requests,
+    classroomReservations: roomBookings,
     notifications: relevantNotifications,
     date: localDateKey(now),
   });
@@ -165,19 +187,23 @@ export async function createLabRequest(request, response) {
     sentTo: 'Lab Head/Admin',
     createdAt: new Date().toISOString(),
   });
+  await pushNotification({
+    targetRole: 'admin',
+    type: 'hpc_request',
+    title: 'New HPC lab request',
+    message: `${context.student?.fullName || context.studentId} requested ${lab.name || 'HPC lab'} on ${date} (${startTime}–${endTime}).`,
+    meta: { requestId: record.id, labId: lab.id },
+  });
   response.status(201).json(record);
 }
 
 export async function markNotificationRead(request, response) {
-  const [{ studentId }, notifications] = await Promise.all([
-    getStudentContext(request.user),
-    db.read('notifications.json'),
-  ]);
-  const notification = notifications.find((item) =>
-    item.id === request.params.id &&
-    (item.userId === request.user.id || item.studentId === studentId)
+  const { studentId } = await getStudentContext(request.user);
+  const updated = await setNotificationRead(
+    request.params.id,
+    { role: 'student', userId: request.user.id, studentId },
+    true
   );
-  if (!notification) return response.status(404).json({ message: 'Notification not found.' });
-  const updated = await db.update('notifications.json', notification.id, { read: true });
+  if (!updated) return response.status(404).json({ message: 'Notification not found.' });
   response.json(updated);
 }

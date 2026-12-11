@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="computer-labs-admin.css" />
   <link rel="stylesheet" href="theme.css" />
   <script src="theme.js" defer></script>
-  <!-- Font Awesome for icons -->
-  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <!-- Local inline SVG icons -->
+  <script src="icons.js" defer></script>
 </head>
 <body>
   <div class="wrapper">
@@ -30,9 +30,10 @@
         
         <li><a href="#" class="nav-link" data-section="timetable"><i class="fas fa-calendar-alt"></i> Timetable Management</a></li>
         <li><a href="#" class="nav-link" data-section="labs"><i class="fas fa-flask"></i> Laboratory Management</a></li>
+        <li><a href="#" class="nav-link" data-section="reports"><i class="fas fa-chart-bar"></i> Reports &amp; Analytics</a></li>
         <li><a href="#" class="nav-link" data-section="map"><i class="fas fa-map-marked-alt"></i> Campus Map</a></li>
         
-        <li><a href="#" class="nav-link" data-section="notifications"><i class="fas fa-bell"></i> Notifications</a></li>
+        <li><a href="#" class="nav-link" data-section="notifications"><i class="fas fa-bell"></i> Notifications <span class="nav-badge" id="admin-notification-count" hidden></span></a></li>
         <li><a href="#" class="nav-link" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
         <li><a href="#" class="nav-link" id="logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
       </ul>
@@ -65,6 +66,7 @@
           <button class="action-btn" id="create-classroom"><i class="fas fa-plus"></i> Add Classroom</button>
           <button class="action-btn" id="open-campus-map"><i class="fas fa-map-marked-alt"></i> Campus Map</button>
         </div>
+        <p id="dashboard-feedback" role="status" aria-live="polite" style="margin-top:0.75rem;"></p>
       </section>
       <section class="dashboard" id="teachers-section" hidden>
         <h1 class="section-title">Teacher Management</h1>
@@ -172,6 +174,7 @@
             <div class="admin-lab-actions">
               <button id="add-entry" class="action-btn"><i class="fas fa-plus"></i> Add Entry</button>
               <button id="timetable-create-classroom" type="button" class="button button--quiet"><i class="fas fa-plus"></i> Create Classroom</button>
+              <button id="timetable-import-btn" type="button" class="button button--quiet"><i class="fas fa-upload"></i> Import CSV</button>
             </div>
           </section>
           <section class="management-card">
@@ -297,10 +300,152 @@
         </section>
       </section>
 
+      <section class="dashboard" id="reports-section" hidden>
+        <h1 class="section-title">Reports &amp; Utilization</h1>
+        <p class="management-intro">Live analytics computed directly from stored timetables, classroom reservations, and lab bookings.</p>
+        <div class="admin-lab-actions" style="margin-bottom:1rem;">
+          <button id="refresh-reports-btn" type="button" class="action-btn">Refresh Reports</button>
+          <button id="export-reports-csv" type="button" class="button button--quiet">Download Classroom CSV</button>
+        </div>
+        <div class="stats-grid" id="reports-stats-grid"></div>
+        <section class="management-card management-table-card" style="margin-bottom:1rem;">
+          <h2>Most Frequently Used Classrooms</h2>
+          <div class="table-scroll">
+            <table class="teacher-table" id="reports-classroom-table">
+              <thead>
+                <tr>
+                  <th>Classroom</th>
+                  <th>Room No.</th>
+                  <th>Building</th>
+                  <th>Capacity</th>
+                  <th>Scheduled Classes</th>
+                  <th>Reservations</th>
+                  <th>Total Bookings</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="management-card management-table-card" style="margin-bottom:1rem;">
+          <h2>Teacher Timetable Summary</h2>
+          <div class="table-scroll">
+            <table class="teacher-table" id="reports-teacher-table">
+              <thead>
+                <tr>
+                  <th>Teacher</th>
+                  <th>Department</th>
+                  <th>Weekly Classes</th>
+                  <th>Weekly Hours</th>
+                  <th>Assigned / Active Rooms</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="management-card management-table-card">
+          <h2>Laboratory Utilization</h2>
+          <div class="table-scroll">
+            <table class="teacher-table" id="reports-lab-table">
+              <thead>
+                <tr>
+                  <th>Laboratory</th>
+                  <th>Category</th>
+                  <th>Building</th>
+                  <th>Workstations</th>
+                  <th>Confirmed Bookings</th>
+                  <th>Pending HPC</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
       <section class="dashboard" id="map-section" hidden>
         <h1 class="section-title">Campus Map</h1>
         <p class="management-intro">Official MITS Gwalior interactive campus map (UniMap) for faculty and administrators.</p>
         <div id="admin-campus-map-root"></div>
+      </section>
+
+      <section class="dashboard" id="notifications-section" hidden>
+        <h1 class="section-title">Notifications &amp; Announcements</h1>
+        <p class="management-intro">Publish campus announcements and manage HPC, reservation, and system notifications.</p>
+        <p id="admin-notifications-status" role="status" aria-live="polite" style="margin-bottom:0.75rem;"></p>
+        <div class="admin-lab-layout">
+          <section class="admin-lab-panel">
+            <h2>Publish Announcement</h2>
+            <form id="admin-announcement-form" class="admin-lab-form">
+              <label class="admin-lab-wide">Title<input name="title" maxlength="140" required placeholder="e.g. Semester Exam Room Schedule" /></label>
+              <label>Audience<select name="audience"><option value="all">Everyone (Students &amp; Faculty)</option><option value="students">Students Only</option><option value="teachers">Faculty Only</option></select></label>
+              <label>Priority<select name="priority"><option value="normal">Normal</option><option value="important">Important</option></select></label>
+              <label class="admin-lab-wide">Message<textarea name="message" maxlength="1000" rows="3" required placeholder="Enter announcement details..."></textarea></label>
+              <div class="admin-lab-wide"><button class="action-btn" type="submit">Publish Announcement</button></div>
+            </form>
+          </section>
+          <section class="admin-lab-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 style="margin:0;">Active Announcements</h2>
+            </div>
+            <div id="admin-announcements-list" style="margin-top:12px;display:grid;gap:10px;"></div>
+          </section>
+        </div>
+        <section class="admin-lab-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <h2 style="margin:0;">Notification Inbox</h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <div class="category-switch" role="group" aria-label="Filter notifications">
+                <button type="button" class="category-button is-active" data-admin-notif-filter="all">All</button>
+                <button type="button" class="category-button" data-admin-notif-filter="unread">Unread</button>
+              </div>
+              <button type="button" class="button button--quiet" id="admin-mark-all-read-btn">Mark all read</button>
+            </div>
+          </div>
+          <div id="admin-notifications-list" style="display:grid;gap:10px;"></div>
+        </section>
+      </section>
+
+      <section class="dashboard" id="settings-section" hidden>
+        <h1 class="section-title">Settings &amp; System Health</h1>
+        <p class="management-intro">Configure operating hours, booking policies, account security, and inspect database persistence status.</p>
+        <div class="admin-lab-layout">
+          <section class="admin-lab-panel">
+            <h2>Campus Hours &amp; Booking Policies</h2>
+            <form id="admin-settings-form" class="admin-lab-form">
+              <label class="admin-lab-wide">Campus Name<input type="text" name="campusName" maxlength="120" required /></label>
+              <label>Opening Time<input type="time" name="startTime" required /></label>
+              <label>Closing Time<input type="time" name="endTime" required /></label>
+              <label class="admin-lab-wide" style="display:flex;align-items:center;gap:8px;grid-auto-flow:column;justify-content:start;">
+                <input type="checkbox" name="enforceOperatingHours" style="width:auto;" /> Enforce operating hours on student bookings
+              </label>
+              <label class="admin-lab-wide" style="display:flex;align-items:center;gap:8px;grid-auto-flow:column;justify-content:start;">
+                <input type="checkbox" name="allowStudentClassrooms" style="width:auto;" /> Allow students to reserve free classrooms
+              </label>
+              <label class="admin-lab-wide" style="display:flex;align-items:center;gap:8px;grid-auto-flow:column;justify-content:start;">
+                <input type="checkbox" name="allowStudentLabs" style="width:auto;" /> Allow students to book LPC / request HPC labs
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;grid-auto-flow:column;justify-content:start;">
+                <input type="checkbox" name="enforceBookingQuota" style="width:auto;" /> Limit active bookings per student
+              </label>
+              <label>Max Active Bookings<input type="number" name="maxActiveBookingsPerStudent" min="1" max="50" value="5" /></label>
+              <div class="admin-lab-wide"><button type="submit" class="action-btn">Save Policies</button></div>
+            </form>
+            <p id="admin-settings-status" role="status" aria-live="polite" style="margin-top:8px;"></p>
+          </section>
+          <section class="admin-lab-panel">
+            <h2>Change Admin Password</h2>
+            <form id="admin-password-form" class="admin-lab-form">
+              <label class="admin-lab-wide">Current Password<input type="password" name="currentPassword" required /></label>
+              <label class="admin-lab-wide">New Password (min 8 chars)<input type="password" name="newPassword" minlength="8" maxlength="128" required /></label>
+              <div class="admin-lab-wide"><button type="submit" class="action-btn">Update Password</button></div>
+            </form>
+            <p id="admin-password-status" role="status" aria-live="polite" style="margin-top:8px;"></p>
+            <h2 style="margin-top:1.5rem;">Environment Diagnostics</h2>
+            <div id="admin-diagnostics" style="display:grid;gap:10px;"></div>
+          </section>
+        </div>
       </section>
 
       <section class="placeholder" id="placeholder-section" hidden>
@@ -426,15 +571,71 @@
           </datalist>
         </div>
       </div>
+      <div class="modal" id="student-modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="student-modal-title" tabindex="-1">
+          <button type="button" class="close" id="student-modal-close" aria-label="Close">&times;</button>
+          <h2 id="student-modal-title">Add Student</h2>
+          <form id="student-form">
+            <label>Full Name<input type="text" name="fullName" maxlength="120" required /></label>
+            <label>Email<input type="email" name="email" maxlength="254" required /></label>
+            <label>Student ID / Roll No.<input type="text" name="studentId" maxlength="60" placeholder="Optional" /></label>
+            <label>Department<input type="text" name="department" maxlength="120" placeholder="e.g. Computer Science" /></label>
+            <label>Program<input type="text" name="program" maxlength="80" placeholder="e.g. B.Tech" /></label>
+            <label>Semester / Year<input type="text" name="semester" maxlength="40" placeholder="e.g. Semester 5" /></label>
+            <label>Section<input type="text" name="section" maxlength="20" placeholder="e.g. A" /></label>
+            <label>Initial Password<input type="password" name="password" minlength="6" maxlength="128" placeholder="Default: Student@123" /></label>
+            <p class="inline-add-error admin-lab-wide" id="student-modal-message" role="alert"></p>
+            <button type="submit" class="action-btn">Save Student</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal" id="timetable-import-modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="timetable-import-title" tabindex="-1">
+          <button type="button" class="close" id="timetable-import-close" aria-label="Close">&times;</button>
+          <h2 id="timetable-import-title">Bulk Import Timetable CSV</h2>
+          <div style="display:grid;gap:12px;">
+            <p class="management-intro" style="margin:0;">Upload or paste CSV rows (`teacherEmail,subjectName,subjectCode,department,classOrSemester,section,day,startTime,endTime,building,floor,roomNumber`). Preview checks teacher and classroom clashes first.</p>
+            <div class="admin-lab-actions">
+              <input type="file" id="timetable-csv-file" accept=".csv,text/csv" aria-label="Upload timetable CSV file" />
+              <button type="button" id="timetable-sample-csv-btn" class="button button--quiet">Download Sample CSV</button>
+            </div>
+            <textarea id="timetable-csv-text" rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid #dfe7f1;font-family:monospace;font-size:12px;" placeholder="teacherEmail,subjectName,subjectCode,department,classOrSemester,section,day,startTime,endTime,building,floor,roomNumber"></textarea>
+            <div class="admin-lab-actions">
+              <button type="button" id="timetable-import-preview-btn" class="button button--quiet">Preview &amp; Check Conflicts</button>
+              <button type="button" id="timetable-import-commit-btn" class="action-btn" disabled>Import Valid Rows</button>
+            </div>
+            <p id="timetable-import-summary" role="status" aria-live="polite"></p>
+            <div id="timetable-import-results" style="display:grid;gap:6px;max-height:220px;overflow:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="qr-modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" tabindex="-1" style="max-width:440px;text-align:center;">
+          <button type="button" class="close" id="qr-modal-close" aria-label="Close">&times;</button>
+          <h2 id="qr-modal-title">Classroom QR Code</h2>
+          <p id="qr-modal-subtitle" class="management-intro" style="margin-bottom:12px;"></p>
+          <div id="qr-svg-container" style="display:flex;justify-content:center;padding:12px;background:#fff;border-radius:12px;margin:0 auto 12px;width:fit-content;"></div>
+          <input type="text" id="qr-room-link-text" readonly style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #dfe7f1;margin-bottom:12px;font-size:12px;" aria-label="Room status link" />
+          <div class="admin-lab-actions" style="justify-content:center;">
+            <a id="qr-open-status-link" class="action-btn" href="room.html" target="_blank" rel="noopener noreferrer">Open Room Status</a>
+            <button type="button" id="qr-copy-link-btn" class="button button--quiet">Copy Link</button>
+            <button type="button" id="qr-print-btn" class="button button--quiet">Print QR</button>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
   <script src="campus-map.js"></script>
+  <script src="qr-svg.js"></script>
   <script src="admin-quick-create.js"></script>
   <script src="admin.js"></script>
   <script src="teachers.js"></script>
   <script src="timetable.js"></script>
   <script src="classrooms-admin.js"></script>
+  <script src="admin-extra.js"></script>
   <script src="computer-labs-admin.js"></script>
 </body>
 </html>

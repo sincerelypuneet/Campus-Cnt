@@ -15,6 +15,15 @@
     const modalClose = document.getElementById('classroom-modal-close');
     const modalMessage = document.getElementById('classroom-modal-message');
     const form = document.getElementById('classroom-form');
+    const qrModal = document.getElementById('qr-modal');
+    const qrClose = document.getElementById('qr-modal-close');
+    const qrTitle = document.getElementById('qr-modal-title');
+    const qrSubtitle = document.getElementById('qr-modal-subtitle');
+    const qrContainer = document.getElementById('qr-svg-container');
+    const qrLinkText = document.getElementById('qr-room-link-text');
+    const qrOpenLink = document.getElementById('qr-open-status-link');
+    const qrCopyBtn = document.getElementById('qr-copy-link-btn');
+    const qrPrintBtn = document.getElementById('qr-print-btn');
 
     const triggerButtons = [
       document.getElementById('add-classroom-btn'),
@@ -195,6 +204,13 @@
         editBtn.dataset.id = room.id;
         editBtn.textContent = 'Edit';
 
+        const qrBtn = document.createElement('button');
+        qrBtn.type = 'button';
+        qrBtn.className = 'action-btn';
+        qrBtn.dataset.action = 'qr';
+        qrBtn.dataset.id = room.id;
+        qrBtn.textContent = 'QR';
+
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = 'action-btn';
@@ -202,7 +218,7 @@
         toggleBtn.dataset.id = room.id;
         toggleBtn.textContent = isActive ? 'Deactivate' : 'Restore';
 
-        actionsCell.append(editBtn, toggleBtn);
+        actionsCell.append(editBtn, qrBtn, toggleBtn);
       });
     }
 
@@ -298,11 +314,59 @@
       }
     });
 
+    function openQrModal(room) {
+      if (!qrModal || !qrContainer) return;
+      const roomUrl = `${window.location.origin}/room.html?id=${encodeURIComponent(room.id)}`;
+      if (qrTitle) qrTitle.textContent = `${room.name || room.roomNumber} · QR Check-In`;
+      if (qrSubtitle) qrSubtitle.textContent = [room.building, room.floor !== '' && room.floor !== undefined ? `Floor ${room.floor}` : ''].filter(Boolean).join(' · ');
+      if (window.CampusQr?.generateSvg) {
+        qrContainer.innerHTML = window.CampusQr.generateSvg(roomUrl, 220);
+      } else {
+        qrContainer.textContent = 'QR generator not loaded.';
+      }
+      if (qrLinkText) qrLinkText.value = roomUrl;
+      if (qrOpenLink) qrOpenLink.href = roomUrl;
+      qrModal.style.display = 'flex';
+      qrModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeQrModal() {
+      if (!qrModal) return;
+      qrModal.style.display = 'none';
+      qrModal.setAttribute('aria-hidden', 'true');
+    }
+
+    if (qrClose) qrClose.addEventListener('click', closeQrModal);
+    if (qrModal) {
+      qrModal.addEventListener('click', (event) => {
+        if (event.target === qrModal) closeQrModal();
+      });
+    }
+    if (qrCopyBtn && qrLinkText) {
+      qrCopyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(qrLinkText.value);
+          setStatus('Room QR status link copied to clipboard.');
+        } catch (_) {
+          qrLinkText.select();
+          setStatus('Select and copy the URL shown in the QR dialog.');
+        }
+      });
+    }
+    if (qrPrintBtn) {
+      qrPrintBtn.addEventListener('click', () => window.print());
+    }
+
     tableBody.addEventListener('click', async (event) => {
       const btn = event.target.closest('button[data-action]');
       if (!btn) return;
       const room = classrooms.find((item) => item.id === btn.dataset.id);
       if (!room) return;
+
+      if (btn.dataset.action === 'qr') {
+        openQrModal(room);
+        return;
+      }
 
       if (btn.dataset.action === 'edit') {
         openModal(room);

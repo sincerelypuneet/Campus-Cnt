@@ -69,6 +69,19 @@ body {
 .nav-link.active {
   background: rgba(255,255,255,0.15);
 }
+.nav-badge {
+  display: inline-grid;
+  min-width: 19px;
+  height: 19px;
+  place-items: center;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fff;
+  background: #e16b71;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
 
 /* Content */
 .content {

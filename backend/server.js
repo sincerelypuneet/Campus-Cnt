@@ -39,8 +39,10 @@ import {
   validateUnifiedSearch,
   searchUnifiedResources,
 } from './services/unifiedSearch.js';
-import { getDashboard, createLabRequest, markNotificationRead } from './controllers/studentController.js';
+import { getDashboard, createLabRequest } from './controllers/studentController.js';
 import { requestEmailOtp, verifyEmailOtp } from './services/emailOtpAuth.js';
+import { checkStudentBookingPolicy, pushNotification } from './services/policyAndNotifications.js';
+import { createExtendedRouter } from './routes/extendedRoutes.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -287,8 +289,36 @@ function intervalsBetweenClasses(schedule) {
   return result;
 }
 
+/** Helper: lightweight sliding-window rate limiter */
+function createRateLimiter({ windowMs = 60_000, max = 60, message = 'Too many requests. Please wait a moment and try again.' } = {}) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = `${req.ip || req.socket?.remoteAddress || 'unknown'}:${req.path}`;
+    const entry = hits.get(key);
+    if (!entry || now >= entry.resetAt) {
+      hits.set(key, { count: 1, resetAt: now + windowMs });
+      if (hits.size > 2000) {
+        for (const [k, v] of hits) {
+          if (now >= v.resetAt) hits.delete(k);
+        }
+      }
+      return next();
+    }
+    entry.count += 1;
+    if (entry.count > max) {
+      res.set('Retry-After', String(Math.max(1, Math.ceil((entry.resetAt - now) / 1000))));
+      return res.status(429).json({ message });
+    }
+    next();
+  };
+}
+
+const loginRateLimiter = createRateLimiter({ windowMs: 60_000, max: 120, message: 'Too many login attempts. Please wait a minute and try again.' });
+const otpRateLimiter = createRateLimiter({ windowMs: 60_000, max: 40, message: 'Too many verification code requests. Please wait a minute and try again.' });
+
 /** Login endpoint */
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', loginRateLimiter, async (req, res) => {
   const { email, password } = req.body || {};
   if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ message: 'Email and password are required' });
@@ -335,7 +365,7 @@ app.post('/api/login', async (req, res) => {
 });
 
 /** Passwordless Email OTP login endpoints */
-app.post('/api/auth/email-otp/request', handleAsync(async (req, res) => {
+app.post('/api/auth/email-otp/request', otpRateLimiter, handleAsync(async (req, res) => {
   const outcome = await requestEmailOtp(req.body || {});
   return res.status(outcome.status).json(outcome.body);
 }));
@@ -363,6 +393,30 @@ app.post('/api/auth/email-otp/verify', handleAsync(async (req, res) => {
 app.get('/api/auth/me', authenticate, (req, res) => {
   res.json({ user: req.user });
 });
+
+/** Change password for authenticated account */
+app.post('/api/auth/change-password', authenticate, handleAsync(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
+    return res.status(400).json({ message: 'New password must be between 8 and 128 characters.' });
+  }
+  const user = await db.getById('users.json', req.user.id);
+  if (!user || user.active === false) {
+    return res.status(404).json({ message: 'Account not found.' });
+  }
+  if (user.passwordHash) {
+    if (typeof currentPassword !== 'string' || !currentPassword) {
+      return res.status(400).json({ message: 'Enter your current password.' });
+    }
+    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ message: 'Current password is incorrect.' });
+    }
+  }
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  await db.update('users.json', user.id, { passwordHash, passwordUpdatedAt: new Date().toISOString() });
+  res.json({ message: 'Password updated successfully.' });
+}));
 
 /** Logout endpoint */
 app.post('/api/logout', (req, res) => {
@@ -879,6 +933,16 @@ app.post('/api/student/computer-lab-bookings', authenticate, requireRole('studen
   if (isComputerUnderMaintenance(computer.id, lab.id, validation.value, maintenance)) {
     return res.status(409).json({ message: 'That computer is currently scheduled for maintenance during the requested time.' });
   }
+  const policy = await checkStudentBookingPolicy({
+    resourceKind: 'lab',
+    ...validation.value,
+    userId: req.user.id,
+    studentId: profile.studentId,
+    todayKey: localDateKey(new Date()),
+  });
+  if (!policy.allowed) {
+    return res.status(policy.status).json({ message: policy.message });
+  }
   const reservation = {
     labId: lab.id,
     labName: lab.name || 'Computer laboratory',
@@ -898,6 +962,14 @@ app.post('/api/student/computer-lab-bookings', authenticate, requireRole('studen
     (existing) => isComputerLabBooking(existing) && reservationConflicts(existing, reservation),
   );
   if (!result.inserted) return res.status(409).json({ message: 'That computer has already been booked for an overlapping time. Check availability again.' });
+  await pushNotification({
+    userId: req.user.id,
+    studentId: profile.studentId,
+    type: 'lab_booking',
+    title: 'LPC computer reserved',
+    message: `Reserved ${computer.name || 'PC'} in ${lab.name || 'lab'} on ${validation.value.date} (${validation.value.startTime}–${validation.value.endTime}).`,
+    meta: { bookingId: result.record.id, labId: lab.id },
+  });
   res.status(201).json({ booking: result.record });
 }));
 
@@ -928,6 +1000,16 @@ app.post('/api/student/computer-lab-requests', authenticate, requireRole('studen
   if ((lab.category || lab.type) !== 'HPC') {
     return res.status(400).json({ message: 'Choose a High Performance Computing Lab for an approval request.' });
   }
+  const policy = await checkStudentBookingPolicy({
+    resourceKind: 'lab',
+    ...validation.value,
+    userId: req.user.id,
+    studentId: profile.studentId || studentId.trim(),
+    todayKey: localDateKey(new Date()),
+  });
+  if (!policy.allowed) {
+    return res.status(policy.status).json({ message: policy.message });
+  }
   const request = await db.add('lab_bookings.json', {
     labId: lab.id,
     labName: lab.name || 'Computer laboratory',
@@ -940,6 +1022,13 @@ app.post('/api/student/computer-lab-requests', authenticate, requireRole('studen
     status: 'pending',
     sentTo: 'Lab Head/Admin',
     createdAt: new Date().toISOString(),
+  });
+  await pushNotification({
+    targetRole: 'admin',
+    type: 'hpc_request',
+    title: 'New HPC booking request',
+    message: `${profile.name || name.trim()} requested ${lab.name || 'HPC lab'} on ${validation.value.date} (${validation.value.startTime}–${validation.value.endTime}).`,
+    meta: { requestId: request.id, labId: lab.id },
   });
   res.status(201).json({ request });
 }));
@@ -1126,6 +1215,14 @@ app.post('/api/admin/computer-lab-requests/:id/decision', authenticate, requireR
       return { changed: true, value: { request: current } };
     });
     if (result.error) return res.status(409).json({ message: result.error });
+    await pushNotification({
+      userId: result.request.userId,
+      studentId: result.request.studentId,
+      type: 'hpc_rejected',
+      title: 'HPC lab request rejected',
+      message: `Your request for ${result.request.labName || 'HPC lab'} on ${result.request.date} (${result.request.startTime}–${result.request.endTime}) was rejected.`,
+      meta: { requestId: result.request.id, labId: result.request.labId },
+    });
     return res.json({ request: result.request });
   }
   const timeValidation = validateComputerLabTime(request);
@@ -1171,10 +1268,16 @@ app.post('/api/admin/computer-lab-requests/:id/decision', authenticate, requireR
     return { changed: true, value: { request: current } };
   });
   if (result.error) return res.status(409).json({ message: result.error });
+  await pushNotification({
+    userId: result.request.userId,
+    studentId: result.request.studentId,
+    type: 'hpc_approved',
+    title: 'HPC lab request approved',
+    message: `Approved for ${result.request.labName || 'HPC lab'} (${result.request.computerName}) on ${result.request.date} (${result.request.startTime}–${result.request.endTime}).`,
+    meta: { requestId: result.request.id, labId: result.request.labId },
+  });
   res.json({ request: result.request });
 }));
-
-app.patch('/api/student/notifications/:id', authenticate, requireRole('student'), handleAsync(markNotificationRead));
 
 app.get('/api/student/classrooms/options', authenticate, requireRole('student'), handleAsync(async (req, res) => {
   const rooms = await db.read('classrooms.json');
@@ -1225,6 +1328,17 @@ app.post('/api/student/classroom-reservations', authenticate, requireRole('stude
     ...(Array.isArray(classroomMaintenance) ? classroomMaintenance : []),
     ...(Array.isArray(generalMaintenance) ? generalMaintenance.filter(m => m.type === 'classroom') : []),
   ];
+  const studentIdentity = await getComputerLabStudent(req.user);
+  const policy = await checkStudentBookingPolicy({
+    resourceKind: 'classroom',
+    ...filters,
+    userId: req.user.id,
+    studentId: studentIdentity.studentId,
+    todayKey: localDateKey(new Date()),
+  });
+  if (!policy.allowed) {
+    return res.status(policy.status).json({ message: policy.message });
+  }
   const available = findAvailableClassrooms({
     rooms,
     timetable,
@@ -1249,6 +1363,25 @@ app.post('/api/student/classroom-reservations', authenticate, requireRole('stude
     (existing) => reservationOverlaps(existing, { ...reservation, weekday: filters.weekday }),
   );
   if (!result.inserted) return res.status(409).json({ message: 'Another student has reserved this classroom for an overlapping time.' });
+  const targetRoom = rooms.find((r) => r.id === classroomId);
+  const roomLabel = targetRoom?.name || targetRoom?.roomNumber || 'Classroom';
+  await Promise.all([
+    pushNotification({
+      userId: req.user.id,
+      studentId: studentIdentity.studentId,
+      type: 'classroom_booking',
+      title: 'Classroom reserved',
+      message: `Confirmed ${roomLabel} on ${filters.date} (${filters.startTime}–${filters.endTime}).`,
+      meta: { reservationId: result.record.id, classroomId },
+    }),
+    pushNotification({
+      targetRole: 'admin',
+      type: 'classroom_booking',
+      title: 'New classroom reservation',
+      message: `${studentIdentity.name || req.user.email} reserved ${roomLabel} on ${filters.date} (${filters.startTime}–${filters.endTime}).`,
+      meta: { reservationId: result.record.id, classroomId },
+    }),
+  ]);
   res.status(201).json(result.record);
 }));
 
@@ -1554,13 +1687,35 @@ app.delete('/api/admin/classrooms/:id', authenticate, requireRole('admin'), hand
   res.json({ message: 'Classroom deactivated.' });
 }));
 
+function findTimetableConflict(entries, candidate, excludeId = null) {
+  const start = minuteOfDay(candidate.startTime);
+  const end = minuteOfDay(candidate.endTime);
+  if (start === null || end === null || end <= start) return 'End time must be after start time';
+
+  for (const e of entries) {
+    if (!e || e.active === false || (excludeId && e.id === excludeId)) continue;
+    if (String(e.day || '').toLowerCase() !== String(candidate.day || '').toLowerCase()) continue;
+    const es = minuteOfDay(e.startTime);
+    const ee = minuteOfDay(e.endTime);
+    if (es === null || ee === null) continue;
+    if (!(es < end && ee > start)) continue;
+    if (candidate.teacherId && e.teacherId === candidate.teacherId) {
+      return `Schedule conflict: teacher already has ${e.subjectName || 'a class'} on ${e.day} (${e.startTime}–${e.endTime}).`;
+    }
+    if (candidate.classroomId && e.classroomId === candidate.classroomId) {
+      return `Schedule conflict: classroom is already occupied by ${e.subjectName || 'a class'} on ${e.day} (${e.startTime}–${e.endTime}).`;
+    }
+  }
+  return null;
+}
+
 // Admin: Manage any teacher's timetable (full CRUD)
 app.get('/api/admin/timetable', authenticate, requireRole('admin'), async (req, res) => {
   const all = await db.read('timetable.json');
   res.json(all);
 });
 
-app.post('/api/admin/timetable', authenticate, requireRole('admin'), async (req, res) => {
+app.post('/api/admin/timetable', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
   const {
     teacherId,
     subjectName,
@@ -1579,23 +1734,10 @@ app.post('/api/admin/timetable', authenticate, requireRole('admin'), async (req,
   if (!teacherId || !subjectName || !subjectCode || !departmentId || !day || !startTime || !endTime || !classroomId) {
     return res.status(400).json({ message: 'Missing required fields' });
   }
-  if (new Date(`1970-01-01T${endTime}`) <= new Date(`1970-01-01T${startTime}`)) {
+  if (minuteOfDay(startTime) === null || minuteOfDay(endTime) === null || minuteOfDay(endTime) <= minuteOfDay(startTime)) {
     return res.status(400).json({ message: 'End time must be after start time' });
   }
-  const allEntries = await db.read('timetable.json');
-  const overlap = allEntries.some(e => {
-    if (e.active === false) return false;
-    const sameDay = e.day === day;
-    const timeOverlap =
-      (new Date(`1970-01-01T${e.startTime}`) < new Date(`1970-01-01T${endTime}`)) &&
-      (new Date(`1970-01-01T${e.endTime}`) > new Date(`1970-01-01T${startTime}`));
-    if (!sameDay || !timeOverlap) return false;
-    if (e.teacherId === teacherId) return true;
-    if (e.classroomId === classroomId) return true;
-    return false;
-  });
-  if (overlap) return res.status(409).json({ message: 'Schedule conflict' });
-  const record = {
+  const candidate = {
     teacherId,
     subjectName,
     subjectCode,
@@ -1612,14 +1754,28 @@ app.post('/api/admin/timetable', authenticate, requireRole('admin'), async (req,
     active: true,
     createdAt: new Date().toISOString(),
   };
-  const newEntry = await db.add('timetable.json', record);
-  res.status(201).json(newEntry);
-});
+  let conflictMsg = null;
+  const result = await db.addIf('timetable.json', candidate, (existing) => {
+    const conflict = findTimetableConflict([existing], candidate);
+    if (conflict) {
+      conflictMsg = conflict;
+      return true;
+    }
+    return false;
+  });
+  if (!result.inserted) return res.status(409).json({ message: conflictMsg || 'Schedule conflict' });
+  await pushNotification({
+    teacherId,
+    type: 'schedule_change',
+    title: 'New class scheduled',
+    message: `${subjectName} (${subjectCode}) added on ${day} ${startTime}–${endTime} in ${classroomNumber || building || 'assigned room'}.`,
+    meta: { timetableId: result.record.id },
+  });
+  res.status(201).json(result.record);
+}));
 
-app.put('/api/admin/timetable/:entryId', authenticate, requireRole('admin'), async (req, res) => {
+app.put('/api/admin/timetable/:entryId', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
   const { entryId } = req.params;
-  const existing = await db.getById('timetable.json', entryId);
-  if (!existing) return res.status(404).json({ message: 'Entry not found' });
   const {
     teacherId,
     subjectName,
@@ -1635,51 +1791,63 @@ app.put('/api/admin/timetable/:entryId', authenticate, requireRole('admin'), asy
     classroomNumber,
     classroomId,
   } = req.body;
-  if (startTime && endTime && new Date(`1970-01-01T${endTime}`) <= new Date(`1970-01-01T${startTime}`)) {
+  if (startTime && endTime && (minuteOfDay(startTime) === null || minuteOfDay(endTime) === null || minuteOfDay(endTime) <= minuteOfDay(startTime))) {
     return res.status(400).json({ message: 'End time must be after start time' });
   }
-  const allEntries = await db.read('timetable.json');
-  const overlap = allEntries.some(e => {
-    if (e.id === entryId || e.active === false) return false;
-    const sameDay = (day || e.day) === e.day;
-    const s = startTime || e.startTime;
-    const eTime = endTime || e.endTime;
-    const timeOverlap =
-      (new Date(`1970-01-01T${e.startTime}`) < new Date(`1970-01-01T${eTime}`)) &&
-      (new Date(`1970-01-01T${e.endTime}`) > new Date(`1970-01-01T${s}`));
-    if (!sameDay || !timeOverlap) return false;
-    if ((teacherId && e.teacherId === teacherId) || (classroomId && e.classroomId === classroomId)) return true;
-    return false;
+
+  const outcome = await db.mutate('timetable.json', (entries) => {
+    const index = entries.findIndex((item) => item && item.id === entryId);
+    if (index === -1) return { changed: false, value: { status: 404, body: { message: 'Entry not found' } } };
+    const existing = entries[index];
+    const nextCandidate = {
+      teacherId: teacherId ?? existing.teacherId,
+      subjectName: subjectName ?? existing.subjectName,
+      subjectCode: subjectCode ?? existing.subjectCode,
+      departmentId: departmentId ?? existing.departmentId,
+      classOrSemester: classOrSemester ?? existing.classOrSemester,
+      section: section ?? existing.section,
+      day: day ?? existing.day,
+      startTime: startTime ?? existing.startTime,
+      endTime: endTime ?? existing.endTime,
+      building: building ?? existing.building,
+      floor: floor ?? existing.floor,
+      classroomNumber: classroomNumber ?? existing.classroomNumber,
+      classroomId: classroomId ?? existing.classroomId,
+    };
+    const conflict = findTimetableConflict(entries, nextCandidate, entryId);
+    if (conflict) return { changed: false, value: { status: 409, body: { message: conflict } } };
+    const updated = { ...existing, ...nextCandidate, updatedAt: new Date().toISOString() };
+    entries[index] = updated;
+    return { changed: true, value: { status: 200, body: updated } };
   });
-  if (overlap) return res.status(409).json({ message: 'Schedule conflict' });
 
-  const patch = {
-    teacherId,
-    subjectName,
-    subjectCode,
-    departmentId,
-    classOrSemester,
-    section,
-    day,
-    startTime,
-    endTime,
-    building,
-    floor,
-    classroomNumber,
-    classroomId,
-    updatedAt: new Date().toISOString(),
-  };
-  const updated = await db.update('timetable.json', entryId, patch);
-  res.json(updated);
-});
+  if (outcome.status === 200) {
+    const u = outcome.body;
+    await pushNotification({
+      teacherId: u.teacherId,
+      type: 'schedule_change',
+      title: 'Timetable entry updated',
+      message: `${u.subjectName || 'Class'} updated to ${u.day} ${u.startTime}–${u.endTime}.`,
+      meta: { timetableId: u.id },
+    });
+  }
+  res.status(outcome.status).json(outcome.body);
+}));
 
-app.delete('/api/admin/timetable/:entryId', authenticate, requireRole('admin'), async (req, res) => {
+app.delete('/api/admin/timetable/:entryId', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
   const { entryId } = req.params;
   const existing = await db.getById('timetable.json', entryId);
   if (!existing) return res.status(404).json({ message: 'Entry not found' });
   await db.update('timetable.json', entryId, { active: false, deletedAt: new Date().toISOString() });
+  await pushNotification({
+    teacherId: existing.teacherId,
+    type: 'schedule_change',
+    title: 'Class removed from timetable',
+    message: `${existing.subjectName || 'Class'} (${existing.day} ${existing.startTime}–${existing.endTime}) was deactivated.`,
+    meta: { timetableId: entryId },
+  });
   res.json({ message: 'Entry deactivated' });
-});
+}));
 
 // ---------- Admin: Resource Maintenance APIs ----------
 
@@ -1893,6 +2061,14 @@ app.post('/api/admin/maintenance/:id/cancel', authenticate, requireRole('admin')
 }));
 
 
+
+app.use('/api', createExtendedRouter({
+  authenticate,
+  requireRole,
+  handleAsync,
+  localDateKey,
+  findTimetableConflict,
+}));
 
 export { app };
 export default app;

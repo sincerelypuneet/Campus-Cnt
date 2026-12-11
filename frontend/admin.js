@@ -6,7 +6,10 @@ document.addEventListener('DOMContentLoaded', () => {
     classrooms: document.getElementById('classrooms-section'),
     timetable: document.getElementById('timetable-section'),
     labs: document.getElementById('labs-section'),
+    reports: document.getElementById('reports-section'),
     map: document.getElementById('map-section'),
+    notifications: document.getElementById('notifications-section'),
+    settings: document.getElementById('settings-section'),
     placeholder: document.getElementById('placeholder-section'),
   };
   const sidebar = document.getElementById('sidebar');
@@ -37,13 +40,19 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           const fallback = modal.id === 'teacher-modal'
             ? document.getElementById('add-teacher-btn')
-            : modal.id === 'classroom-modal'
-              ? (sections.classrooms && !sections.classrooms.hidden
-                ? document.getElementById('add-classroom-btn')
-                : sections.timetable && !sections.timetable.hidden
-                  ? document.getElementById('timetable-create-classroom')
-                  : document.getElementById('create-classroom'))
-              : document.getElementById('add-entry');
+            : modal.id === 'student-modal'
+              ? document.getElementById('add-student')
+              : modal.id === 'timetable-import-modal'
+                ? document.getElementById('timetable-import-btn')
+                : modal.id === 'qr-modal'
+                  ? document.getElementById('add-classroom-btn')
+                  : modal.id === 'classroom-modal'
+                    ? (sections.classrooms && !sections.classrooms.hidden
+                      ? document.getElementById('add-classroom-btn')
+                      : sections.timetable && !sections.timetable.hidden
+                        ? document.getElementById('timetable-create-classroom')
+                        : document.getElementById('create-classroom'))
+                    : document.getElementById('add-entry');
           if (fallback) fallback.focus();
         }
       }
@@ -103,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
+    window.dispatchEvent(new CustomEvent('campusspace:section-changed', { detail: { section: name } }));
   }
 
   navLinks.forEach(link => {

@@ -18,10 +18,13 @@ let testHpcRequestId;
 let testReservationId;
 let testLpcBookingId;
 let testMaintenanceId;
+let initialNotificationIds = new Set();
 
 const futureDate = '2029-05-15'; // Far future date ensuring no past conflicts
 
 test.before(async () => {
+  const existingNotifications = await db.read('notifications.json');
+  initialNotificationIds = new Set((Array.isArray(existingNotifications) ? existingNotifications : []).map((n) => n.id));
   server = app.listen(0);
   const { port } = server.address();
   baseUrl = `http://localhost:${port}`;
@@ -101,6 +104,14 @@ test.after(async () => {
   const allMaint = await db.read('maintenance.json');
   const cleanMaint = allMaint.filter(m => m.labId !== testLpcLabId && m.labId !== testHpcLabId && m.classroomId !== testClassroomId);
   await db.write('maintenance.json', cleanMaint);
+
+  // Clean notifications created during E2E tests
+  await db.mutate('notifications.json', (records) => {
+    const kept = records.filter((n) => n && initialNotificationIds.has(n.id));
+    if (kept.length === records.length) return { changed: false, value: 0 };
+    records.splice(0, records.length, ...kept);
+    return { changed: true, value: 1 };
+  });
 
   if (server) {
     await new Promise((resolve) => server.close(resolve));

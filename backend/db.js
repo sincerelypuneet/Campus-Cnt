@@ -7,10 +7,105 @@ import { fileURLToPath } from 'url';
 
 const bundledDataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'data');
 const dataDir = process.env.VERCEL ? path.join('/tmp', 'campusspace-data') : bundledDataDir;
-const pendingWrites = new Map(); // filePath -> promise chain
+const pendingWrites = new Map(); // fileName -> promise chain
 let seedPromise = null;
 
+const SUPABASE_TABLE = process.env.SUPABASE_COLLECTION_TABLE || 'campusspace_collections';
+
+function getSupabaseConfig() {
+  const url = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!url || !serviceKey) return null;
+  return { url, serviceKey };
+}
+
+function getStorageInfo() {
+  const supabase = getSupabaseConfig();
+  if (supabase) {
+    return {
+      mode: 'supabase',
+      persistent: true,
+      label: 'Supabase Postgres',
+      table: SUPABASE_TABLE,
+    };
+  }
+  if (process.env.VERCEL) {
+    return {
+      mode: 'vercel-tmp-json',
+      persistent: false,
+      label: 'Vercel /tmp JSON (ephemeral across cold starts)',
+    };
+  }
+  return {
+    mode: 'local-json',
+    persistent: true,
+    label: 'Local filesystem JSON',
+  };
+}
+
+function defaultValueFor(fileName) {
+  return fileName === 'settings.json' ? {} : [];
+}
+
+async function readBundledSeed(fileName) {
+  try {
+    const raw = await fs.readFile(path.join(bundledDataDir, fileName), 'utf8');
+    return JSON.parse(raw);
+  } catch {
+    return defaultValueFor(fileName);
+  }
+}
+
+async function supabaseFetch(config, queryPath, options = {}) {
+  const response = await fetch(`${config.url}/rest/v1/${queryPath}`, {
+    ...options,
+    headers: {
+      apikey: config.serviceKey,
+      Authorization: `Bearer ${config.serviceKey}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+  });
+  if (!response.ok) {
+    const text = await response.text().catch(() => '');
+    throw new Error(`Supabase storage error (${response.status}): ${text || response.statusText}`);
+  }
+  if (response.status === 204) return null;
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function readFromSupabase(config, fileName) {
+  const rows = await supabaseFetch(
+    config,
+    `${encodeURIComponent(SUPABASE_TABLE)}?collection_name=eq.${encodeURIComponent(fileName)}&select=records`
+  );
+  if (Array.isArray(rows) && rows.length > 0 && rows[0].records !== undefined) {
+    return rows[0].records;
+  }
+  const initial = await readBundledSeed(fileName);
+  await writeToSupabase(config, fileName, initial);
+  return initial;
+}
+
+async function writeToSupabase(config, fileName, data) {
+  await supabaseFetch(
+    config,
+    `${encodeURIComponent(SUPABASE_TABLE)}?on_conflict=collection_name`,
+    {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify([{
+        collection_name: fileName,
+        records: data,
+        updated_at: new Date().toISOString(),
+      }]),
+    }
+  );
+}
+
 async function ensureStore() {
+  if (getSupabaseConfig()) return;
   if (seedPromise) return seedPromise;
   seedPromise = (async () => {
     await fs.mkdir(dataDir, { recursive: true });
@@ -42,39 +137,45 @@ function resolveFile(fileName) {
   return fullPath;
 }
 
-/** Load JSON, handling corrupted files */
+/** Load JSON, handling corrupted files or Supabase storage */
 async function read(fileName) {
+  const supabase = getSupabaseConfig();
+  if (supabase) {
+    return readFromSupabase(supabase, fileName);
+  }
   await ensureStore();
   const filePath = resolveFile(fileName);
   try {
     const raw = await fs.readFile(filePath, 'utf8');
     return JSON.parse(raw);
   } catch (err) {
-    // If file does not exist, initialize with default
     if (err.code === 'ENOENT') {
-      const defaultData = fileName === 'settings.json' ? {} : [];
+      const defaultData = defaultValueFor(fileName);
       await write(fileName, defaultData);
       return defaultData;
     }
-    // Corrupted JSON – backup and reinitialize
     console.warn(`Corrupted JSON in ${fileName}: ${err.message}. Backing up and resetting.`);
     const backupPath = `${filePath}.bak`;
     await fs.copyFile(filePath, backupPath);
-    const defaultData = fileName === 'settings.json' ? {} : [];
+    const defaultData = defaultValueFor(fileName);
     await write(fileName, defaultData);
     return defaultData;
   }
 }
 
-/** Atomic write with backup */
+/** Atomic write with backup or Supabase upsert */
 async function write(fileName, data) {
+  const supabase = getSupabaseConfig();
+  if (supabase) {
+    await writeToSupabase(supabase, fileName, data);
+    return;
+  }
   await ensureStore();
   const filePath = resolveFile(fileName);
   const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
   const backupPath = `${filePath}.bak`;
 
   const json = JSON.stringify(data, null, 2);
-  // Backup current file if it exists
   try {
     await fs.access(filePath);
     await fs.copyFile(filePath, backupPath);
@@ -191,4 +292,5 @@ export default {
   getById,
   find,
   generateId,
+  getStorageInfo,
 };

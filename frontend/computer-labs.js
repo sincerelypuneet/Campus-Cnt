@@ -70,8 +70,12 @@ document.addEventListener('DOMContentLoaded', () => {
         : `<p class="muted">Submit a booking request with your student details and purpose. No PC is held until the request is approved.</p>`;
       return `<article class="lab-card">
         <div class="section-title-row"><h3>${escapeHtml(lab.name || 'Computer laboratory')}</h3><span class="lab-badge">${escapeHtml(lab.category)}</span></div>
-        <p class="lab-meta">${escapeHtml([lab.building, lab.room].filter(Boolean).join(' · ') || 'Location not listed')}</p>
+        <p class="lab-meta">${escapeHtml([lab.building, lab.floor !== '' && lab.floor !== undefined ? `Floor ${lab.floor}` : '', lab.room].filter(Boolean).join(' · ') || 'Location not listed')}</p>
         ${lab.description ? `<p class="muted">${escapeHtml(lab.description)}</p>` : ''}
+        <p style="margin:6px 0 10px;display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="text-button" href="room.html?id=${encodeURIComponent(lab.id)}">Live status</a>
+          <a class="text-button" href="campus-map.html?from=student&building=${encodeURIComponent(lab.building || '')}&floor=${encodeURIComponent(lab.floor ?? '')}&room=${encodeURIComponent(lab.name || '')}&roomId=${encodeURIComponent(lab.id)}">Locate on map</a>
+        </p>
         ${computerMarkup}
         ${selectedCategory === 'HPC' ? `<button class="button button--quiet" type="button" data-request-lab="${escapeHtml(lab.id)}">Request this HPC lab</button>` : ''}
       </article>`;
@@ -101,12 +105,13 @@ document.addEventListener('DOMContentLoaded', () => {
     requestList.innerHTML = requests.map((item) => {
       const status = String(item.status || 'pending').toLowerCase();
       const label = status.charAt(0).toUpperCase() + status.slice(1);
-      const statusClass = status === 'rejected' ? 'state--rejected' : status === 'pending' ? 'state--pending' : '';
+      const statusClass = status === 'rejected' || status === 'cancelled' ? 'state--rejected' : status === 'pending' ? 'state--pending' : '';
+      const canCancel = ['pending', 'confirmed', 'approved'].includes(status) && item.active !== false;
       return `<article class="request-row"><div class="request-copy">
         <strong>${escapeHtml(item.labName || 'Computer laboratory')} · ${escapeHtml(item.category || 'Lab')}</strong>
         <small>${escapeHtml(item.date)} · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}${item.computerName ? ` · ${escapeHtml(item.computerName)}` : ''}</small>
         ${item.purpose ? `<p>${escapeHtml(item.purpose)}</p>` : ''}
-      </div><span class="state ${statusClass}">${escapeHtml(label)}</span></article>`;
+      </div><div style="display:flex;gap:8px;align-items:center;"><span class="state ${statusClass}">${escapeHtml(label)}</span>${canCancel ? `<button type="button" class="button button--quiet" data-cancel-booking="${escapeHtml(item.id)}">Cancel</button>` : ''}</div></article>`;
     }).join('') || '<div class="empty-state">You have no bookings or requests yet.</div>';
   }
 
@@ -195,6 +200,28 @@ document.addEventListener('DOMContentLoaded', () => {
       showMessage(`Your request was sent, but the request list could not be refreshed: ${error.message}`);
     }
     submit.disabled = false;
+  });
+
+  requestList.addEventListener('click', async (event) => {
+    const cancelBtn = event.target.closest('[data-cancel-booking]');
+    if (!cancelBtn) return;
+    if (!window.confirm('Cancel this computer lab booking/request?')) return;
+    cancelBtn.disabled = true;
+    try {
+      await requestJson(`/api/student/computer-lab-bookings/${encodeURIComponent(cancelBtn.dataset.cancelBooking)}`, {
+        method: 'DELETE',
+      });
+      showMessage('Computer lab booking cancelled.', true);
+      if (hasAvailability && availabilityForm.reportValidity()) {
+        const query = new URLSearchParams(slotValues()).toString();
+        await Promise.all([loadLabs(`?${query}`), loadRequests()]);
+      } else {
+        await loadRequests();
+      }
+    } catch (error) {
+      showMessage(error.message || 'Could not cancel this booking.');
+      cancelBtn.disabled = false;
+    }
   });
 
   document.getElementById('refresh-requests').addEventListener('click', () => {

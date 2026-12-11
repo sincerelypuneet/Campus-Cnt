@@ -3,6 +3,9 @@
   const results = document.getElementById('classroom-results');
   const message = document.getElementById('finder-message');
   const summary = document.getElementById('results-summary');
+  const myReservationsList = document.getElementById('my-classroom-reservations');
+  const myReservationsSummary = document.getElementById('my-reservations-summary');
+  const refreshReservationsBtn = document.getElementById('refresh-reservations');
   let lastSearch = null;
 
   const escapeHtml = (value) => String(value == null ? '' : value)
@@ -61,6 +64,9 @@
     results.innerHTML = classrooms.map((room) => {
       const facilities = (room.facilities || []).map(escapeHtml).join(' · ') || 'No facilities listed';
       const floor = room.floor === null || room.floor === undefined ? 'Floor not listed' : `Floor ${escapeHtml(room.floor)}`;
+      const mapHref = window.CampusMapHelpers?.buildMapHref
+        ? window.CampusMapHelpers.buildMapHref({ from: 'student', building: room.building, floor: room.floor, room: room.roomNumber, roomId: room.id })
+        : 'campus-map.html?from=student';
       return `<article class="classroom-card">
         <div class="room-heading">
           <div><h3>${escapeHtml(room.roomNumber)}</h3><p>${escapeHtml(room.building)} · ${floor}</p></div>
@@ -69,9 +75,48 @@
         <p class="room-meta">${escapeHtml(room.roomType)}</p>
         <div class="room-time"><span aria-hidden="true">◷</span><strong>Available ${escapeHtml(room.availableTimeSlot.startTime)}–${escapeHtml(room.availableTimeSlot.endTime)}</strong></div>
         <p class="room-facilities"><strong>Facilities:</strong> ${facilities}</p>
-        <div class="room-actions"><button class="button button--quiet" type="button" data-reserve="${escapeHtml(room.id)}">Reserve this room</button></div>
+        <div class="room-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="button button--quiet" type="button" data-reserve="${escapeHtml(room.id)}">Reserve this room</button>
+          <a class="text-button" href="room.html?id=${encodeURIComponent(room.id)}">Live status</a>
+          <a class="text-button" href="${escapeHtml(mapHref)}">Map</a>
+        </div>
       </article>`;
     }).join('');
+  }
+
+  async function loadMyReservations() {
+    if (!myReservationsList) return;
+    try {
+      const data = await requestJson('/api/student/classroom-reservations');
+      const items = data.reservations || [];
+      if (myReservationsSummary) {
+        myReservationsSummary.textContent = items.length
+          ? `${items.length} reservation${items.length === 1 ? '' : 's'} on your account.`
+          : 'You have no classroom reservations yet.';
+      }
+      myReservationsList.innerHTML = items.map((item) => {
+        const status = String(item.status || 'confirmed').toLowerCase();
+        const canCancel = status === 'confirmed' && item.active !== false;
+        const mapHref = window.CampusMapHelpers?.buildMapHref
+          ? window.CampusMapHelpers.buildMapHref({ from: 'student', building: item.building, floor: item.floor, room: item.roomName || item.roomNumber, roomId: item.classroomId })
+          : 'campus-map.html?from=student';
+        return `<article class="classroom-card">
+          <div class="room-heading">
+            <div><h3>${escapeHtml(item.roomName || item.roomNumber || 'Classroom')}</h3><p>${escapeHtml([item.building, item.floor !== '' && item.floor !== undefined ? `Floor ${item.floor}` : ''].filter(Boolean).join(' · ') || 'Campus building')}</p></div>
+            <span class="room-capacity">${escapeHtml(item.status || 'confirmed')}</span>
+          </div>
+          <div class="room-time"><span aria-hidden="true">◷</span><strong>${escapeHtml(item.date)} · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}</strong></div>
+          <div class="room-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            ${canCancel ? `<button class="button button--quiet" type="button" data-cancel-reservation="${escapeHtml(item.id)}">Cancel reservation</button>` : ''}
+            <a class="text-button" href="${escapeHtml(mapHref)}">Locate on map</a>
+          </div>
+        </article>`;
+      }).join('') || '<div class="empty-state"><strong>No reservations yet</strong>Search above to reserve an available classroom.</div>';
+    } catch (error) {
+      if (myReservationsSummary && (error.status === 401 || error.status === 403)) {
+        myReservationsSummary.textContent = 'Sign in with a student account to view or manage your reservations.';
+      }
+    }
   }
 
   async function searchClassrooms(criteria, updateMessage = true) {
@@ -87,6 +132,28 @@
   form.elements.date.min = localDateKey(new Date());
   form.elements.date.value = localDateKey(new Date());
   loadOptions();
+  loadMyReservations();
+  if (refreshReservationsBtn) refreshReservationsBtn.addEventListener('click', loadMyReservations);
+
+  if (myReservationsList) {
+    myReservationsList.addEventListener('click', async (event) => {
+      const cancelBtn = event.target.closest('[data-cancel-reservation]');
+      if (!cancelBtn) return;
+      if (!window.confirm('Cancel this classroom reservation?')) return;
+      cancelBtn.disabled = true;
+      try {
+        await requestJson(`/api/student/classroom-reservations/${encodeURIComponent(cancelBtn.dataset.cancelReservation)}`, {
+          method: 'DELETE',
+        });
+        showMessage('Classroom reservation cancelled.');
+        await loadMyReservations();
+        if (lastSearch) await searchClassrooms(lastSearch, false);
+      } catch (error) {
+        showMessage(error.message || 'Could not cancel reservation.', true);
+        cancelBtn.disabled = false;
+      }
+    });
+  }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -118,7 +185,7 @@
         body: JSON.stringify({ ...lastSearch, classroomId: button.dataset.reserve }),
       });
       showMessage('Reservation confirmed. The room has been removed from the available results.');
-      await searchClassrooms(lastSearch, false);
+      await Promise.all([searchClassrooms(lastSearch, false), loadMyReservations()]);
     } catch (error) {
       showMessage(error.message || 'Could not reserve this classroom.', true, error.status === 401 || error.status === 403);
       if (error.status === 409) {

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="classroom-finder.css" />
   <link rel="stylesheet" href="theme.css" />
   <script src="theme.js" defer></script>
+  <script src="campus-map.js" defer></script>
   <script src="classroom-finder.js" defer></script>
 </head>
 <body>
@@ -45,6 +46,14 @@
     <section class="results-section" aria-labelledby="results-title">
       <div class="results-heading"><div><h2 id="results-title">Available classrooms</h2><p id="results-summary">Choose a date and time to search.</p></div></div>
       <div id="classroom-results" class="classroom-results"></div>
+    </section>
+
+    <section class="results-section" aria-labelledby="my-reservations-title" style="margin-top:26px;">
+      <div class="results-heading" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div><h2 id="my-reservations-title">My classroom reservations</h2><p id="my-reservations-summary">Review or cancel your upcoming classroom bookings.</p></div>
+        <button type="button" class="button button--quiet" id="refresh-reservations">Refresh</button>
+      </div>
+      <div id="my-classroom-reservations" class="classroom-results"></div>
     </section>
   </main>
 </body>
