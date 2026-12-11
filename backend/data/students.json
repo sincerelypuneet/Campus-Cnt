@@ -11,5 +11,33 @@
     "section": "A",
     "active": true,
     "createdAt": "2026-11-17T04:37:32.135Z"
+  },
+  {
+    "id": "f07e82ba-ff69-4f33-8acd-c96269c5552d",
+    "fullName": "Policy Student",
+    "email": "policy.student.1796963939272@campusspace.local",
+    "studentId": "STU-MXIHXLFV",
+    "department": "",
+    "program": "",
+    "semester": "",
+    "section": "",
+    "phone": "",
+    "active": true,
+    "createdAt": "2026-12-11T04:38:59.275Z",
+    "userId": "92d0e10e-e4e2-4b77-90e1-0a7cc627b12e"
+  },
+  {
+    "id": "15e3b73c-20b3-4abd-ae26-d726d864e6fe",
+    "fullName": "New Student",
+    "email": "new.student.1796963940948@campusspace.local",
+    "studentId": "STU-MXIHXMQF",
+    "department": "CSE",
+    "program": "",
+    "semester": "",
+    "section": "",
+    "phone": "",
+    "active": true,
+    "createdAt": "2026-12-11T04:39:00.951Z",
+    "userId": "8688cb2e-5e85-407a-8c4a-5f907a2fbf5b"
   }
 ]

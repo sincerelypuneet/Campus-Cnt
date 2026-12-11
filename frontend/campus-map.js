@@ -240,7 +240,7 @@
       statusSelect.append(opt);
     });
 
-    const liveNowBtn = createEl('button', secondaryBtnClass, 'Live Now');
+    const liveNowBtn = createEl('button', `${secondaryBtnClass} floor-live-btn`, 'Live Now');
     liveNowBtn.type = 'button';
 
     floorControls.append(dateInput, startInput, endInput, statusSelect, searchInput, liveNowBtn);

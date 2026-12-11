@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "febcbfe0-50b4-4976-b88c-2653fb7d78b3",
+    "classroomId": "0725a414-101b-4265-9892-1dd248bc7159",
+    "studentId": "302ac734-cecf-4ce0-8596-4e88114a6a0d",
+    "date": "2029-05-15",
+    "startTime": "10:00",
+    "endTime": "12:00",
+    "status": "confirmed",
+    "createdAt": "2026-12-11T04:38:53.851Z"
+  }
+]

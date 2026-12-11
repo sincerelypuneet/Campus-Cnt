@@ -546,6 +546,20 @@ body > .theme-toggle {
   transition: background var(--transition-speed) ease, box-shadow var(--transition-speed) ease, transform var(--transition-speed) ease, border-color var(--transition-speed) ease;
 }
 
+.button,
+.button--primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
 .action-btn {
   min-height: 42px;
   padding: 0.65rem 1rem;
@@ -572,8 +586,20 @@ body > .theme-toggle {
 
 .button--quiet,
 .demo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 10px;
   border: 1px solid var(--glass-border);
   color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
   background: var(--glass-bg);
   box-shadow: var(--glass-highlight), 0 4px 14px rgba(18, 43, 73, 0.06);
   backdrop-filter: blur(12px);
@@ -753,11 +779,15 @@ body > .theme-toggle {
 .input,
 .select,
 .textarea,
+.filter-input,
 .toolbar select {
   min-height: 42px;
+  padding: 8px 12px;
   border: 1px solid var(--glass-input-border);
   border-radius: 10px;
   color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
   background: var(--glass-input-bg);
   box-shadow: inset 0 1px 2px rgba(16, 40, 68, 0.04);
   transition: border-color var(--transition-speed) ease, background var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
@@ -780,6 +810,7 @@ body > .theme-toggle {
 .input:focus,
 .select:focus,
 .textarea:focus,
+.filter-input:focus,
 .toolbar select:focus {
   border-color: var(--brand);
   background: var(--glass-input-focus-bg);
@@ -1608,6 +1639,7 @@ body[data-theme="dark"] .form-field select:focus,
 body[data-theme="dark"] .input:focus,
 body[data-theme="dark"] .select:focus,
 body[data-theme="dark"] .textarea:focus,
+body[data-theme="dark"] .filter-input:focus,
 body[data-theme="dark"] .toolbar select:focus {
   outline-color: rgba(100, 174, 232, 0.25);
 }
@@ -1774,14 +1806,41 @@ body[data-theme="dark"] .classroom-actions button[data-action="restore"] {
 }
 
 /* Interactive Floor-by-Floor Live Availability Map */
+.campus-map-focus-panel,
 .floor-map-panel {
   display: grid;
-  gap: 14px;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 16px;
+}
+
+.floor-map-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-bottom: 0;
+}
+
+.floor-map-header h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.2px;
+}
+
+.floor-map-panel .panel-subtitle,
+.campus-map-focus-panel .panel-subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .floor-legend {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
@@ -1789,7 +1848,7 @@ body[data-theme="dark"] .classroom-actions button[data-action="restore"] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -1809,16 +1868,53 @@ body[data-theme="dark"] .classroom-actions button[data-action="restore"] {
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border-subtle);
+  background: var(--glass-bg-subtle);
+}
+
+.floor-controls-bar .filter-input {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 7px 11px;
+  font-size: 13px;
+}
+
+.floor-control-date {
+  flex: 0 0 148px;
+}
+
+.floor-control-time {
+  flex: 0 0 120px;
+}
+
+.floor-control-select {
+  flex: 0 1 175px;
+  min-width: 145px;
 }
 
 .floor-control-search {
-  flex: 1 1 220px;
+  flex: 1 1 230px;
+  min-width: 190px;
+}
+
+.floor-live-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 16px;
 }
 
 .floor-tabs-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.floor-tabs-sub {
+  padding-top: 2px;
 }
 
 .floor-tab {
@@ -2052,6 +2148,26 @@ body[data-theme="dark"] .floor-status--reserved {
 body[data-theme="dark"] .floor-status--maintenance {
   color: #fca5a5;
   background: rgba(220, 38, 38, 0.25);
+}
+
+body[data-theme="dark"] .floor-tab.is-active {
+  color: #081626;
+}
+
+@media (max-width: 720px) {
+  .floor-map-panel,
+  .campus-map-focus-panel {
+    padding: 15px;
+  }
+
+  .floor-control-date,
+  .floor-control-time,
+  .floor-control-select,
+  .floor-control-search,
+  .floor-live-btn {
+    flex: 1 1 100%;
+    width: 100%;
+  }
 }
 
 @media (max-width: 520px) {
