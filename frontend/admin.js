@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     operations: document.getElementById('operations-section'),
     audit: document.getElementById('audit-section'),
     settings: document.getElementById('settings-section'),
+    developer: document.getElementById('developer-section'),
     placeholder: document.getElementById('placeholder-section'),
   };
   const sidebar = document.getElementById('sidebar');

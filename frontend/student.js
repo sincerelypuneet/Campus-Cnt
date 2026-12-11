@@ -9,7 +9,8 @@
     requests: 'My Bookings & Requests',
     map: 'Campus Map',
     notifications: 'Notifications',
-    profile: 'My Profile'
+    profile: 'My Profile',
+    developer: 'Meet the Developer'
   };
   const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const loginScreen = document.getElementById('login-screen');
@@ -472,6 +473,11 @@
       <div id="student-campus-map-root"></div>`;
   }
 
+  function developerView() {
+    return `${pageHeading('Meet the Developer', 'Built and architected by Puneet Kumar Singh.')}
+      <div id="student-developer-root"></div>`;
+  }
+
   function profileView() {
     const profile = data.profile;
     return `${pageHeading('My Profile', 'Update your student profile details or manage your account password.')}
@@ -515,13 +521,19 @@
     updateHeader();
     const renderers = {
       dashboard, teachers: teachersView, availability: availabilityView, classrooms: classroomsView,
-      resources: resourcesView, labs: labsView, requests: requestsView, map: mapView, notifications: notificationsView, profile: profileView
+      resources: resourcesView, labs: labsView, requests: requestsView, map: mapView, notifications: notificationsView, profile: profileView, developer: developerView
     };
     page.innerHTML = renderers[activeView]();
     if (activeView === 'map' && typeof window.renderCampusMap === 'function') {
       window.renderCampusMap(document.getElementById('student-campus-map-root'), {
         portal: 'student',
         showFullPageLink: true,
+      });
+    }
+    if (activeView === 'developer' && typeof window.renderDeveloperProfile === 'function') {
+      window.renderDeveloperProfile(document.getElementById('student-developer-root'), {
+        portal: 'student',
+        onCopy: showToast,
       });
     }
   }

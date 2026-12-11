@@ -7,6 +7,7 @@
     map: 'Campus Map',
     notifications: 'Notifications',
     profile: 'My Profile',
+    developer: 'Meet the Developer',
   };
 
   const page = document.getElementById('page-content');
@@ -357,12 +358,19 @@
       map: () => `${pageHeading('Campus Map', 'MITS Gwalior interactive UniMap campus navigation.')}<div id="teacher-campus-map-root"></div>`,
       notifications: notificationsView,
       profile: profileView,
+      developer: () => `${pageHeading('Meet the Developer', 'Built and architected by Puneet Kumar Singh.')}<div id="teacher-developer-root"></div>`,
     };
     page.innerHTML = viewsMap[activeView]();
     if (activeView === 'map' && typeof window.renderCampusMap === 'function') {
       window.renderCampusMap(document.getElementById('teacher-campus-map-root'), {
         portal: 'faculty',
         showFullPageLink: true,
+      });
+    }
+    if (activeView === 'developer' && typeof window.renderDeveloperProfile === 'function') {
+      window.renderDeveloperProfile(document.getElementById('teacher-developer-root'), {
+        portal: 'faculty',
+        onCopy: showToast,
       });
     }
   }

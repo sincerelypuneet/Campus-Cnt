@@ -1116,12 +1116,20 @@
       downloadCsvRows(rows, 'campusspace-audit-logs.csv');
     });
 
+    function renderAdminDeveloper() {
+      const root = document.getElementById('admin-developer-root');
+      if (root && typeof window.renderDeveloperProfile === 'function') {
+        window.renderDeveloperProfile(root, { portal: 'admin' });
+      }
+    }
+
     // Initial load & live sync
     loadStudentsDirectory();
     loadReports();
     loadAdminNotificationsAndAnnouncements();
     loadSettings();
     loadOperationsData();
+    renderAdminDeveloper();
 
     if (window.CampusLive?.subscribe) {
       window.CampusLive.subscribe('notification', () => loadAdminNotificationsAndAnnouncements());
@@ -1148,6 +1156,7 @@
       if (section === 'operations') loadOperationsData();
       if (section === 'audit') loadAuditLogs();
       if (section === 'settings') loadSettings();
+      if (section === 'developer') renderAdminDeveloper();
     });
   });
 })();

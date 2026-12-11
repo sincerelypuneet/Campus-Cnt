@@ -9,6 +9,7 @@ const SHELL_ASSETS = [
   '/icons.js',
   '/calendar-export.js',
   '/live-events.js',
+  '/developer-card.js',
   '/campusspace-logo.jpg',
   '/manifest.webmanifest',
 ];
