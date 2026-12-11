@@ -163,9 +163,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       closeModal();
       loadTeachers();
+      window.CampusAdminUI?.toast?.('Teacher record saved.', { type: 'success' });
       window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'teacher' } }));
     } catch (err) {
-      alert(err.message || 'Operation failed');
+      const msg = err.message || 'Operation failed';
+      if (window.CampusAdminUI?.toast) window.CampusAdminUI.toast(msg, { type: 'error' });
+      else alert(msg);
     }
   });
 
@@ -178,18 +181,35 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       if (target.dataset.action === 'edit') {
         openModal(true, teacher);
-      } else if (confirm('Are you sure you want to deactivate this teacher?')) {
-        await fetchJSON(`/api/admin/teachers/${encodeURIComponent(teacher.id)}`, { method: 'DELETE' });
-        await loadTeachers();
-        window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'teacher' } }));
+      } else {
+        const confirmed = window.CampusAdminUI?.confirm
+          ? await window.CampusAdminUI.confirm({
+              title: 'Deactivate Teacher',
+              message: `Deactivate faculty profile for "${teacher.fullName || 'this teacher'}"?`,
+              confirmLabel: 'Deactivate',
+              danger: true,
+            })
+          : confirm('Are you sure you want to deactivate this teacher?');
+        if (confirmed) {
+          await fetchJSON(`/api/admin/teachers/${encodeURIComponent(teacher.id)}`, { method: 'DELETE' });
+          await loadTeachers();
+          window.CampusAdminUI?.toast?.('Teacher profile deactivated.', { type: 'success' });
+          window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'teacher' } }));
+        }
       }
     } catch (err) {
-      alert(err.message || 'Operation failed');
+      const msg = err.message || 'Operation failed';
+      if (window.CampusAdminUI?.toast) window.CampusAdminUI.toast(msg, { type: 'error' });
+      else alert(msg);
     }
   });
 
   // Search & filter actions
-  const reloadTeachers = () => loadTeachers().catch(err => alert(err.message || 'Unable to load teachers'));
+  const reloadTeachers = () => loadTeachers().catch(err => {
+    const msg = err.message || 'Unable to load teachers';
+    if (window.CampusAdminUI?.toast) window.CampusAdminUI.toast(msg, { type: 'error' });
+    else alert(msg);
+  });
   searchBtn.addEventListener('click', reloadTeachers);
   deptFilter.addEventListener('change', reloadTeachers);
 

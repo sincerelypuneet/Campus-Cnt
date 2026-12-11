@@ -1,6 +1,12 @@
-// backend/services/eventBus.js — Lightweight Server-Sent Events pub/sub bus
+// backend/services/eventBus.js — Server-Sent Events pub/sub bus with serverless watermark fallback
+import db from '../db.js';
 
 const subscribers = new Set();
+let eventVersion = 0;
+let lastEventAt = null;
+let recentTopics = [];
+const isServerlessWatermarkEnabled = () =>
+  Boolean(process.env.VERCEL || (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY));
 
 function writeSseFrame(res, eventName, payload) {
   try {
@@ -12,9 +18,23 @@ function writeSseFrame(res, eventName, payload) {
 }
 
 export function publishCampusEvent(topic, payload = {}) {
+  const nowIso = new Date().toISOString();
+  eventVersion += 1;
+  lastEventAt = nowIso;
+  recentTopics = [topic, ...recentTopics.filter((t) => t !== topic)].slice(0, 6);
+
+  if (isServerlessWatermarkEnabled()) {
+    db.write('event_sync.json', {
+      version: Date.now(),
+      lastEventAt: nowIso,
+      topics: recentTopics,
+    }).catch(() => {});
+  }
+
   const framePayload = {
     topic,
-    timestamp: new Date().toISOString(),
+    timestamp: nowIso,
+    version: eventVersion,
     ...payload,
   };
 
@@ -31,6 +51,28 @@ export function publishCampusEvent(topic, payload = {}) {
   }
 }
 
+export async function readEventSyncState() {
+  if (isServerlessWatermarkEnabled()) {
+    try {
+      const persisted = await db.read('event_sync.json');
+      if (persisted && typeof persisted === 'object' && persisted.version) {
+        return {
+          version: Math.max(Number(persisted.version) || 0, eventVersion),
+          lastEventAt: persisted.lastEventAt || lastEventAt,
+          topics: Array.isArray(persisted.topics) ? persisted.topics : recentTopics,
+          transport: 'polling-fallback',
+        };
+      }
+    } catch (_) {}
+  }
+  return {
+    version: eventVersion,
+    lastEventAt,
+    topics: [...recentTopics],
+    transport: subscribers.size > 0 ? 'sse' : 'memory',
+  };
+}
+
 export function subscribeEventStream(req, res, actor, matchesNotification = null) {
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -44,6 +86,7 @@ export function subscribeEventStream(req, res, actor, matchesNotification = null
   writeSseFrame(res, 'connected', {
     role: actor.role,
     userId: actor.userId,
+    version: eventVersion,
     connectedAt: new Date().toISOString(),
   });
 

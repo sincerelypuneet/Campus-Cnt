@@ -210,7 +210,15 @@ document.addEventListener('DOMContentLoaded', () => {
       openModal(entry);
       return;
     }
-    if (!window.confirm('Deactivate this timetable entry?')) return;
+    const confirmed = window.CampusAdminUI?.confirm
+      ? await window.CampusAdminUI.confirm({
+          title: 'Deactivate Timetable Entry',
+          message: `Remove "${entry.subjectName || 'this entry'}" (${entry.day} ${entry.startTime}–${entry.endTime}) from active timetable?`,
+          confirmLabel: 'Deactivate',
+          danger: true,
+        })
+      : window.confirm('Deactivate this timetable entry?');
+    if (!confirmed) return;
     try {
       await fetchJSON(`/api/admin/timetable/${encodeURIComponent(entry.id)}`, { method: 'DELETE' });
       setStatus('Timetable entry deactivated.');

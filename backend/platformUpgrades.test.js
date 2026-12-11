@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { app } from './server.js';
+import { app, validateProductionSecurityEnv } from './server.js';
 import db from './db.js';
 import { enumerateRecurringDates } from './services/recurringBookings.js';
 import { parseSmartAskQuery } from './services/smartAsk.js';
@@ -449,4 +449,232 @@ test('Campus live status evaluates Asia/Kolkata time (21:03 Friday free) and dis
   const assetRes = await fetch(`${baseUrl}/student.js`);
   assert.equal(assetRes.status, 200);
   assert.equal(assetRes.headers.get('cache-control'), 'no-cache');
+});
+
+test('Production security env validation, health timestamp, paginated students, events version, and cron no-show sweep', async () => {
+  assert.throws(
+    () => validateProductionSecurityEnv({ NODE_ENV: 'production', JWT_SECRET: 'change_this_secret' }),
+    /JWT_SECRET/
+  );
+  assert.throws(
+    () => validateProductionSecurityEnv({ REQUIRE_STRONG_JWT_SECRET: 'true', JWT_SECRET: 'short' }),
+    /JWT_SECRET/
+  );
+  const secOk = validateProductionSecurityEnv({
+    NODE_ENV: 'production',
+    JWT_SECRET: '0123456789abcdef0123456789abcdef',
+  });
+  assert.equal(secOk.ok, true);
+
+  const healthRes = await fetch(`${baseUrl}/api/health`);
+  assert.equal(healthRes.status, 200);
+  const health = await healthRes.json();
+  assert.ok(health.serverTime && !Number.isNaN(Date.parse(health.serverTime)));
+  assert.ok(health.campusTimeZone);
+
+  const statsRes = await fetch(`${baseUrl}/api/admin/stats`, {
+    headers: { Cookie: adminCookie },
+  });
+  assert.equal(statsRes.status, 200);
+  const stats = await statsRes.json();
+  assert.equal(typeof stats.pendingLabBookingsCount, 'number');
+  assert.equal(typeof stats.openIssuesCount, 'number');
+  assert.equal(typeof stats.pendingEventsCount, 'number');
+
+  // Paginated student directory preserves backwards-compatible full array and adds paginated object when requested
+  const legacyRes = await fetch(`${baseUrl}/api/admin/students`, {
+    headers: { Cookie: adminCookie },
+  });
+  assert.equal(legacyRes.status, 200);
+  const legacyList = await legacyRes.json();
+  assert.ok(Array.isArray(legacyList));
+
+  const pageRes = await fetch(`${baseUrl}/api/admin/students?page=1&limit=5&status=active`, {
+    headers: { Cookie: adminCookie },
+  });
+  assert.equal(pageRes.status, 200);
+  const paged = await pageRes.json();
+  assert.ok(Array.isArray(paged.items));
+  assert.ok(paged.items.length <= 5);
+  assert.equal(paged.page, 1);
+  assert.equal(paged.limit, 5);
+  assert.equal(typeof paged.total, 'number');
+
+  // Serverless events version watermark
+  const verUnauth = await fetch(`${baseUrl}/api/events/version`);
+  assert.equal(verUnauth.status, 401);
+  const verOk = await fetch(`${baseUrl}/api/events/version`, {
+    headers: { Cookie: adminCookie },
+  });
+  assert.equal(verOk.status, 200);
+  const verJson = await verOk.json();
+  assert.equal(typeof verJson.version, 'number');
+
+  // Cron no-show endpoint auth enforcement
+  const prevCronSecret = process.env.CRON_SECRET;
+  delete process.env.CRON_SECRET;
+  try {
+    const missingSecret = await fetch(`${baseUrl}/api/cron/no-shows-sweep`, { method: 'POST' });
+    assert.equal(missingSecret.status, 503);
+
+    process.env.CRON_SECRET = 'cron-secret-value-at-least-16-chars';
+    const wrongBearer = await fetch(`${baseUrl}/api/cron/no-shows-sweep`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer wrong-token-value' },
+    });
+    assert.equal(wrongBearer.status, 401);
+
+    const validCron = await fetch(`${baseUrl}/api/cron/no-shows-sweep`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` },
+    });
+    assert.equal(validCron.status, 200);
+    const cronBody = await validCron.json();
+    assert.equal(cronBody.ok, true);
+    assert.equal(typeof cronBody.releasedCount, 'number');
+  } finally {
+    if (prevCronSecret === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = prevCronSecret;
+  }
+});
+
+test('Supabase relational storage adapter mode performs row-level CRUD without rewriting collections', async () => {
+  const prevUrl = process.env.SUPABASE_URL;
+  const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const prevMode = process.env.SUPABASE_STORAGE_MODE;
+  const origFetch = global.fetch;
+  const tables = new Map();
+  const calls = [];
+
+  process.env.SUPABASE_URL = 'https://mock-relational.supabase.co/';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'mock-service-role-key';
+  process.env.SUPABASE_STORAGE_MODE = 'relational';
+
+  global.fetch = async (url, options = {}) => {
+    const parsedUrl = new URL(String(url));
+    const tableName = parsedUrl.pathname.replace(/^\/rest\/v1\//, '');
+    const method = options.method || 'GET';
+    calls.push({ tableName, method, query: parsedUrl.search });
+    if (!tables.has(tableName)) tables.set(tableName, new Map());
+    const table = tables.get(tableName);
+
+    if (method === 'GET') {
+      const eqId = parsedUrl.searchParams.get('id')?.replace(/^eq\./, '');
+      if (eqId) {
+        const hit = table.get(eqId);
+        return new Response(JSON.stringify(hit ? [{ data: hit.data }] : []), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      const rows = Array.from(table.values()).map((r) => ({ data: r.data }));
+      return new Response(JSON.stringify(rows), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (method === 'POST') {
+      const payload = JSON.parse(options.body || '[]');
+      for (const row of payload) {
+        table.set(row.id, row);
+      }
+      return new Response(null, { status: 204 });
+    }
+
+    if (method === 'PATCH') {
+      const eqId = parsedUrl.searchParams.get('id')?.replace(/^eq\./, '');
+      const row = JSON.parse(options.body || '{}');
+      table.set(eqId, row);
+      return new Response(null, { status: 204 });
+    }
+
+    if (method === 'DELETE') {
+      const eqId = parsedUrl.searchParams.get('id')?.replace(/^eq\./, '');
+      if (eqId) table.delete(eqId);
+      return new Response(null, { status: 204 });
+    }
+
+    return new Response(null, { status: 204 });
+  };
+
+  try {
+    const info = db.getStorageInfo();
+    assert.equal(info.mode, 'supabase');
+    assert.equal(info.storageMode, 'relational');
+
+    const added = await db.add('students.json', {
+      fullName: 'Relational Test Student',
+      email: 'rel.stu@example.edu',
+      department: 'AI',
+    });
+    assert.ok(added.id);
+
+    const fetched = await db.getById('students.json', added.id);
+    assert.equal(fetched.fullName, 'Relational Test Student');
+
+    const updated = await db.update('students.json', added.id, { semester: 'Semester 5' });
+    assert.equal(updated.semester, 'Semester 5');
+
+    const list = await db.read('students.json');
+    assert.equal(list.length, 1);
+    assert.equal(list[0].semester, 'Semester 5');
+
+    await db.delete('students.json', added.id);
+    const afterDelete = await db.read('students.json');
+    assert.equal(afterDelete.length, 0);
+
+    assert.ok(calls.every((c) => c.tableName === 'campus_students'));
+  } finally {
+    global.fetch = origFetch;
+    if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
+    else delete process.env.SUPABASE_URL;
+    if (prevKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
+    else delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (prevMode !== undefined) process.env.SUPABASE_STORAGE_MODE = prevMode;
+    else delete process.env.SUPABASE_STORAGE_MODE;
+  }
+});
+
+test('Frontend theme.js (Asia/Kolkata clock + localStorage) and admin-ui.js parse cleanly', async () => {
+  const themeSrc = await fs.readFile(path.join(__dirname, '..', 'frontend', 'theme.js'), 'utf8');
+  const store = new Map();
+  const themeWin = {
+    localStorage: { getItem: (k) => store.get(k) || null, setItem: (k, v) => store.set(k, v) },
+    sessionStorage: { getItem: () => null, setItem: () => {} },
+    addEventListener: () => {},
+  };
+  vm.runInNewContext(themeSrc, {
+    window: themeWin,
+    document: {
+      readyState: 'loading',
+      addEventListener: () => {},
+      documentElement: { dataset: {} },
+      body: { dataset: {} },
+      querySelector: () => null,
+      getElementById: () => null,
+    },
+    navigator: {},
+    Intl,
+    Date,
+    CustomEvent: function CustomEvent() {},
+    setInterval,
+    setTimeout,
+  });
+  assert.equal(themeWin.CampusLiveClock.timeZone, 'Asia/Kolkata');
+  const ist = themeWin.CampusLiveClock.getCampusParts(new Date('2026-12-11T15:33:58Z'));
+  assert.equal(ist.weekday, 'Friday');
+  assert.equal(ist.hours, 21);
+  assert.equal(ist.minutes, 3);
+
+  const adminUiSrc = await fs.readFile(path.join(__dirname, '..', 'frontend', 'admin-ui.js'), 'utf8');
+  const uiWin = {};
+  vm.runInNewContext(adminUiSrc, {
+    window: uiWin,
+    document: { addEventListener: () => {}, removeEventListener: () => {} },
+    Date,
+    setTimeout,
+  });
+  assert.equal(typeof uiWin.CampusAdminUI.toast, 'function');
+  assert.equal(typeof uiWin.CampusAdminUI.confirm, 'function');
 });

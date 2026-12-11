@@ -1,7 +1,27 @@
 (() => {
   const storageKey = "campus-space-theme";
-  const savedTheme = window.sessionStorage.getItem(storageKey);
-  let currentTheme = savedTheme === "dark" ? "dark" : "light";
+  const CAMPUS_TIMEZONE = "Asia/Kolkata";
+  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  function readSavedTheme() {
+    try {
+      const fromLocal = window.localStorage?.getItem(storageKey);
+      if (fromLocal === "dark" || fromLocal === "light") return fromLocal;
+    } catch (_) {}
+    try {
+      const fromSession = window.sessionStorage?.getItem(storageKey);
+      if (fromSession === "dark" || fromSession === "light") return fromSession;
+    } catch (_) {}
+    return "light";
+  }
+
+  function persistTheme(theme) {
+    try { window.localStorage?.setItem(storageKey, theme); } catch (_) {}
+    try { window.sessionStorage?.setItem(storageKey, theme); } catch (_) {}
+  }
+
+  let currentTheme = readSavedTheme();
+  let serverTimeOffsetMs = 0;
 
   function applyTheme(theme) {
     currentTheme = theme;
@@ -27,7 +47,7 @@
     toggle.type = "button";
     toggle.addEventListener("click", () => {
       const nextTheme = currentTheme === "dark" ? "light" : "dark";
-      window.sessionStorage.setItem(storageKey, nextTheme);
+      persistTheme(nextTheme);
       applyTheme(nextTheme);
     });
 
@@ -38,7 +58,9 @@
     applyTheme(currentTheme);
   }
 
-  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function nowInServerClock() {
+    return new Date(Date.now() + serverTimeOffsetMs);
+  }
 
   function minuteOfDay(value) {
     const match = /^(\d{1,2}):([0-5]\d)(?:\s*(AM|PM))?$/i.exec(String(value || "").trim());
@@ -55,17 +77,74 @@
     return hour * 60 + minute;
   }
 
-  function formatClockTime(date = new Date()) {
+  let campusPartsFormatter = null;
+  function getCampusDateParts(date = nowInServerClock()) {
+    const target = date instanceof Date ? date : new Date(date);
+    try {
+      if (!campusPartsFormatter) {
+        campusPartsFormatter = new Intl.DateTimeFormat("en-US", {
+          timeZone: CAMPUS_TIMEZONE,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          weekday: "long",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hourCycle: "h23",
+        });
+      }
+      const map = {};
+      campusPartsFormatter.formatToParts(target).forEach((part) => {
+        if (part.type !== "literal") map[part.type] = part.value;
+      });
+      const rawHour = Number(map.hour);
+      const hours = rawHour === 24 ? 0 : rawHour;
+      const minutes = Number(map.minute);
+      const weekday = map.weekday || WEEKDAYS[target.getDay()];
+      return {
+        dateKey: `${map.year}-${map.month}-${map.day}`,
+        weekday,
+        hours,
+        minutes,
+        minutesOfDay: hours * 60 + minutes,
+      };
+    } catch (_) {
+      const hours = target.getHours();
+      const minutes = target.getMinutes();
+      return {
+        dateKey: `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, "0")}-${String(target.getDate()).padStart(2, "0")}`,
+        weekday: WEEKDAYS[target.getDay()],
+        hours,
+        minutes,
+        minutesOfDay: hours * 60 + minutes,
+      };
+    }
+  }
+
+  function formatClockTime(date = nowInServerClock()) {
     return date.toLocaleTimeString([], {
+      timeZone: CAMPUS_TIMEZONE,
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
     });
   }
 
-  function getClassStatus(entry, now = new Date()) {
+  function formatClockDate(date = nowInServerClock()) {
+    return date.toLocaleDateString([], {
+      timeZone: CAMPUS_TIMEZONE,
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  function getClassStatus(entry, now = nowInServerClock()) {
     if (!entry) return { state: "other_day", label: "", shortLabel: "" };
-    const todayName = WEEKDAYS[now.getDay()];
+    const parts = getCampusDateParts(now);
+    const todayName = parts.weekday;
     if (String(entry.day || "").trim().toLowerCase() !== todayName.toLowerCase()) {
       return { state: "other_day", label: entry.day || "", shortLabel: "" };
     }
@@ -74,7 +153,7 @@
     if (startMin === null || endMin === null || endMin <= startMin) {
       return { state: "scheduled", label: "Scheduled today", shortLabel: "Today" };
     }
-    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const nowMin = parts.minutesOfDay;
     if (startMin <= nowMin && nowMin < endMin) {
       const remainingMin = endMin - nowMin;
       return {
@@ -99,15 +178,16 @@
     return { state: "ended", label: "Completed", shortLabel: "Ended" };
   }
 
-  function getRoomLiveStatus(roomId, timetable = [], now = new Date()) {
+  function getRoomLiveStatus(roomId, timetable = [], now = nowInServerClock()) {
     const roomEntries = (Array.isArray(timetable) ? timetable : []).filter(
       (e) => e && e.active !== false && e.classroomId === roomId
     );
     if (!roomEntries.length) {
       return { hasSchedule: false, inClass: false, currentEntry: null, nextEntry: null, availability: "unknown" };
     }
-    const todayName = WEEKDAYS[now.getDay()];
-    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const parts = getCampusDateParts(now);
+    const todayName = parts.weekday;
+    const nowMin = parts.minutesOfDay;
     const todayEntries = roomEntries
       .filter((e) => String(e.day || "").trim().toLowerCase() === todayName.toLowerCase())
       .map((e) => ({ entry: e, startMin: minuteOfDay(e.startTime), endMin: minuteOfDay(e.endTime) }))
@@ -126,10 +206,13 @@
   }
 
   window.CampusLiveClock = {
-    now: () => new Date(),
+    timeZone: CAMPUS_TIMEZONE,
+    now: () => nowInServerClock(),
     minuteOfDay,
-    weekdayName: (date = new Date()) => WEEKDAYS[date.getDay()],
+    getCampusParts: getCampusDateParts,
+    weekdayName: (date = nowInServerClock()) => getCampusDateParts(date).weekday,
     formatClockTime,
+    formatClockDate,
     getClassStatus,
     getRoomLiveStatus,
   };
@@ -140,7 +223,7 @@
     const clock = document.createElement("aside");
     clock.id = "live-digital-clock";
     clock.className = "live-digital-clock";
-    clock.setAttribute("aria-label", "Live digital clock");
+    clock.setAttribute("aria-label", "Live digital clock (IST)");
 
     const dot = document.createElement("span");
     dot.className = "live-clock-dot";
@@ -162,17 +245,13 @@
     let lastMinuteKey = "";
 
     function updateClock() {
-      const now = new Date();
+      const now = nowInServerClock();
+      const parts = getCampusDateParts(now);
       timeEl.textContent = formatClockTime(now);
-      dateEl.textContent = now.toLocaleDateString([], {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-      const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}`;
+      dateEl.textContent = formatClockDate(now);
+      const minuteKey = `${parts.dateKey}-${parts.hours}-${parts.minutes}`;
       if (lastMinuteKey && lastMinuteKey !== minuteKey) {
-        window.dispatchEvent(new CustomEvent("campusspace:clock-minute", { detail: { now } }));
+        window.dispatchEvent(new CustomEvent("campusspace:clock-minute", { detail: { now, parts } }));
       }
       lastMinuteKey = minuteKey;
     }
@@ -184,6 +263,22 @@
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) updateClock();
     });
+
+    if (typeof fetch === "function") {
+      fetch("/api/health", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((health) => {
+          const parsed = health?.serverTime ? Date.parse(health.serverTime) : NaN;
+          if (!Number.isNaN(parsed)) {
+            const delta = parsed - Date.now();
+            if (Math.abs(delta) > 3000) {
+              serverTimeOffsetMs = delta;
+              updateClock();
+            }
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   function initSharedControls() {

@@ -23,9 +23,20 @@
     }
 
     function setMessage(el, text, isError = false) {
-      if (!el) return;
-      el.className = isError ? 'form-error' : 'form-success';
-      el.textContent = text;
+      if (el) {
+        el.className = isError ? 'form-error' : 'form-success';
+        el.textContent = text;
+      }
+      if (text && window.CampusAdminUI?.toast) {
+        window.CampusAdminUI.toast(text, { type: isError ? 'error' : 'success' });
+      }
+    }
+
+    async function confirmAction(message, { title = 'Confirm Action', confirmLabel = 'Confirm', danger = true } = {}) {
+      if (window.CampusAdminUI?.confirm) {
+        return window.CampusAdminUI.confirm({ title, message, confirmLabel, danger });
+      }
+      return window.confirm(message);
     }
 
     // ---------- 1. Student Management Directory & Add/Edit Modal ----------
@@ -41,10 +52,19 @@
     const studentTableBody = document.querySelector('#student-table tbody');
     const studentCountBadge = document.getElementById('student-count-badge');
     const studentSearchInput = document.getElementById('student-search-input');
+    const studentDeptFilter = document.getElementById('student-dept-filter');
+    const studentSemFilter = document.getElementById('student-sem-filter');
     const studentStatusFilter = document.getElementById('student-status-filter');
     const studentSearchBtn = document.getElementById('student-search-btn');
     const studentDirectoryStatus = document.getElementById('student-directory-status');
+    const studentPaginationInfo = document.getElementById('student-pagination-info');
+    const studentPageSizeSelect = document.getElementById('student-page-size');
+    const studentPrevPageBtn = document.getElementById('student-prev-page');
+    const studentNextPageBtn = document.getElementById('student-next-page');
+    const studentPageLabel = document.getElementById('student-page-label');
     let studentsList = [];
+    let studentPage = 1;
+    let studentPageSize = Number(studentPageSizeSelect?.value) || 50;
 
     function openStudentModal(existingStudent = null) {
       if (!studentModal || !studentForm) return;
@@ -78,15 +98,36 @@
       studentModal.setAttribute('aria-hidden', 'true');
     }
 
+    function syncStudentFilterOptions() {
+      if (studentDeptFilter) {
+        const currentDept = studentDeptFilter.value;
+        const depts = Array.from(new Set(studentsList.map((s) => String(s.department || '').trim()).filter(Boolean)))
+          .sort((a, b) => a.localeCompare(b));
+        studentDeptFilter.innerHTML = `<option value="">All Departments</option>${depts.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('')}`;
+        if (depts.includes(currentDept)) studentDeptFilter.value = currentDept;
+      }
+      if (studentSemFilter) {
+        const currentSem = studentSemFilter.value;
+        const sems = Array.from(new Set(studentsList.map((s) => String(s.semester || '').trim()).filter(Boolean)))
+          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        studentSemFilter.innerHTML = `<option value="">All Semesters</option>${sems.map((sem) => `<option value="${escapeHtml(sem)}">${escapeHtml(sem)}</option>`).join('')}`;
+        if (sems.includes(currentSem)) studentSemFilter.value = currentSem;
+      }
+    }
+
     function renderStudentsDirectory() {
       if (!studentTableBody) return;
       const query = String(studentSearchInput?.value || '').trim().toLowerCase();
       const statusMode = studentStatusFilter?.value || 'active';
+      const deptFilter = String(studentDeptFilter?.value || '').trim().toLowerCase();
+      const semFilter = String(studentSemFilter?.value || '').trim().toLowerCase();
 
       const filtered = studentsList.filter((s) => {
         const isActive = s.active !== false;
         if (statusMode === 'active' && !isActive) return false;
         if (statusMode === 'inactive' && isActive) return false;
+        if (deptFilter && String(s.department || '').trim().toLowerCase() !== deptFilter) return false;
+        if (semFilter && String(s.semester || '').trim().toLowerCase() !== semFilter) return false;
         if (query) {
           const hay = [s.fullName, s.email, s.studentId, s.department, s.program, s.semester]
             .join(' ')
@@ -96,12 +137,33 @@
         return true;
       });
 
-      if (studentCountBadge) {
-        studentCountBadge.textContent = `${filtered.length} student${filtered.length === 1 ? '' : 's'}`;
-      }
+      const totalFiltered = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / studentPageSize));
+      if (studentPage > totalPages) studentPage = totalPages;
+      if (studentPage < 1) studentPage = 1;
+      const startIndex = (studentPage - 1) * studentPageSize;
+      const pageRows = filtered.slice(startIndex, startIndex + studentPageSize);
 
-      studentTableBody.innerHTML = filtered.length
-        ? filtered.map((s) => {
+      if (studentCountBadge) {
+        studentCountBadge.textContent = `${totalFiltered.toLocaleString()} student${totalFiltered === 1 ? '' : 's'}`;
+      }
+      if (studentPaginationInfo) {
+        if (totalFiltered === 0) {
+          studentPaginationInfo.textContent = 'Showing 0 of 0';
+        } else {
+          const startNum = startIndex + 1;
+          const endNum = Math.min(startIndex + pageRows.length, totalFiltered);
+          studentPaginationInfo.textContent = `Showing ${startNum.toLocaleString()}–${endNum.toLocaleString()} of ${totalFiltered.toLocaleString()}`;
+        }
+      }
+      if (studentPageLabel) {
+        studentPageLabel.textContent = `Page ${studentPage} of ${totalPages}`;
+      }
+      if (studentPrevPageBtn) studentPrevPageBtn.disabled = studentPage <= 1;
+      if (studentNextPageBtn) studentNextPageBtn.disabled = studentPage >= totalPages;
+
+      studentTableBody.innerHTML = pageRows.length
+        ? pageRows.map((s) => {
             const isActive = s.active !== false;
             const programLabel = [s.program, s.semester, s.section ? `Sec ${s.section}` : ''].filter(Boolean).join(' · ');
             return `<tr>
@@ -128,6 +190,7 @@
       try {
         const rows = await fetchJSON('/api/admin/students');
         studentsList = Array.isArray(rows) ? rows : [];
+        syncStudentFilterOptions();
         renderStudentsDirectory();
       } catch (err) {
         if (studentDirectoryStatus) setMessage(studentDirectoryStatus, err.message || 'Could not load students.', true);
@@ -178,9 +241,30 @@
       });
     }
 
-    studentSearchBtn?.addEventListener('click', renderStudentsDirectory);
-    studentSearchInput?.addEventListener('input', renderStudentsDirectory);
-    studentStatusFilter?.addEventListener('change', renderStudentsDirectory);
+    const resetStudentPageAndRender = () => {
+      studentPage = 1;
+      renderStudentsDirectory();
+    };
+    studentSearchBtn?.addEventListener('click', resetStudentPageAndRender);
+    studentSearchInput?.addEventListener('input', resetStudentPageAndRender);
+    studentDeptFilter?.addEventListener('change', resetStudentPageAndRender);
+    studentSemFilter?.addEventListener('change', resetStudentPageAndRender);
+    studentStatusFilter?.addEventListener('change', resetStudentPageAndRender);
+    studentPageSizeSelect?.addEventListener('change', () => {
+      studentPageSize = Number(studentPageSizeSelect.value) || 50;
+      studentPage = 1;
+      renderStudentsDirectory();
+    });
+    studentPrevPageBtn?.addEventListener('click', () => {
+      if (studentPage > 1) {
+        studentPage -= 1;
+        renderStudentsDirectory();
+      }
+    });
+    studentNextPageBtn?.addEventListener('click', () => {
+      studentPage += 1;
+      renderStudentsDirectory();
+    });
 
     studentTableBody?.addEventListener('click', async (event) => {
       const editBtn = event.target.closest('[data-edit-student]');
@@ -192,7 +276,12 @@
 
       const deactBtn = event.target.closest('[data-deactivate-student]');
       if (deactBtn) {
-        if (!window.confirm('Deactivate this student account?')) return;
+        const ok = await confirmAction('Deactivate this student account?', {
+          title: 'Deactivate Student',
+          confirmLabel: 'Deactivate',
+          danger: true,
+        });
+        if (!ok) return;
         deactBtn.disabled = true;
         try {
           await fetchJSON(`/api/admin/students/${encodeURIComponent(deactBtn.dataset.deactivateStudent)}`, { method: 'DELETE' });
@@ -636,23 +725,36 @@
         }
 
         const storageWarningEl = document.getElementById('admin-storage-health-banner');
-        if (storageWarningEl && res.diagnostics?.storage) {
+        if (storageWarningEl && res.diagnostics) {
           const st = res.diagnostics.storage;
-          if (!st.persistent) {
-            storageWarningEl.innerHTML = `
+          const isRemoteHost = !['localhost', '127.0.0.1'].includes(window.location.hostname);
+          const warnings = [];
+          if (st && !st.persistent) {
+            warnings.push(`
               <div class="storage-warning-banner" role="alert">
                 <div>
                   <strong>⚠ Ephemeral Storage Active (${escapeHtml(st.label || st.mode)})</strong>
                   <div>Bookings and edits made on serverless /tmp will reset on cold starts unless <code>SUPABASE_URL</code> &amp; <code>SUPABASE_SERVICE_ROLE_KEY</code> are configured.</div>
                 </div>
-                <button type="button" class="action-btn" id="admin-jump-settings-btn">Open Storage Settings</button>
-              </div>`;
-            document.getElementById('admin-jump-settings-btn')?.addEventListener('click', () => {
+                <button type="button" class="action-btn" data-jump-settings-btn>Open Storage Settings</button>
+              </div>`);
+          }
+          if (res.diagnostics.usingDefaultJwtSecret && isRemoteHost) {
+            warnings.push(`
+              <div class="storage-warning-banner" role="alert">
+                <div>
+                  <strong>⚠ Default JWT Secret Active</strong>
+                  <div>Set a strong 32+ character <code>JWT_SECRET</code> in your deployment environment variables to protect admin &amp; student sessions.</div>
+                </div>
+                <button type="button" class="action-btn" data-jump-settings-btn>View Diagnostics</button>
+              </div>`);
+          }
+          storageWarningEl.innerHTML = warnings.join('');
+          storageWarningEl.querySelectorAll('[data-jump-settings-btn]').forEach((btn) => {
+            btn.addEventListener('click', () => {
               document.querySelector('.nav-link[data-section="settings"]')?.click();
             });
-          } else {
-            storageWarningEl.innerHTML = '';
-          }
+          });
         }
 
         if (diagnosticsEl && res.diagnostics) {
@@ -678,6 +780,13 @@
                 <small>${d.usingDefaultJwtSecret ? 'Set a strong random JWT_SECRET before public production use.' : 'Session signing secret is configured via environment.'}</small>
               </div>
               <span class="status-badge ${d.usingDefaultJwtSecret ? 'status-cancelled' : 'status-active'}">${d.usingDefaultJwtSecret ? 'Action Recommended' : 'Secure'}</span>
+            </div>
+            <div class="admin-maintenance-card">
+              <div class="admin-maintenance-info">
+                <strong>Automated No-Show Sweep Cron: ${d.cronConfigured ? 'Authorized' : 'CRON_SECRET Unset'}</strong>
+                <small>${d.cronConfigured ? 'Vercel scheduled no-show release endpoint is protected by CRON_SECRET.' : 'Set CRON_SECRET (16+ chars) to enable scheduled /api/cron/no-shows-sweep.'}</small>
+              </div>
+              <span class="status-badge ${d.cronConfigured ? 'status-active' : 'status-scheduled'}">${d.cronConfigured ? 'Protected' : 'Optional Setup'}</span>
             </div>`;
         }
       } catch (err) {
@@ -740,7 +849,12 @@
     }
 
     document.getElementById('admin-logout-all-btn')?.addEventListener('click', async () => {
-      if (!window.confirm('Sign out all browsers and devices for your admin account?')) return;
+      const ok = await confirmAction('Sign out all browsers and devices for your admin account?', {
+        title: 'Revoke All Sessions',
+        confirmLabel: 'Sign Out All',
+        danger: true,
+      });
+      if (!ok) return;
       try {
         window.CampusLive?.disconnect();
         await fetchJSON('/api/auth/logout-all', { method: 'POST' });
@@ -787,7 +901,12 @@
         setMessage(backupStatusEl, 'Select a saved CampusSpace backup .json file first.', true);
         return;
       }
-      if (!window.confirm(`Restore database collections from "${file.name}"? Existing data in included collections will be replaced.`)) return;
+      const ok = await confirmAction(`Restore database collections from "${file.name}"? Existing data in included collections will be replaced.`, {
+        title: 'Restore Database Backup',
+        confirmLabel: 'Restore Backup',
+        danger: true,
+      });
+      if (!ok) return;
       backupRestoreBtn.disabled = true;
       try {
         const text = await file.text();

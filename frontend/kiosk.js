@@ -22,12 +22,23 @@
     .replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
   function updateClock() {
-    const now = new Date();
+    const now = window.CampusLiveClock?.now?.() || new Date();
     if (clockTimeEl) {
-      clockTimeEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      clockTimeEl.textContent = now.toLocaleTimeString([], {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
     }
     if (clockDateEl) {
-      clockDateEl.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      clockDateEl.textContent = now.toLocaleDateString([], {
+        timeZone: 'Asia/Kolkata',
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
     }
   }
 
@@ -123,7 +134,8 @@
     }
 
     if (updatedAtEl) {
-      updatedAtEl.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      const now = window.CampusLiveClock?.now?.() || new Date();
+      updatedAtEl.textContent = `Updated ${now.toLocaleTimeString([], { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}`;
     }
   }
 

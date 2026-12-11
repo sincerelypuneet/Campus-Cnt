@@ -223,7 +223,38 @@ export function createExtendedRouter({
         active: s.active !== false && linked?.active !== false,
       };
     });
-    res.json(list);
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    if (!hasPagination) {
+      return res.json(list);
+    }
+    const search = typeof req.query.search === 'string' ? req.query.search.trim().toLowerCase() : '';
+    const status = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : 'all';
+    const dept = typeof req.query.department === 'string' ? req.query.department.trim().toLowerCase() : '';
+    const sem = typeof req.query.semester === 'string' ? req.query.semester.trim().toLowerCase() : '';
+    const filtered = list.filter((s) => {
+      const isActive = s.active !== false;
+      if (status === 'active' && !isActive) return false;
+      if (status === 'inactive' && isActive) return false;
+      if (dept && String(s.department || '').trim().toLowerCase() !== dept) return false;
+      if (sem && String(s.semester || '').trim().toLowerCase() !== sem) return false;
+      if (search) {
+        const hay = [s.fullName, s.email, s.studentId, s.department, s.program, s.semester].join(' ').toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+    const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 50));
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.max(1, Math.min(totalPages, Number(req.query.page) || 1));
+    const start = (page - 1) * limit;
+    return res.json({
+      items: filtered.slice(start, start + limit),
+      total,
+      page,
+      limit,
+      totalPages,
+    });
   }));
 
   router.post('/admin/students', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
@@ -829,12 +860,14 @@ export function createExtendedRouter({
   router.get('/admin/settings', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
     const settings = await getCampusSettings();
     const jwtSecret = String(process.env.JWT_SECRET || '').trim();
+    const cronSecret = String(process.env.CRON_SECRET || '').trim();
     res.json({
       settings,
       diagnostics: {
         storage: db.getStorageInfo(),
         smtpConfigured: getSmtpConfig().configured,
-        usingDefaultJwtSecret: !jwtSecret || jwtSecret === 'change_this_secret' || jwtSecret.includes('development_secret'),
+        usingDefaultJwtSecret: !jwtSecret || jwtSecret === 'change_this_secret' || jwtSecret.includes('development_secret') || jwtSecret.length < 16,
+        cronConfigured: cronSecret.length >= 16,
       },
     });
   }));

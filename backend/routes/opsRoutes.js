@@ -1,5 +1,6 @@
 // backend/routes/opsRoutes.js — Realtime SSE, QR Check-In, No-Show Release, Waitlist, Issues, Events, Blackouts, Room-Swap & Audit Logs
 
+import crypto from 'node:crypto';
 import express from 'express';
 import db from '../db.js';
 import {
@@ -19,7 +20,7 @@ import {
   pushNotification,
   sendActorEmailAlert,
 } from '../services/policyAndNotifications.js';
-import { publishCampusEvent, subscribeEventStream } from '../services/eventBus.js';
+import { publishCampusEvent, readEventSyncState, subscribeEventStream } from '../services/eventBus.js';
 import { listAuditLogs, recordAuditLog } from '../services/auditService.js';
 import {
   checkInBooking,
@@ -56,6 +57,10 @@ export function createOpsRouter({
     subscribeEventStream(req, res, actor, notificationMatchesActor);
   }));
 
+  router.get('/events/version', authenticate, handleAsync(async (req, res) => {
+    res.json(await readEventSyncState());
+  }));
+
   // ---------- 2. QR Code Check-In & No-Show Auto-Release ----------
   router.post('/bookings/check-in', authenticate, handleAsync(async (req, res) => {
     const { kind = 'classroom', bookingId } = req.body || {};
@@ -90,6 +95,35 @@ export function createOpsRouter({
     });
     res.json(outcome);
   }));
+
+  async function handleCronNoShowSweep(req, res) {
+    const configuredSecret = String(process.env.CRON_SECRET || '').trim();
+    if (configuredSecret.length < 16) {
+      return res.status(503).json({ message: 'CRON_SECRET (>= 16 chars) is not configured.' });
+    }
+    const authHeader = String(req.headers.authorization || '');
+    const expected = `Bearer ${configuredSecret}`;
+    const actualBuf = Buffer.from(authHeader);
+    const expectedBuf = Buffer.from(expected);
+    if (actualBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(actualBuf, expectedBuf)) {
+      return res.status(401).json({ message: 'Invalid cron authorization.' });
+    }
+    const outcome = await releaseExpiredNoShows({ force: false });
+    if (outcome.releasedCount > 0) {
+      await recordAuditLog({
+        actorId: 'system-cron',
+        actorEmail: 'cron@campusspace.local',
+        actorRole: 'system',
+        action: 'no_show.cron_sweep',
+        targetType: 'reservations',
+        summary: `Scheduled cron sweep released ${outcome.releasedCount} no-show reservation(s).`,
+      });
+    }
+    return res.json({ ok: true, ...outcome });
+  }
+
+  router.post('/cron/no-shows-sweep', handleAsync(handleCronNoShowSweep));
+  router.get('/cron/no-shows-sweep', handleAsync(handleCronNoShowSweep));
 
   // ---------- 3. Resource Waitlist ----------
   router.get('/student/waitlist', authenticate, requireRole('student'), handleAsync(async (req, res) => {

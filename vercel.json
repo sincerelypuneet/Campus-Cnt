@@ -4,5 +4,13 @@
     "index.js": {
       "includeFiles": "{frontend/**,backend/data/**,backend/**}"
     }
+  },
+  "schedules": {
+    "no-show-sweep": {
+      "schedule": "*/15 * * * *",
+      "timezone": "Asia/Kolkata",
+      "path": "/api/cron/no-shows-sweep",
+      "requestMethod": "POST"
+    }
   }
 }

@@ -1,8 +1,10 @@
-// frontend/live-events.js — Authenticated SSE real-time stream & browser notification bridge
+// frontend/live-events.js — Authenticated SSE stream with serverless polling fallback & browser notification bridge
 (() => {
   const listeners = new Map();
   let source = null;
   let reconnectTimer = null;
+  let pollTimer = null;
+  let lastSeenVersion = null;
   let closedByApp = false;
 
   function emit(topic, payload) {
@@ -45,12 +47,42 @@
     }
   }
 
+  function stopPollingFallback() {
+    if (pollTimer) {
+      window.clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  async function pollVersionOnce() {
+    if (closedByApp || (typeof document !== 'undefined' && document.hidden)) return;
+    if (typeof fetch !== 'function') return;
+    try {
+      const res = await fetch('/api/events/version', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const sync = await res.json();
+      const nextVer = Number(sync?.version || 0);
+      if (lastSeenVersion !== null && nextVer > lastSeenVersion) {
+        const topics = Array.isArray(sync.topics) && sync.topics.length ? sync.topics : ['floor-status'];
+        topics.forEach((t) => emit(t, { version: nextVer, source: 'poll', timestamp: sync.lastEventAt }));
+      }
+      lastSeenVersion = nextVer;
+    } catch (_) {}
+  }
+
+  function startPollingFallback() {
+    if (pollTimer || closedByApp || typeof window.setInterval !== 'function') return;
+    pollVersionOnce();
+    pollTimer = window.setInterval(pollVersionOnce, 12000);
+  }
+
   function connect() {
     if (closedByApp || typeof window.EventSource !== 'function') return;
     if (source && source.readyState !== 2) return;
     try {
       source = new window.EventSource('/api/events', { withCredentials: true });
     } catch (_) {
+      startPollingFallback();
       return;
     }
 
@@ -58,6 +90,12 @@
       source.addEventListener(topic, (event) => {
         let data = {};
         try { data = JSON.parse(event.data || '{}'); } catch (_) {}
+        if (data && data.version !== undefined) {
+          lastSeenVersion = Math.max(Number(lastSeenVersion || 0), Number(data.version || 0));
+        }
+        if (topic === 'connected') {
+          stopPollingFallback();
+        }
         if (topic === 'notification' && data.notification) {
           showDesktopAlert(data.notification);
         }
@@ -70,6 +108,7 @@
         source.close();
         source = null;
       }
+      startPollingFallback();
       if (!closedByApp && !reconnectTimer) {
         reconnectTimer = window.setTimeout(() => {
           reconnectTimer = null;
@@ -81,6 +120,7 @@
 
   function disconnect() {
     closedByApp = true;
+    stopPollingFallback();
     if (reconnectTimer) {
       window.clearTimeout(reconnectTimer);
       reconnectTimer = null;

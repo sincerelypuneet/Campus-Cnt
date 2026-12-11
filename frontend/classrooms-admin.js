@@ -374,7 +374,15 @@
       }
 
       if (btn.dataset.action === 'deactivate') {
-        if (!window.confirm(`Deactivate classroom "${room.name}" (${room.building})?`)) return;
+        const confirmed = window.CampusAdminUI?.confirm
+          ? await window.CampusAdminUI.confirm({
+              title: 'Deactivate Classroom',
+              message: `Deactivate classroom "${room.name}" (${room.building})?`,
+              confirmLabel: 'Deactivate',
+              danger: true,
+            })
+          : window.confirm(`Deactivate classroom "${room.name}" (${room.building})?`);
+        if (!confirmed) return;
         btn.disabled = true;
         try {
           await fetchJSON(`/api/admin/classrooms/${encodeURIComponent(room.id)}`, { method: 'DELETE' });

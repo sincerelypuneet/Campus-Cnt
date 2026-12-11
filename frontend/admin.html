@@ -60,8 +60,17 @@
         <div class="stats-grid" id="stats-grid" aria-live="polite" aria-busy="true">
           <p class="dashboard-state" role="status">Loading campus statistics…</p>
         </div>
+        <div class="pending-queues-grid" id="pending-queues-grid" aria-live="polite"></div>
         <div class="today-timetable" id="today-timetable">
-          <h2>Today's Timetable</h2>
+          <div class="today-timetable-header">
+            <h2>Today's Timetable <span class="classroom-count-badge" id="today-timetable-count">0 classes</span></h2>
+            <div class="category-switch" role="group" aria-label="Filter today's classes">
+              <button type="button" class="category-button is-active" data-today-tt-filter="all">All</button>
+              <button type="button" class="category-button" data-today-tt-filter="live">Live Now</button>
+              <button type="button" class="category-button" data-today-tt-filter="upcoming">Upcoming</button>
+              <button type="button" class="category-button" data-today-tt-filter="ended">Completed</button>
+            </div>
+          </div>
           <ul class="timetable-list" id="timetable-list">
             <!-- List items injected -->
           </ul>
@@ -134,9 +143,15 @@
           </section>
           <section class="management-card">
             <h2>Find and filter students</h2>
-            <p>Search by name, email, student ID, or department.</p>
-            <div class="search-bar classroom-search-bar">
-              <input type="text" id="student-search-input" aria-label="Search students" placeholder="Search name, email, ID, department..." />
+            <p>Search by name, email, student ID, or narrow by department and semester.</p>
+            <div class="search-bar student-search-bar">
+              <input type="text" id="student-search-input" aria-label="Search students" placeholder="Search name, email, ID..." />
+              <select id="student-dept-filter" aria-label="Filter students by department">
+                <option value="">All Departments</option>
+              </select>
+              <select id="student-sem-filter" aria-label="Filter students by semester">
+                <option value="">All Semesters</option>
+              </select>
               <select id="student-status-filter" aria-label="Filter students by status">
                 <option value="active">Active Only</option>
                 <option value="all">All Students</option>
@@ -167,6 +182,21 @@
               </thead>
               <tbody></tbody>
             </table>
+          </div>
+          <div class="table-pagination" id="student-pagination">
+            <span class="table-pagination-info" id="student-pagination-info">Showing 0 of 0</span>
+            <div class="table-pagination-controls">
+              <label class="table-pagination-size">Per page
+                <select id="student-page-size" aria-label="Students per page">
+                  <option value="25">25</option>
+                  <option value="50" selected>50</option>
+                  <option value="100">100</option>
+                </select>
+              </label>
+              <button type="button" class="button button--quiet" id="student-prev-page">Previous</button>
+              <span class="table-pagination-page" id="student-page-label">Page 1 of 1</span>
+              <button type="button" class="button button--quiet" id="student-next-page">Next</button>
+            </div>
           </div>
         </section>
       </section>
@@ -823,6 +853,7 @@
   <script src="developer-card.js"></script>
   <script src="qr-svg.js"></script>
   <script src="admin-quick-create.js"></script>
+  <script src="admin-ui.js"></script>
   <script src="admin.js"></script>
   <script src="teachers.js"></script>
   <script src="timetable-grid.js"></script>

@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js",
-    "test": "node --test --test-concurrency=1 backend/*.test.js",
+    "test": "node scripts/run-tests.mjs",
+    "supabase:migrate": "node backend/migrate-to-supabase.js",
     "init-db": "node backend/init.js",
     "admin:password": "node backend/reset-admin-password.js"
   },

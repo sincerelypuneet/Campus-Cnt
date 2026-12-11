@@ -60,7 +60,7 @@ import {
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { campusLocalDateKey, getCampusNowParts } from './utils/campusTime.js';
+import { campusLocalDateKey, defaultCampusTimeZone, getCampusNowParts } from './utils/campusTime.js';
 
 dotenv.config();
 
@@ -72,6 +72,30 @@ app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'change_this_secret';
 const JWT_EXPIRES_IN = '2h';
+
+export function validateProductionSecurityEnv(env = process.env) {
+  const jwtSecret = String(env.JWT_SECRET || '').trim();
+  const isWeak =
+    !jwtSecret ||
+    jwtSecret === 'change_this_secret' ||
+    jwtSecret.includes('development_secret') ||
+    jwtSecret.length < 16;
+  const isNodeTestRunner =
+    Boolean(env.NODE_TEST_CONTEXT) || process.execArgv.includes('--test');
+  const requireStrict =
+    env.REQUIRE_STRONG_JWT_SECRET === 'true' ||
+    (env.NODE_ENV === 'production' && !env.VERCEL && !isNodeTestRunner);
+
+  if (isWeak && requireStrict && env.ALLOW_WEAK_JWT_SECRET !== 'true') {
+    throw new Error('Production startup aborted: set a strong JWT_SECRET (>= 16 characters).');
+  }
+  if (isWeak && env.VERCEL && !isNodeTestRunner) {
+    console.error('[SECURITY] Fallback JWT_SECRET is active on Vercel. Configure JWT_SECRET (>= 32 chars) in Vercel Environment Variables.');
+  }
+  return { ok: !isWeak, usingDefaultJwtSecret: isWeak };
+}
+
+validateProductionSecurityEnv();
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
@@ -89,6 +113,26 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
+app.use('/api', (req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  if (!req.cookies?.token || req.headers.authorization?.startsWith('Bearer ')) return next();
+  if (req.path.startsWith('/cron/')) return next();
+
+  const host = String(req.get('host') || '').toLowerCase();
+  const originHeader = req.get('origin');
+  const refererHeader = req.get('referer');
+  const sourceHeader = originHeader || refererHeader;
+  if (!sourceHeader || !host) return next();
+  try {
+    const parsed = new URL(sourceHeader);
+    if (parsed.host.toLowerCase() !== host) {
+      return res.status(403).json({ message: 'Cross-origin state-changing request rejected.' });
+    }
+  } catch {
+    return res.status(403).json({ message: 'Invalid request origin.' });
+  }
+  return next();
+});
 app.use(express.static(path.join(__dirname, '..', 'frontend'), {
   setHeaders(res, filePath) {
     if (/\.(html|js|css)$/i.test(filePath)) {
@@ -102,6 +146,8 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     service: 'CampusSpace API',
+    serverTime: new Date().toISOString(),
+    campusTimeZone: defaultCampusTimeZone() || 'Asia/Kolkata',
   });
 });
 
@@ -605,34 +651,53 @@ app.post('/api/logout', (req, res) => {
 
 /** Admin stats endpoint */
 app.get('/api/admin/stats', authenticate, requireRole('admin'), async (req, res) => {
-  const [teachers, students, classrooms, labs, timetable, labBookings] = await Promise.all([
+  const [teachers, students, classrooms, labs, timetable, labBookings, issues, eventRequests] = await Promise.all([
     db.read('teachers.json'),
     db.read('students.json'),
     db.read('classrooms.json'),
     db.read('laboratories.json'),
     db.read('timetable.json'),
     db.read('lab_bookings.json'),
+    db.read('issues.json'),
+    db.read('event_requests.json'),
   ]);
 
-  // Simple today filter based on day name (Mon‑Sun). For demo, we just return all entries.
+  const activeTeachers = (Array.isArray(teachers) ? teachers : []).filter((t) => t && t.active !== false);
+  const activeStudents = (Array.isArray(students) ? students : []).filter((s) => s && s.active !== false);
+  const activeClassrooms = (Array.isArray(classrooms) ? classrooms : []).filter((c) => c && c.active !== false);
+  const activeLabs = (Array.isArray(labs) ? labs : []).filter((l) => l && l.active !== false);
+
   const today = getCampusNowParts().weekday; // e.g., "Monday"
-  const todaysClasses = timetable.filter(entry => entry.day === today);
+  const todaysClasses = (Array.isArray(timetable) ? timetable : [])
+    .filter((entry) => entry && entry.active !== false && String(entry.day || '').trim().toLowerCase() === today.toLowerCase())
+    .sort((a, b) => (minuteOfDay(a.startTime) ?? 9999) - (minuteOfDay(b.startTime) ?? 9999));
 
   // Determine free classrooms (those not used in today's classes)
-  const occupiedIds = new Set(todaysClasses.map(c => c.classroomId));
-  const freeClassrooms = classrooms.filter(c => !occupiedIds.has(c.id));
+  const occupiedIds = new Set(todaysClasses.map((c) => c.classroomId));
+  const freeClassrooms = activeClassrooms.filter((c) => !occupiedIds.has(c.id));
 
-  // Pending lab bookings – assume any booking without a "status" field is pending
-  const pendingBookings = labBookings.filter(b => !b.status || b.status === 'pending');
+  // Pending queues across labs, issues, and seminar events
+  const pendingBookings = (Array.isArray(labBookings) ? labBookings : []).filter(
+    (b) => b && b.active !== false && (!b.status || b.status === 'pending')
+  );
+  const openIssuesCount = (Array.isArray(issues) ? issues : []).filter(
+    (i) => i && i.active !== false && ['open', 'in_progress'].includes(String(i.status || 'open'))
+  ).length;
+  const pendingEventsCount = (Array.isArray(eventRequests) ? eventRequests : []).filter(
+    (e) => e && e.active !== false && String(e.status || 'pending').toLowerCase() === 'pending'
+  ).length;
 
   res.json({
-    totalTeachers: teachers.length,
-    totalStudents: students.length,
-    totalClassrooms: classrooms.filter(c => c.active !== false).length,
-    totalLaboratories: labs.length,
+    totalTeachers: activeTeachers.length,
+    totalStudents: activeStudents.length,
+    totalClassrooms: activeClassrooms.length,
+    totalLaboratories: activeLabs.length,
     todaysClasses,
     freeClassrooms,
     pendingLabBookings: pendingBookings,
+    pendingLabBookingsCount: pendingBookings.length,
+    openIssuesCount,
+    pendingEventsCount,
   });
 });
 
