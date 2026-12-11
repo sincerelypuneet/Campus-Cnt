@@ -96,6 +96,9 @@ body {
   max-width: 980px;
   width: 100%;
   margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   padding: 2.35rem 2.2rem 1.9rem;
   border-radius: 28px;
@@ -113,6 +116,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  width: 100%;
   text-align: center;
 }
 
@@ -123,7 +128,7 @@ body {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.42rem 0.95rem;
-  margin-bottom: 1.15rem;
+  margin: 0 auto 1.1rem;
   border-radius: 999px;
   border: 1px solid rgba(23, 105, 170, 0.22);
   background: rgba(255, 255, 255, 0.72);
@@ -157,25 +162,27 @@ body {
 }
 
 .logo-halo {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.65rem;
-  margin-bottom: 0.65rem;
-  border-radius: 26px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(226, 240, 255, 0.78));
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.55rem 1.25rem;
+  margin: 0 auto 1.15rem;
+  border-radius: 22px;
+  background: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
-    0 14px 30px rgba(23, 105, 170, 0.16),
+    0 14px 32px rgba(23, 105, 170, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .landing-page .hero .logo {
-  width: 82px;
-  height: 82px;
+  width: min(225px, 100%);
+  height: auto;
   display: block;
-  margin: 0;
-  border-radius: 20px;
+  margin: 0 auto;
+  border-radius: 12px;
 }
 
 .brand-lockup {
@@ -257,6 +264,7 @@ body {
 
 /* Role showcase cards */
 .role-selection {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
@@ -278,9 +286,9 @@ body {
     0 12px 30px rgba(18, 43, 73, 0.08);
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   justify-content: flex-start;
-  text-align: left;
+  text-align: center;
   text-decoration: none;
   min-height: 255px;
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
@@ -322,10 +330,11 @@ body {
 .role-card-top {
   width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-bottom: 0.95rem;
 }
 
 .card-icon-wrap {
@@ -391,12 +400,15 @@ body {
   font-size: 0.91rem;
   line-height: 1.55;
   color: #50667f;
-  margin-bottom: 1rem;
+  max-width: 34ch;
+  margin: 0 auto 1rem;
+  text-align: center;
 }
 
 .card-chips {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.45rem;
   margin-top: auto;
   margin-bottom: 1.15rem;
@@ -416,7 +428,8 @@ body {
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 0.55rem;
   padding: 0.72rem 1rem;
   border-radius: 12px;
   font-size: 0.88rem;
@@ -442,6 +455,7 @@ body {
 
 /* Footer highlights */
 .landing-features {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -480,8 +494,8 @@ body[data-theme="dark"].landing-page .hero-badge {
 }
 
 body[data-theme="dark"].landing-page .logo-halo {
-  border-color: rgba(148, 197, 255, 0.26);
-  background: linear-gradient(145deg, rgba(24, 48, 82, 0.9), rgba(15, 32, 58, 0.86));
+  border-color: rgba(148, 197, 255, 0.32);
+  background: #ffffff;
   box-shadow: 0 14px 32px rgba(2, 8, 18, 0.55);
 }
 
