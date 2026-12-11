@@ -5,6 +5,10 @@
     title: 'Creator & Lead Full-Stack Architect',
     tagline: 'Designing and engineering CampusSpace — turning complex campus scheduling into an effortless, zero-conflict experience.',
     email: 'sincerely.puneet@gmail.com',
+    linkedinUrl: 'https://www.linkedin.com/qr/AQCUtWCFRwS6ZcDFrcW_9185JPv_vcsFd9mawztWi-zrssIVytasb3AIwhnpEz0THQwFtxoCfiaHO2CAQ8nsly5HTxuMLRoRCBE?trkCode=inapp',
+    linkedinQrSrc: 'puneet-linkedin-qr.jpg',
+    instagramUrl: 'https://www.instagram.com/sincerely.puneet?knvt=MTdnMXNnMjJjc3I0dQ==',
+    instagramHandle: '@sincerely.puneet',
     location: 'MITS Gwalior • Smart Campus Initiative',
     highlights: [
       {
@@ -110,10 +114,15 @@
               <a class="dev-btn dev-btn-primary" href="${mailtoHref}">
                 ✉ Email Puneet →
               </a>
+              <a class="dev-btn dev-btn-linkedin" href="${escapeHtml(DEVELOPER.linkedinUrl)}" target="_blank" rel="noopener noreferrer">
+                in LinkedIn →
+              </a>
+              <a class="dev-btn dev-btn-instagram" href="${escapeHtml(DEVELOPER.instagramUrl)}" target="_blank" rel="noopener noreferrer">
+                ◎ Instagram →
+              </a>
               <button type="button" class="dev-btn dev-btn-secondary" data-dev-copy-email="${escapeHtml(DEVELOPER.email)}">
                 ⧉ Copy Email
               </button>
-              <span class="dev-email-pill" title="Developer Contact Email">${escapeHtml(DEVELOPER.email)}</span>
             </div>
           </div>
 
@@ -162,12 +171,56 @@
           </div>
         </section>
 
+        <section class="dev-section-block">
+          <div class="dev-section-head">
+            <h3>Social Profiles &amp; Direct Connect</h3>
+            <span>Connect professionally on LinkedIn, follow updates on Instagram, or scan the QR code</span>
+          </div>
+          <div class="dev-social-grid">
+            <article class="dev-social-card dev-social-card--qr">
+              <a class="dev-qr-frame" href="${escapeHtml(DEVELOPER.linkedinUrl)}" target="_blank" rel="noopener noreferrer" title="Open Puneet Kumar Singh on LinkedIn">
+                <img src="${escapeHtml(DEVELOPER.linkedinQrSrc)}" alt="LinkedIn QR code for Puneet Kumar Singh" loading="lazy" />
+              </a>
+              <div class="dev-social-body">
+                <span class="dev-social-tag dev-social-tag--linkedin">LinkedIn Profile &amp; QR</span>
+                <h4>${escapeHtml(DEVELOPER.name)}</h4>
+                <p>Scan with your phone camera or click below to connect with Puneet on LinkedIn.</p>
+                <a class="dev-btn dev-btn-linkedin" href="${escapeHtml(DEVELOPER.linkedinUrl)}" target="_blank" rel="noopener noreferrer">
+                  Open LinkedIn →
+                </a>
+              </div>
+            </article>
+
+            <article class="dev-social-card">
+              <div class="dev-social-body">
+                <span class="dev-social-tag dev-social-tag--instagram">Instagram</span>
+                <h4>${escapeHtml(DEVELOPER.instagramHandle)}</h4>
+                <p>Follow behind-the-scenes builds, campus life, and projects on Instagram.</p>
+                <a class="dev-btn dev-btn-instagram" href="${escapeHtml(DEVELOPER.instagramUrl)}" target="_blank" rel="noopener noreferrer">
+                  Open Instagram →
+                </a>
+              </div>
+            </article>
+
+            <article class="dev-social-card">
+              <div class="dev-social-body">
+                <span class="dev-social-tag">Direct Email</span>
+                <h4>${escapeHtml(DEVELOPER.email)}</h4>
+                <p>Have feedback, feature ideas, or collaboration inquiries? Drop a message anytime.</p>
+                <div class="dev-social-actions">
+                  <a class="dev-btn dev-btn-primary" href="${mailtoHref}">Send Email →</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
         <section class="dev-connect-banner">
           <div>
             <h3>Connect with ${escapeHtml(DEVELOPER.name)}</h3>
-            <p>Have feedback, feature ideas, or collaboration inquiries? Reach out directly at <a href="${mailtoHref}">${escapeHtml(DEVELOPER.email)}</a>.</p>
+            <p>Reach out via <a href="${escapeHtml(DEVELOPER.linkedinUrl)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>, <a href="${escapeHtml(DEVELOPER.instagramUrl)}" target="_blank" rel="noopener noreferrer">Instagram (${escapeHtml(DEVELOPER.instagramHandle)})</a>, or <a href="${mailtoHref}">${escapeHtml(DEVELOPER.email)}</a>.</p>
           </div>
-          <a class="dev-btn dev-btn-primary" href="${mailtoHref}">Send a Message →</a>
+          <a class="dev-btn dev-btn-primary" href="${escapeHtml(DEVELOPER.linkedinUrl)}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn →</a>
         </section>
       </div>
     `;
