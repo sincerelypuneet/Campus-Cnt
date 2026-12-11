@@ -5,6 +5,7 @@ import {
   setNotificationRead,
 } from '../services/policyAndNotifications.js';
 import { listStudentRecurringSeries } from '../services/recurringBookings.js';
+import { campusLocalDateKey, getCampusNowParts } from '../utils/campusTime.js';
 
 const active = (record) => record.active !== false;
 const asList = (value) => Array.isArray(value) ? value : value ? [value] : [];
@@ -23,10 +24,7 @@ const minuteOfDay = (value) => {
 };
 
 function localDateKey(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return campusLocalDateKey(date);
 }
 
 function matchesCurrentTime(entry, day, nowMinutes) {
@@ -100,8 +98,7 @@ export async function getDashboard(request, response) {
       };
     });
   const now = new Date();
-  const day = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const { weekday: day, minutesOfDay: nowMinutes } = getCampusNowParts(now);
   const publicClassrooms = classrooms.filter(active).map((room) => {
     const schedule = timetableRecords.filter((entry) => active(entry) && entry.classroomId === room.id);
     const hasSchedule = schedule.length > 0;

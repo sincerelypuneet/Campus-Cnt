@@ -60,6 +60,7 @@ import {
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import { campusLocalDateKey, getCampusNowParts } from './utils/campusTime.js';
 
 dotenv.config();
 
@@ -88,7 +89,13 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
+app.use(express.static(path.join(__dirname, '..', 'frontend'), {
+  setHeaders(res, filePath) {
+    if (/\.(html|js|css)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  },
+}));
 
 /** Health check endpoint */
 app.get('/api/health', (req, res) => {
@@ -183,14 +190,14 @@ function validateComputerLabTime(input) {
   const start = computerLabMinuteOfDay(startTime);
   const end = computerLabMinuteOfDay(endTime);
   const now = new Date();
-  const today = localDateKey(now);
+  const { dateKey: today, minutesOfDay: nowMinutes } = getCampusNowParts(now);
   if (!isValidComputerLabDate(date) || date < today) {
     return { error: 'Choose a valid date that is today or later.' };
   }
   if (start === null || end === null || start >= end) {
     return { error: 'Enter valid 24-hour times, with the end time after the start time.' };
   }
-  if (date === today && start <= now.getHours() * 60 + now.getMinutes()) {
+  if (date === today && start <= nowMinutes) {
     return { error: 'Choose a start time that has not passed.' };
   }
   return { value: { date, startTime, endTime } };
@@ -219,10 +226,7 @@ function isComputerLabBooking(booking) {
 }
 
 function localDateKey(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return campusLocalDateKey(date);
 }
 
 function validateClassroomSearch(input, minCapacityRequired = true) {
@@ -611,7 +615,7 @@ app.get('/api/admin/stats', authenticate, requireRole('admin'), async (req, res)
   ]);
 
   // Simple today filter based on day name (Mon‑Sun). For demo, we just return all entries.
-  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long' }); // e.g., "Monday"
+  const today = getCampusNowParts().weekday; // e.g., "Monday"
   const todaysClasses = timetable.filter(entry => entry.day === today);
 
   // Determine free classrooms (those not used in today's classes)
@@ -721,8 +725,7 @@ app.get('/api/student/faculty/:id', authenticate, requireRole('student'), handle
     return room ? (room.roomNumber || room.classroomNumber || room.name) : assigned;
   });
   const now = new Date();
-  const today = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
-  const todayDate = localDateKey(now);
+  const { weekday: today, dateKey: todayDate, dayIndex: todayDayIndex, minutesOfDay: nowMinutes } = getCampusNowParts(now);
   const todaySchedule = schedule.filter((entry) =>
     entry.date ? entry.date === todayDate : entry.day.toLowerCase() === today.toLowerCase()
   ).sort((a, b) => (teacherMinuteOfDay(a.startTime) ?? 0) - (teacherMinuteOfDay(b.startTime) ?? 0));
@@ -733,8 +736,8 @@ app.get('/api/student/faculty/:id', authenticate, requireRole('student'), handle
       ? new Date(`${entry.date}T00:00:00.000Z`).getUTCDay()
       : weekdayIndex.get(entry.day.toLowerCase());
     if (entryDay === undefined) return false;
-    const delta = (entryDay - now.getDay() + 7) % 7;
-    return delta > 0 || (delta === 0 && (teacherMinuteOfDay(entry.startTime) ?? -1) > now.getHours() * 60 + now.getMinutes());
+    const delta = (entryDay - todayDayIndex + 7) % 7;
+    return delta > 0 || (delta === 0 && (teacherMinuteOfDay(entry.startTime) ?? -1) > nowMinutes);
   }).sort((a, b) => {
     const aDay = a.date ? new Date(`${a.date}T00:00:00.000Z`).getUTCDay() : weekdayIndex.get(a.day.toLowerCase());
     const bDay = b.date ? new Date(`${b.date}T00:00:00.000Z`).getUTCDay() : weekdayIndex.get(b.day.toLowerCase());
@@ -842,7 +845,7 @@ app.get('/api/student/teacher/:id', authenticate, requireRole('student', 'admin'
   if (!teacher) return res.status(404).json({ message: 'Teacher not found' });
   const timetable = await db.read('timetable.json');
   const teacherSchedule = timetable.filter(entry => entryHasTeacher(entry, id) && entry.active !== false);
-  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long' });
+  const today = getCampusNowParts().weekday;
   const todays = teacherSchedule.filter(e => e.day === today);
   const upcoming = teacherSchedule.filter(e => {
     const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];

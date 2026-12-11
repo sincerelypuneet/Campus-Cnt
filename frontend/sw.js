@@ -1,5 +1,5 @@
 // frontend/sw.js — Lightweight PWA shell service worker
-const CACHE_NAME = 'campusspace-shell-v2';
+const CACHE_NAME = 'campusspace-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -22,7 +22,7 @@ const SHELL_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS).catch(() => null))
+      .then((cache) => cache.addAll(SHELL_ASSETS.map((asset) => new Request(asset, { cache: 'no-cache' }))).catch(() => null))
       .then(() => self.skipWaiting())
   );
 });
@@ -43,8 +43,12 @@ self.addEventListener('fetch', (event) => {
   // Never cache dynamic API data or authentication endpoints
   if (url.pathname.startsWith('/api/')) return;
 
+  const networkFetch = request.mode === 'navigate'
+    ? fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : fetch(request, { cache: 'no-cache' });
+
   event.respondWith(
-    fetch(request)
+    networkFetch
       .then((response) => {
         if (response && response.ok && response.type === 'basic') {
           const clone = response.clone();

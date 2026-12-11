@@ -8,6 +8,7 @@ import { app } from './server.js';
 import db from './db.js';
 import { enumerateRecurringDates } from './services/recurringBookings.js';
 import { parseSmartAskQuery } from './services/smartAsk.js';
+import { getCampusNowParts } from './utils/campusTime.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let server;
@@ -403,4 +404,49 @@ test('icons.js defines SVG paths for every FontAwesome class used across fronten
     }
   }
   assert.deepEqual(missing, []);
+});
+
+test('Campus live status evaluates Asia/Kolkata time (21:03 Friday free) and disables stale JS caching', async (t) => {
+  const istParts = getCampusNowParts(new Date('2026-12-11T15:33:58Z'), 'Asia/Kolkata');
+  assert.deepEqual(istParts, {
+    dateKey: '2026-12-11',
+    weekday: 'Friday',
+    dayIndex: 5,
+    hours: 21,
+    minutes: 3,
+    hhmm: '21:03',
+    minutesOfDay: 21 * 60 + 3,
+  });
+
+  const utcParts = getCampusNowParts(new Date('2026-12-11T15:33:58Z'), 'UTC');
+  assert.equal(utcParts.hours, 15);
+  assert.equal(utcParts.minutes, 33);
+
+  const prevCampusTz = process.env.CAMPUS_TIMEZONE;
+  process.env.CAMPUS_TIMEZONE = 'Asia/Kolkata';
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-11T15:33:58Z') });
+  try {
+    const dashRes = await fetch(`${baseUrl}/api/student/dashboard`, {
+      headers: { Cookie: studentCookie },
+    });
+    assert.equal(dashRes.status, 200);
+    const dash = await dashRes.json();
+    assert.equal(dash.date, '2026-12-11');
+    for (const roomNo of ['M201', 'M202', 'M203', 'M204', 'M205']) {
+      const room = dash.classrooms.find((r) => (r.roomNumber || r.name) === roomNo);
+      assert.ok(room, `Expected classroom ${roomNo} in student dashboard`);
+      assert.equal(room.availability, 'free', `${roomNo} should be free at 21:03 IST Friday`);
+    }
+  } finally {
+    t.mock.timers.reset();
+    if (prevCampusTz === undefined) {
+      delete process.env.CAMPUS_TIMEZONE;
+    } else {
+      process.env.CAMPUS_TIMEZONE = prevCampusTz;
+    }
+  }
+
+  const assetRes = await fetch(`${baseUrl}/student.js`);
+  assert.equal(assetRes.status, 200);
+  assert.equal(assetRes.headers.get('cache-control'), 'no-cache');
 });

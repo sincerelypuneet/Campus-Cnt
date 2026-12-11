@@ -1,3 +1,5 @@
+import { getCampusNowParts } from '../utils/campusTime.js';
+
 const inactiveStatuses = new Set(['cancelled', 'canceled', 'rejected', 'denied', 'expired']);
 const unavailableStatuses = new Set(['unavailable', 'out of office', 'leave', 'outside working hours']);
 const availableStatuses = new Set(['available', 'confirmed']);
@@ -166,8 +168,7 @@ export function calculateAvailability({
   const classOverlap = classes.some((interval) => overlaps(interval, queryStart, queryEnd));
   const unavailableOverlap = unavailable.some((interval) => overlaps(interval, queryStart, queryEnd));
   const busyOverlap = busy.some((interval) => overlaps(interval, queryStart, queryEnd));
-  const currentDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const currentMinute = now.getHours() * 60 + now.getMinutes();
+  const { dateKey: currentDate, minutesOfDay: currentMinute } = getCampusNowParts(now);
   const currentlyTeaching = date === currentDate &&
     queryStart <= currentMinute && currentMinute < queryEnd &&
     classes.some((interval) => interval.start <= currentMinute && interval.end > currentMinute);
@@ -202,9 +203,7 @@ export function calculateAvailability({
 }
 
 export function currentAvailability({ teacher, timetable, availabilityRecords, now = new Date() }) {
-  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const day = weekdays[now.getDay()];
-  const currentMinute = now.getHours() * 60 + now.getMinutes();
+  const { dateKey: date, weekday: day, minutesOfDay: currentMinute } = getCampusNowParts(now);
   const schedule = scheduleForDay(timetable, teacher.id, date, day, '');
   const availability = dayRecords(availabilityRecords, teacher.id, date, day, '');
   const working = workingIntervals(teacher.workingHours, day);

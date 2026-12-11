@@ -6,23 +6,20 @@ import { currentAvailability } from './teacherAvailability.js';
 import { findActiveBlackoutForDate } from './policyAndNotifications.js';
 import { expandApprovedEventsToReservations } from './smartCampusOps.js';
 import { searchUnifiedResources, validateUnifiedSearch } from './unifiedSearch.js';
+import { addDaysToDateKey, campusLocalDateKey, getCampusNowParts } from '../utils/campusTime.js';
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 function localDateKey(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return campusLocalDateKey(date);
 }
 
 function addDaysKey(date, deltaDays) {
-  const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate() + deltaDays);
-  return localDateKey(copy);
+  return addDaysToDateKey(campusLocalDateKey(date), deltaDays);
 }
 
 function nextWeekdayDateKey(now, targetWeekdayIdx) {
-  const cur = now.getDay();
+  const cur = getCampusNowParts(now).dayIndex;
   let diff = (targetWeekdayIdx - cur + 7) % 7;
   if (diff === 0) diff = 7;
   return addDaysKey(now, diff);
@@ -44,7 +41,7 @@ function to24Hour(hourRaw, minRaw, meridiem) {
 }
 
 function defaultUpcomingWindow(now) {
-  const curMin = now.getHours() * 60 + now.getMinutes();
+  const curMin = getCampusNowParts(now).minutesOfDay;
   const roundedStartMin = Math.max(8 * 60, Math.min(19 * 60, Math.ceil((curMin + 5) / 30) * 30));
   const startH = Math.floor(roundedStartMin / 60);
   const startM = roundedStartMin % 60;

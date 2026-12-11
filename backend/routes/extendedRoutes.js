@@ -1,6 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import db from '../db.js';
+import { campusHhMm, getCampusNowParts } from '../utils/campusTime.js';
 import {
   isValidDateKey,
   minuteOfDay,
@@ -159,7 +160,7 @@ function normalizeDay(dayValue) {
 }
 
 function currentHhMm(now = new Date()) {
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return campusHhMm(now);
 }
 
 export function createExtendedRouter({
@@ -1080,7 +1081,7 @@ export function createExtendedRouter({
           floor: entry.floor ?? room?.floor ?? '',
         };
       });
-    const todayName = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date());
+    const todayName = getCampusNowParts().weekday;
     const todayClasses = myClasses
       .filter((c) => c.day === todayName)
       .sort((a, b) => String(a.startTime || '').localeCompare(String(a.startTime || '')));
@@ -1459,9 +1460,7 @@ export function createExtendedRouter({
     const viewer = typeof optionalResolveUser === 'function' ? await optionalResolveUser(req) : null;
     const now = new Date();
     const today = localDateKey(now);
-    const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
-    const nowTime = currentHhMm(now);
-    const nowMin = minuteOfDay(nowTime);
+    const { weekday, hhmm: nowTime, minutesOfDay: nowMin } = getCampusNowParts(now);
     const activeBlackout = findActiveBlackoutForDate(today, blackouts);
     const pauseClasses = Boolean(activeBlackout?.pauseRegularClasses);
 

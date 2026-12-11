@@ -5,6 +5,7 @@ import { isValidDateKey, minuteOfDay } from './classroomAvailability.js';
 import { getMaintenanceStatus } from './labMaintenance.js';
 import { findActiveBlackoutForDate } from './policyAndNotifications.js';
 import { expandApprovedEventsToReservations, intervalsOverlap } from './smartCampusOps.js';
+import { campusHhMm, getCampusNowParts } from '../utils/campusTime.js';
 
 export function normalizeFloorKey(rawFloor) {
   if (rawFloor === undefined || rawFloor === null) return '0';
@@ -25,7 +26,7 @@ export function formatFloorLabel(floorKey) {
 }
 
 function currentHhMm(now = new Date()) {
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return campusHhMm(now);
 }
 
 function findNextClassroomActivity({ roomId, queryDate, weekday, afterMin, timetable, reservations, pauseClasses }) {
@@ -72,16 +73,14 @@ export async function computeFloorStatusSnapshot({
   includeNext = false,
   now = new Date(),
 } = {}) {
+  const { dateKey: fallbackToday, hhmm: defaultStart, minutesOfDay: nowMin } = getCampusNowParts(now);
   const today = typeof localDateKey === 'function'
     ? localDateKey(now)
-    : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    : fallbackToday;
   const queryDate = typeof date === 'string' && date.trim() ? date.trim() : today;
   if (!isValidDateKey(queryDate)) {
     return { errorStatus: 400, errorMessage: 'Invalid date format (expected YYYY-MM-DD).' };
   }
-
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-  const defaultStart = currentHhMm(now);
   const qStart = typeof startTime === 'string' ? startTime.trim() : '';
   const qEnd = typeof endTime === 'string' ? endTime.trim() : '';
   const isCustomWindow = Boolean(qStart && qEnd);

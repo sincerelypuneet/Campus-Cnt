@@ -84,7 +84,10 @@
     },
     "read": false,
     "active": true,
-    "createdAt": "2026-12-11T15:30:50.971Z"
+    "createdAt": "2026-12-11T15:30:50.971Z",
+    "readBy": [
+      "0bb56cbe-2392-49b2-aa26-66c6e9c5f155"
+    ]
   },
   {
     "id": "7bb9d7de-ae28-4867-bc7b-fe8c6757bc24",
