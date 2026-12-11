@@ -15,5 +15,14 @@
     "active": true,
     "createdAt": "2026-11-17T04:37:32.125Z",
     "studentId": "6fa966ef-9dd9-4f8b-8780-2fb1d43a3197"
+  },
+  {
+    "id": "e9cd37be-282d-4acc-8423-052ed853d661",
+    "email": "new.otp.student.1796958069494@college.edu",
+    "role": "student",
+    "studentId": "c232da2a-88de-411a-9850-8801de81c5f2",
+    "authMethod": "email_otp",
+    "active": true,
+    "createdAt": "2026-12-11T03:01:09.525Z"
   }
 ]
