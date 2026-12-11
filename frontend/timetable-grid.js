@@ -49,6 +49,41 @@
     return { cls: 'tt-heat-3', text: `${count} peak` };
   }
 
+  function getTimetableClassGroups(entry) {
+    if (!entry) return [];
+    const sem = String(entry.semester || '').trim();
+    const sec = String(entry.section || '').trim();
+    const branches = Array.isArray(entry.branches) && entry.branches.length
+      ? entry.branches
+      : (entry.branch ? [entry.branch] : []);
+    if (branches.length && sem) {
+      return branches.map((b) => {
+        if (b === 'AI' && sem === 'III Sem' && /^Section\s+[12]\b/i.test(sec)) {
+          const match = sec.match(/^(Section\s+[12])/i);
+          return `${b} · ${sem} (${match[1]})`;
+        }
+        return `${b} · ${sem}`;
+      });
+    }
+    return entry.classOrSemester ? [String(entry.classOrSemester).trim()] : [];
+  }
+
+  function sortTimetableClassGroups(list) {
+    const semOrder = { 'III Sem': 1, 'V Sem': 2, 'VII Sem': 3 };
+    return [...new Set((list || []).filter(Boolean))].sort((a, b) => {
+      const aSem = Object.keys(semOrder).find((k) => a.includes(k)) || '';
+      const bSem = Object.keys(semOrder).find((k) => b.includes(k)) || '';
+      const diff = (semOrder[aSem] || 99) - (semOrder[bSem] || 99);
+      return diff !== 0 ? diff : a.localeCompare(b);
+    });
+  }
+
+  function entryMatchesTeacher(entry, teacherId) {
+    if (!entry || !teacherId) return false;
+    if (entry.teacherId === teacherId) return true;
+    return Array.isArray(entry.coTeacherIds) && entry.coTeacherIds.includes(teacherId);
+  }
+
   function renderTimetableGrid(container, options = {}) {
     if (!container) return;
     const {
@@ -57,6 +92,7 @@
       mode = 'grid',
       filterTeacherId = '',
       filterClassroomId = '',
+      filterClass = '',
       allowCreateSlot = false,
       onSelectEmptyCell = null,
       onSelectEntry = null,
@@ -65,8 +101,9 @@
     const teacherNameById = new Map((teachers || []).map((t) => [t.id, t.fullName || t.name || 'Faculty']));
     const visibleEntries = (entries || []).filter((e) => {
       if (!e || e.active === false) return false;
-      if (filterTeacherId && e.teacherId !== filterTeacherId) return false;
+      if (filterTeacherId && !entryMatchesTeacher(e, filterTeacherId)) return false;
       if (filterClassroomId && e.classroomId !== filterClassroomId) return false;
+      if (filterClass && !getTimetableClassGroups(e).includes(filterClass)) return false;
       return true;
     });
 
@@ -111,11 +148,17 @@
 
         const conflictFlag = isFocusedResource && hasPairOverlap(matches);
         const cards = matches.map((entry) => {
-          const teacherLabel = entry.teacherName || teacherNameById.get(entry.teacherId) || '';
-          const roomLabel = entry.classroomNumber || entry.classroomName || '';
+          const teacherLabel = entry.teacherNames || entry.teacherName || teacherNameById.get(entry.teacherId) || '';
+          const rawRoom = entry.classroomNumber || entry.classroomName || '';
+          const roomLabel = rawRoom === 'Institutional Slot'
+            ? ''
+            : (rawRoom === 'Online' ? 'Online' : (rawRoom ? `Rm ${rawRoom}` : ''));
+          const classLabel = !filterClass
+            ? [entry.classOrSemester, entry.section].filter(Boolean).join(' · ')
+            : entry.section || '';
           return `<div class="tt-slot-chip ${conflictFlag ? 'is-conflict' : ''}" data-tt-entry-id="${escapeHtml(entry.id)}" role="${onSelectEntry ? 'button' : 'note'}" tabindex="${onSelectEntry ? '0' : '-1'}">
-            <strong>${escapeHtml(entry.subjectName || 'Class')}${entry.subjectCode ? ` (${escapeHtml(entry.subjectCode)})` : ''}</strong>
-            <small>${escapeHtml([`${entry.startTime}–${entry.endTime}`, roomLabel && `Rm ${roomLabel}`, teacherLabel].filter(Boolean).join(' · '))}</small>
+            <strong>${escapeHtml(entry.subjectName || 'Class')}${entry.subjectCode && entry.subjectCode !== entry.subjectName ? ` (${escapeHtml(entry.subjectCode)})` : ''}</strong>
+            <small>${escapeHtml([`${entry.startTime}–${entry.endTime}`, roomLabel, classLabel, teacherLabel].filter(Boolean).join(' · '))}</small>
           </div>`;
         }).join('');
         return `<td class="tt-grid-cell">${cards}</td>`;
@@ -169,5 +212,8 @@
     container.addEventListener('click', container._ttBound);
   }
 
+  window.getTimetableClassGroups = getTimetableClassGroups;
+  window.sortTimetableClassGroups = sortTimetableClassGroups;
+  window.entryMatchesTimetableTeacher = entryMatchesTeacher;
   window.renderTimetableGrid = renderTimetableGrid;
 })();

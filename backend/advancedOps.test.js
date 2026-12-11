@@ -251,9 +251,21 @@ test('Facility Issue Ticketing creates issues and schedules maintenance directly
 });
 
 test('Multi-Day Event Bookings, Academic Blackout Calendar, and Faculty Room-Swap Finder integrate cleanly', async () => {
-  const classrooms = await db.read('classrooms.json');
-  const room = classrooms.find((c) => c && c.active !== false);
-  assert.ok(room);
+  const roomRes = await fetch(`${baseUrl}/api/admin/classrooms`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({
+      roomNumber: `EV-${Date.now()}`,
+      building: 'Main Building',
+      floorNumber: 1,
+      seatingCapacity: 80,
+      roomType: 'Seminar Hall',
+      facilities: ['Projector'],
+    }),
+  });
+  assert.equal(roomRes.status, 201);
+  const room = await roomRes.json();
+  assert.ok(room?.id);
 
   const day1 = nextFutureDate(14);
   const day2 = nextFutureDate(15);

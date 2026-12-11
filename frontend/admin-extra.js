@@ -58,6 +58,7 @@
       studentForm.elements.id.value = existingStudent?.id || '';
       studentForm.elements.fullName.value = existingStudent?.fullName || '';
       studentForm.elements.email.value = existingStudent?.email || '';
+      studentForm.elements.email.required = !isEdit || Boolean(existingStudent?.email);
       studentForm.elements.studentId.value = existingStudent?.studentId || '';
       studentForm.elements.department.value = existingStudent?.department || '';
       studentForm.elements.program.value = existingStudent?.program || '';
@@ -856,7 +857,7 @@
         sampleName: 'students-sample.csv',
         sampleRows: [
           'fullName,email,studentId,department,program,semester,section,phone,password',
-          'Rohan Verma,rohan.verma@mitsgwalior.in,0901CS231001,Computer Science,B.Tech,5th Semester,A,9893001122,Student@123',
+          'Rohan Verma,rohan.verma@campusspace.local,0901CS231001,Computer Science,B.Tech,5th Semester,A,9893001122,Student@123',
         ].join('\n'),
         eventType: 'student',
         entityLabel: 'student account(s)',

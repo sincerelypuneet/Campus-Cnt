@@ -1,6 +1,7 @@
 (() => {
   const views = {
     dashboard: 'Dashboard',
+    timetable: 'Master Timetable',
     teachers: 'Find a Teacher',
     availability: 'Teacher Availability',
     classrooms: 'Find Free Classroom',
@@ -23,6 +24,7 @@
   let searchTerm = '';
   let toastTimer;
   let otpLogin = null;
+  const masterTimetableState = { classFilter: '', teacherId: '', classroomId: '', mode: 'grid' };
   const teacherSlotsState = { teacherId: '', loading: false, slots: [], error: '' };
 
   const escapeHtml = (value) => String(value == null ? '' : value)
@@ -176,10 +178,10 @@
     <div id="student-smart-ask-results" class="smart-ask-results" hidden></div>
     <div class="section-title-row"><h2>Quick links</h2></div>
     <section class="quick-grid" aria-label="Quick links">
+      <button class="quick-card" data-go="timetable"><span class="quick-icon quick-icon--blue">📅</span><span class="quick-card-copy"><strong>Master Timetable</strong><small>Browse Centre for AI class schedules (July–Dec 2026)</small></span><span class="quick-arrow">›</span></button>
       <button class="quick-card" data-go="teachers"><span class="quick-icon quick-icon--violet">♙</span><span class="quick-card-copy"><strong>Find a Teacher</strong><small>Browse faculty profiles and contact details</small></span><span class="quick-arrow">›</span></button>
       <button class="quick-card" data-go="classrooms"><span class="quick-icon quick-icon--green">▤</span><span class="quick-card-copy"><strong>Find a Free Classroom</strong><small>See rooms not scheduled for use right now</small></span><span class="quick-arrow">›</span></button>
       <button class="quick-card" data-go="labs"><span class="quick-icon quick-icon--orange">▦</span><span class="quick-card-copy"><strong>Find a Computer Lab</strong><small>Explore campus labs and request a visit</small></span><span class="quick-arrow">›</span></button>
-      <button class="quick-card" data-go="map"><span class="quick-icon quick-icon--blue">🗺</span><span class="quick-card-copy"><strong>Campus Map</strong><small>Explore MITS Gwalior buildings &amp; UniMap</small></span><span class="quick-arrow">›</span></button>
     </section>
     <section class="dashboard-grid">
       <div class="panel"><div class="section-title-row"><div><h2>Today's available resources</h2><p class="panel-subtitle">Room schedule and campus lab information</p></div><button class="text-button" data-go="classrooms">See all</button></div><div class="resource-list">${roomsMarkup}</div></div>
@@ -195,9 +197,13 @@
       const teacher = teacherById(selectedTeacherId);
       if (!teacher) selectedTeacherId = null;
       else {
-        const entries = data.timetable.filter((entry) => entry.teacherId === teacher.id);
+        const entries = data.timetable.filter((entry) =>
+          typeof window.entryMatchesTimetableTeacher === 'function'
+            ? window.entryMatchesTimetableTeacher(entry, teacher.id)
+            : entry.teacherId === teacher.id
+        );
         const timetable = entries.length
-          ? entries.map((entry) => `<div class="timetable-item"><div><strong>${escapeHtml(entry.day)} · ${escapeHtml(entry.subjectName || entry.activity || 'Scheduled activity')}</strong><small>${escapeHtml([entry.building, entry.classroomNumber && `Room ${entry.classroomNumber}`, entry.classroomName].filter(Boolean).join(' · '))}</small></div><span class="timetable-time">${escapeHtml(entry.startTime)}–${escapeHtml(entry.endTime)}</span></div>`).join('')
+          ? entries.map((entry) => `<div class="timetable-item"><div><strong>${escapeHtml(entry.day)} · ${escapeHtml(entry.subjectName || entry.activity || 'Scheduled activity')}${entry.subjectCode ? ` (${escapeHtml(entry.subjectCode)})` : ''}</strong><small>${escapeHtml([entry.classOrSemester, entry.section, entry.building, entry.classroomNumber && entry.classroomNumber !== 'Online' && entry.classroomNumber !== 'Institutional Slot' ? `Room ${entry.classroomNumber}` : entry.classroomNumber].filter(Boolean).join(' · '))}</small></div><span class="timetable-time">${escapeHtml(entry.startTime)}–${escapeHtml(entry.endTime)}</span></div>`).join('')
           : emptyState('No timetable published', 'The campus has not added timetable entries for this teacher.');
         const slotsBody = teacherSlotsState.teacherId === teacher.id
           ? (teacherSlotsState.loading
@@ -515,6 +521,106 @@
       <section class="panel announcement-list">${announcements || emptyState('No announcements published', 'Campus notices will appear here when they are added.')}</section>`;
   }
 
+  function getMasterTimetableClasses() {
+    const raw = (data.timetable || []).flatMap((e) =>
+      typeof window.getTimetableClassGroups === 'function' ? window.getTimetableClassGroups(e) : [e.classOrSemester]
+    );
+    return typeof window.sortTimetableClassGroups === 'function'
+      ? window.sortTimetableClassGroups(raw)
+      : [...new Set(raw.filter(Boolean))];
+  }
+
+  function getFilteredMasterEntries() {
+    const { classFilter, teacherId, classroomId } = masterTimetableState;
+    const activeClassFilter = classFilter && classFilter !== '__all__' ? classFilter : '';
+    return (data.timetable || []).filter((e) => {
+      if (!e || e.active === false) return false;
+      if (activeClassFilter && typeof window.getTimetableClassGroups === 'function' && !window.getTimetableClassGroups(e).includes(activeClassFilter)) return false;
+      if (teacherId && !(typeof window.entryMatchesTimetableTeacher === 'function' ? window.entryMatchesTimetableTeacher(e, teacherId) : e.teacherId === teacherId)) return false;
+      if (classroomId && e.classroomId !== classroomId) return false;
+      return true;
+    });
+  }
+
+  function masterTimetableView() {
+    const classOptions = getMasterTimetableClasses();
+    if (!masterTimetableState.classFilter && classOptions.length && !masterTimetableState.teacherId && !masterTimetableState.classroomId) {
+      masterTimetableState.classFilter = classOptions[0];
+    }
+    const scheduledTeacherIds = new Set();
+    (data.timetable || []).forEach((e) => {
+      if (e.teacherId) scheduledTeacherIds.add(e.teacherId);
+      if (Array.isArray(e.coTeacherIds)) e.coTeacherIds.forEach((id) => scheduledTeacherIds.add(id));
+    });
+    const teacherOptions = (data.teachers || [])
+      .filter((t) => scheduledTeacherIds.has(t.id))
+      .sort((a, b) => String(a.fullName || '').localeCompare(String(b.fullName || '')));
+
+    const roomMap = new Map();
+    (data.timetable || []).forEach((e) => {
+      if (e.classroomId && !roomMap.has(e.classroomId)) {
+        roomMap.set(e.classroomId, e.classroomNumber || e.classroomName || 'Room');
+      }
+    });
+    const roomOptions = [...roomMap.entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+    const filtered = getFilteredMasterEntries();
+    const dayOrder = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const sortedList = [...filtered].sort((a, b) =>
+      dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day) || String(a.startTime || '').localeCompare(String(b.startTime || ''))
+    );
+
+    const listBody = sortedList.length
+      ? sortedList.map((e) => `<div class="timetable-item">
+          <div>
+            <strong>${escapeHtml(e.day)} · ${escapeHtml(e.subjectName || 'Class')}${e.subjectCode && e.subjectCode !== e.subjectName ? ` (${escapeHtml(e.subjectCode)})` : ''}</strong>
+            <small>${escapeHtml([
+              [e.classOrSemester, e.section].filter(Boolean).join(' · '),
+              e.teacherNames || e.teacherName || '',
+              [e.building, e.classroomNumber].filter(Boolean).join(' · '),
+            ].filter(Boolean).join(' · '))}</small>
+          </div>
+          <span class="timetable-time">${escapeHtml(e.startTime)}–${escapeHtml(e.endTime)}</span>
+        </div>`).join('')
+      : emptyState('No matching classes', 'Try clearing one of the filters to see more scheduled slots.');
+
+    return `${pageHeading(
+      'Master Timetable',
+      'Centre for Artificial Intelligence · Session: July–Dec. 2026 (W.E.F 28.07.2026)',
+      filtered.length ? '<button type="button" class="button button--quiet" data-export-master-tt>Export .ics</button>' : ''
+    )}
+      <section class="panel" style="margin-bottom:20px;">
+        <div class="request-form" style="grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin-bottom:14px;">
+          <label>Branch &amp; Semester
+            <select class="input" id="master-tt-class">
+              <option value="__all__"${masterTimetableState.classFilter === '__all__' ? ' selected' : ''}>All Branches &amp; Semesters</option>
+              ${classOptions.map((c) => `<option value="${escapeHtml(c)}"${masterTimetableState.classFilter === c ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </label>
+          <label>Faculty
+            <select class="input" id="master-tt-teacher">
+              <option value="">All Faculty</option>
+              ${teacherOptions.map((t) => `<option value="${escapeHtml(t.id)}"${masterTimetableState.teacherId === t.id ? ' selected' : ''}>${escapeHtml(t.fullName)}</option>`).join('')}
+            </select>
+          </label>
+          <label>Room / Venue
+            <select class="input" id="master-tt-room">
+              <option value="">All Rooms</option>
+              ${roomOptions.map(([id, label]) => `<option value="${escapeHtml(id)}"${masterTimetableState.classroomId === id ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('')}
+            </select>
+          </label>
+          <label>View Mode
+            <select class="input" id="master-tt-mode">
+              <option value="grid"${masterTimetableState.mode === 'grid' ? ' selected' : ''}>Weekly Grid</option>
+              <option value="list"${masterTimetableState.mode === 'list' ? ' selected' : ''}>List View</option>
+            </select>
+          </label>
+        </div>
+        ${masterTimetableState.mode === 'grid'
+          ? '<div id="student-master-tt-grid"></div>'
+          : `<div>${listBody}</div>`}
+      </section>`;
+  }
+
   function mapView() {
     return `${pageHeading('Campus Map', 'Official interactive campus map of MITS Gwalior (UniMap) for students and faculty.')}
       <div id="student-campus-map-root"></div>`;
@@ -567,10 +673,20 @@
     if (!data) return;
     updateHeader();
     const renderers = {
-      dashboard, teachers: teachersView, availability: availabilityView, classrooms: classroomsView,
+      dashboard, timetable: masterTimetableView, teachers: teachersView, availability: availabilityView, classrooms: classroomsView,
       resources: resourcesView, labs: labsView, requests: requestsView, map: mapView, notifications: notificationsView, profile: profileView, developer: developerView
     };
     page.innerHTML = renderers[activeView]();
+    if (activeView === 'timetable' && masterTimetableState.mode === 'grid' && typeof window.renderTimetableGrid === 'function') {
+      window.renderTimetableGrid(document.getElementById('student-master-tt-grid'), {
+        entries: data.timetable || [],
+        teachers: data.teachers || [],
+        mode: 'grid',
+        filterClass: masterTimetableState.classFilter === '__all__' ? '' : masterTimetableState.classFilter,
+        filterTeacherId: masterTimetableState.teacherId,
+        filterClassroomId: masterTimetableState.classroomId,
+      });
+    }
     if (activeView === 'map' && typeof window.renderCampusMap === 'function') {
       window.renderCampusMap(document.getElementById('student-campus-map-root'), {
         portal: 'student',
@@ -917,13 +1033,27 @@
       return;
     }
 
+    const exportMasterBtn = event.target.closest('[data-export-master-tt]');
+    if (exportMasterBtn) {
+      const entries = getFilteredMasterEntries();
+      if (entries.length) {
+        const slug = (masterTimetableState.classFilter && masterTimetableState.classFilter !== '__all__' ? masterTimetableState.classFilter : 'master-timetable')
+          .toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        window.CampusCalendar?.downloadWeeklyTimetable(entries, `${slug}.ics`);
+        showToast('Weekly timetable exported (.ics).');
+      }
+      return;
+    }
+
     const exportTtBtn = event.target.closest('[data-export-teacher-tt]');
     if (exportTtBtn) {
       const tid = exportTtBtn.dataset.exportTeacherTt;
       const teacher = teacherById(tid);
-      const entries = (data.timetable || []).filter((e) => e.teacherId === tid).map((e) => ({
+      const entries = (data.timetable || []).filter((e) =>
+        typeof window.entryMatchesTimetableTeacher === 'function' ? window.entryMatchesTimetableTeacher(e, tid) : e.teacherId === tid
+      ).map((e) => ({
         ...e,
-        teacherName: teacher?.fullName || '',
+        teacherName: e.teacherNames || teacher?.fullName || '',
       }));
       if (entries.length) {
         window.CampusCalendar?.downloadWeeklyTimetable(entries, `${(teacher?.fullName || 'faculty').toLowerCase().replace(/\s+/g, '-')}-timetable.ics`);
@@ -1090,6 +1220,26 @@
   });
 
   page.addEventListener('change', (event) => {
+    if (event.target.id === 'master-tt-class') {
+      masterTimetableState.classFilter = event.target.value;
+      render();
+      return;
+    }
+    if (event.target.id === 'master-tt-teacher') {
+      masterTimetableState.teacherId = event.target.value;
+      render();
+      return;
+    }
+    if (event.target.id === 'master-tt-room') {
+      masterTimetableState.classroomId = event.target.value;
+      render();
+      return;
+    }
+    if (event.target.id === 'master-tt-mode') {
+      masterTimetableState.mode = event.target.value;
+      render();
+      return;
+    }
     if (event.target.closest('#student-recurring-form') && ['resourceKind', 'labId'].includes(event.target.name)) {
       syncRecurringResourceFields();
     }

@@ -133,7 +133,7 @@ function dayRecords(records, teacherId, date, day, department) {
 function scheduleForDay(timetable, teacherId, date, day, department) {
   return timetable.filter((entry) =>
     isActive(entry) &&
-    entry.teacherId === teacherId &&
+    (entry.teacherId === teacherId || (Array.isArray(entry.coTeacherIds) && entry.coTeacherIds.includes(teacherId))) &&
     appliesToDate(entry, date, day) &&
     (!department || !entry.departmentId || entry.departmentId === department)
   );

@@ -128,7 +128,7 @@ function appliesToDate(record, date, weekday, fallbackToAllDays = false) {
   if (record.startDate || record.endDate) {
     return (!record.startDate || record.startDate <= date) && (!record.endDate || record.endDate >= date);
   }
-  if (record.day) return String(record.day).toLowerCase() === weekday.toLowerCase();
+  if (record.day && weekday) return String(record.day).toLowerCase() === weekday.toLowerCase();
   return fallbackToAllDays;
 }
 

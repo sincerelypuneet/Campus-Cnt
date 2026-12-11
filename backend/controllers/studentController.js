@@ -88,13 +88,14 @@ export async function getDashboard(request, response) {
   const visibleTeachers = teachers.filter(active);
   const teacherById = new Map(visibleTeachers.map((teacher) => [teacher.id, teacher]));
   const timetable = timetableRecords
-    .filter((entry) => active(entry) && teacherById.has(entry.teacherId))
+    .filter((entry) => active(entry) && (!entry.teacherId || teacherById.has(entry.teacherId)))
     .map((entry) => {
       const room = classrooms.find((item) => item.id === entry.classroomId);
+      const primaryTeacher = entry.teacherId ? teacherById.get(entry.teacherId) : null;
       return {
         ...entry,
         subjectName: entry.subjectName || subjectById.get(entry.subjectId) || '',
-        teacherName: teacherById.get(entry.teacherId).fullName,
+        teacherName: entry.teacherNames || primaryTeacher?.fullName || 'Department / Unassigned',
         classroomName: room?.name || entry.classroomNumber || '',
       };
     });

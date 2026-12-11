@@ -5,7 +5,7 @@ import { isValidDateKey, minuteOfDay } from './classroomAvailability.js';
 import { currentAvailability } from './teacherAvailability.js';
 import { findActiveBlackoutForDate } from './policyAndNotifications.js';
 import { expandApprovedEventsToReservations } from './smartCampusOps.js';
-import { searchUnifiedResources } from './unifiedSearch.js';
+import { searchUnifiedResources, validateUnifiedSearch } from './unifiedSearch.js';
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -326,18 +326,28 @@ export async function executeSmartAsk({ query, now = new Date() }) {
   ];
 
   const facilityQuery = parsed.facilities.filter((f) => !['hpc', 'lpc'].includes(f)).join(' ');
+  const criteriaValidation = validateUnifiedSearch({
+    resourceType: parsed.resourceType,
+    date: parsed.date,
+    startTime: parsed.startTime,
+    endTime: parsed.endTime,
+    minCapacity: parsed.minCapacity,
+    building: parsed.building,
+    facilities: facilityQuery,
+    availableOnly: true,
+    sortBy: parsed.minCapacity > 1 ? 'capacity' : 'name',
+    sortOrder: 'asc',
+  });
+  if (criteriaValidation.error) {
+    return {
+      intent: parsed.intent,
+      parsed,
+      summary: criteriaValidation.error,
+      recommendations: [],
+    };
+  }
   const results = searchUnifiedResources({
-    criteria: {
-      resourceType: parsed.resourceType,
-      date: parsed.date,
-      startTime: parsed.startTime,
-      endTime: parsed.endTime,
-      minCapacity: parsed.minCapacity,
-      building: parsed.building,
-      facility: facilityQuery,
-      availableOnly: true,
-      sortBy: parsed.minCapacity > 1 ? 'capacity_asc' : 'name',
-    },
+    criteria: criteriaValidation.value,
     classrooms,
     timetable: pauseClasses ? [] : timetable,
     classroomReservations: mergedReservations,

@@ -1933,5 +1933,151 @@
       "Air Conditioning"
     ],
     "active": true
+  },
+  {
+    "id": "417a8f66-f49b-405b-9fbc-64c97488fac2",
+    "name": "M301",
+    "roomNumber": "M301",
+    "classroomNumber": "M301",
+    "building": "AI Building",
+    "floor": "3",
+    "floorNumber": 3,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Classroom / Lab",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard",
+      "Workstations"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard",
+      "Workstations"
+    ],
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "name": "Arch-Library",
+    "roomNumber": "Arch-Library",
+    "classroomNumber": "Arch-Library",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 60,
+    "seatingCapacity": 60,
+    "roomType": "Seminar / Library Hall",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "resources": [
+      "Projector",
+      "Whiteboard"
+    ],
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1af22c3f-bad9-41c3-bf43-d9db899f5d70",
+    "name": "HPC Lab",
+    "roomNumber": "HPC",
+    "classroomNumber": "HPC",
+    "building": "AI Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 40,
+    "seatingCapacity": 40,
+    "roomType": "HPC Lab",
+    "availabilityStatus": "available",
+    "facilities": [
+      "GPU Workstations",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "resources": [
+      "GPU Workstations",
+      "Projector",
+      "Air Conditioning"
+    ],
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4a72ad5c-19ec-42f1-85f6-c5bdb5dcda3e",
+    "name": "HPC & AR-VR Lab",
+    "roomNumber": "HPC, AR-VR",
+    "classroomNumber": "HPC, AR-VR",
+    "building": "AI Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 40,
+    "seatingCapacity": 40,
+    "roomType": "AR-VR & HPC Lab",
+    "availabilityStatus": "available",
+    "facilities": [
+      "AR/VR Headsets",
+      "GPU Workstations",
+      "Projector"
+    ],
+    "resources": [
+      "AR/VR Headsets",
+      "GPU Workstations",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ee32948c-5811-4385-9b9e-274278c2a5ad",
+    "name": "M007 – IoT Lab",
+    "roomNumber": "IoT Lab",
+    "classroomNumber": "IoT Lab",
+    "building": "AI Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 30,
+    "seatingCapacity": 30,
+    "roomType": "IoT Lab",
+    "availabilityStatus": "available",
+    "facilities": [
+      "IoT Sensor Kits",
+      "Raspberry Pi",
+      "Arduino",
+      "PCs"
+    ],
+    "resources": [
+      "IoT Sensor Kits",
+      "Raspberry Pi",
+      "Arduino",
+      "PCs"
+    ],
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "416053e8-c5bf-486a-a320-42e60ca421c0",
+    "name": "Online (Virtual)",
+    "roomNumber": "Online",
+    "classroomNumber": "Online",
+    "building": "Online",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 0,
+    "seatingCapacity": 0,
+    "roomType": "Virtual Classroom",
+    "availabilityStatus": "unavailable",
+    "facilities": [
+      "Video Conferencing"
+    ],
+    "resources": [
+      "Video Conferencing"
+    ],
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
   }
 ]

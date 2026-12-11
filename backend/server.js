@@ -275,9 +275,15 @@ function teacherSubjects(teacher, schedule, subjectById) {
   return [...names];
 }
 
+function entryHasTeacher(entry, teacherId) {
+  if (!entry || !teacherId) return false;
+  if (entry.teacherId === teacherId) return true;
+  return Array.isArray(entry.coTeacherIds) && entry.coTeacherIds.includes(teacherId);
+}
+
 function publicTeacher(teacher, departments, subjectById, schedule) {
   const department = departments.find((item) => item.id === teacher.departmentId);
-  const taught = schedule.filter((entry) => entry.teacherId === teacher.id && entry.active !== false);
+  const taught = schedule.filter((entry) => entryHasTeacher(entry, teacher.id) && entry.active !== false);
   return {
     id: teacher.id,
     teacherId: teacher.id,
@@ -706,10 +712,10 @@ app.get('/api/student/faculty/:id', authenticate, requireRole('student'), handle
   const teacher = teachers.find((item) => item.id === req.params.id && item.active !== false);
   if (!teacher) return res.status(404).json({ message: 'Teacher not found.' });
   const subjectById = new Map(subjects.map((subject) => [subject.id, subject.name]));
-  const schedule = timetable.filter((entry) => entry.teacherId === teacher.id && entry.active !== false)
+  const schedule = timetable.filter((entry) => entryHasTeacher(entry, teacher.id) && entry.active !== false)
     .map((entry) => scheduleEntryDetails(entry, subjectById, classrooms));
   const profile = publicTeacher(teacher, departments, subjectById, timetable);
-  profile.subjectsTaught = teacherSubjects(teacher, timetable.filter((entry) => entry.teacherId === teacher.id && entry.active !== false), subjectById);
+  profile.subjectsTaught = teacherSubjects(teacher, timetable.filter((entry) => entryHasTeacher(entry, teacher.id) && entry.active !== false), subjectById);
   profile.assignedClassrooms = profile.assignedClassrooms.map((assigned) => {
     const room = classrooms.find((item) => item.id === assigned);
     return room ? (room.roomNumber || room.classroomNumber || room.name) : assigned;
@@ -835,7 +841,7 @@ app.get('/api/student/teacher/:id', authenticate, requireRole('student', 'admin'
   const teacher = await db.getById('teachers.json', id);
   if (!teacher) return res.status(404).json({ message: 'Teacher not found' });
   const timetable = await db.read('timetable.json');
-  const teacherSchedule = timetable.filter(entry => entry.teacherId === id);
+  const teacherSchedule = timetable.filter(entry => entryHasTeacher(entry, id) && entry.active !== false);
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long' });
   const todays = teacherSchedule.filter(e => e.day === today);
   const upcoming = teacherSchedule.filter(e => {
@@ -854,7 +860,7 @@ app.post('/api/student/teacher/:id/availability', authenticate, requireRole('stu
   const teacher = await db.getById('teachers.json', id);
   if (!teacher) return res.status(404).json({ message: 'Teacher not found' });
   const timetable = await db.read('timetable.json');
-  const entries = timetable.filter(e => e.teacherId === id && (!department || e.departmentId === department));
+  const entries = timetable.filter(e => entryHasTeacher(e, id) && e.active !== false && (!department || e.departmentId === department));
 
   const toMins = t => {
     const [h, m] = t.split(':').map(Number);
@@ -1020,7 +1026,7 @@ app.get('/api/teacher/timetable', authenticate, requireRole('teacher'), async (r
   const user = users.find(u => u.id === userId);
   if (!user || !user.teacherId) return res.status(404).json({ message: 'Teacher profile not found' });
   const teacherId = user.teacherId;
-  const tt = await db.find('timetable.json', r => r.teacherId === teacherId && r.active !== false);
+  const tt = await db.find('timetable.json', r => entryHasTeacher(r, teacherId) && r.active !== false);
   res.json(tt);
 });
 
@@ -1904,7 +1910,8 @@ function findTimetableConflict(entries, candidate, excludeId = null) {
     const ee = minuteOfDay(e.endTime);
     if (es === null || ee === null) continue;
     if (!(es < end && ee > start)) continue;
-    if (candidate.teacherId && e.teacherId === candidate.teacherId) {
+    const candidateTeachers = [candidate.teacherId, ...(Array.isArray(candidate.coTeacherIds) ? candidate.coTeacherIds : [])].filter(Boolean);
+    if (candidateTeachers.some((tid) => entryHasTeacher(e, tid))) {
       return `Schedule conflict: teacher already has ${e.subjectName || 'a class'} on ${e.day} (${e.startTime}–${e.endTime}).`;
     }
     if (candidate.classroomId && e.classroomId === candidate.classroomId) {

@@ -1,1 +1,6295 @@
-[]
+[
+  {
+    "id": "6d92addb-0b94-41cc-b218-c92fd6c78dad",
+    "teacherId": "e69cc0a7-4b97-4fa9-83a1-d22819c9050c",
+    "teacherNames": "Dr. Vibha Tiwari",
+    "facultyCodes": [
+      "VT"
+    ],
+    "subjectId": "61d86876-afa0-4b98-b59a-780ca9db380a",
+    "subjectName": "Augmented & Virtual Reality Lab",
+    "subjectCode": "3240721",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AIR · VII Sem",
+    "section": "Batch A & B",
+    "day": "Tuesday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "HPC, AR-VR",
+    "classroomId": "4a72ad5c-19ec-42f1-85f6-c5bdb5dcda3e",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "45f98638-d3ee-4e2b-8bdf-0f5c6570cee1",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "0e30dc1d-24f9-4b6e-b275-dd1c6a57fc64",
+    "subjectName": "Professional Skills & Competencies (PSC)",
+    "subjectCode": "3240723",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AIR · VII Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M105",
+    "classroomId": "d2890111-68f4-4016-a84e-9242845211c3",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "16d57896-3c07-45fc-a73f-5d415fe88175",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "0e30dc1d-24f9-4b6e-b275-dd1c6a57fc64",
+    "subjectName": "Professional Skills & Competencies (PSC)",
+    "subjectCode": "3240723",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AIR · VII Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "61cef102-ff4d-460f-856f-52d3f48dbf4d",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "1405a65c-4920-4307-8324-925dac8c8277",
+    "subjectName": "Creative Problem Solving",
+    "subjectCode": "3240722",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AIR · VII Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M105",
+    "classroomId": "d2890111-68f4-4016-a84e-9242845211c3",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ac5629e2-7398-4a52-b607-86c304e9d5ef",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Open Course-2 (OC-2)",
+    "subjectCode": "OC-2",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AIR · VII Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Campus",
+    "floor": "",
+    "classroomNumber": "Institutional Slot",
+    "classroomId": "",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a05741f7-036e-4e35-a8e6-ef9a730674fd",
+    "teacherId": "ac588d63-090d-4035-8b20-eee21e5866e4",
+    "teacherNames": "Dr. Mehuli Santra",
+    "facultyCodes": [
+      "MS"
+    ],
+    "subjectId": "102f7c1a-7447-4d8a-aa81-725330f67609",
+    "subjectName": "Universal Human Values & Professional Ethics (UHVPE)",
+    "subjectCode": "1000008",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AIR · VII Sem",
+    "section": "",
+    "day": "Monday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Online",
+    "floor": "0",
+    "classroomNumber": "Online",
+    "classroomId": "416053e8-c5bf-486a-a320-42e60ca421c0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "44ac153a-f7d4-43b8-a227-76861bbdf4de",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Professional Skills & Competencies (PSC)",
+    "subjectCode": "3270723 / 3280723",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS & AIML",
+    "branches": [
+      "AI&DS",
+      "AIML"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AI&DS & AIML · VII Sem",
+    "section": "Combined",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M205",
+    "classroomId": "06ed1421-3693-4510-9720-16743e13886e",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e53e5467-55f3-41eb-9645-ce28d47f0597",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "7dd8b0e3-0f32-4077-8945-1a4bcc54e83a",
+    "subjectName": "Creative Problem Solving",
+    "subjectCode": "3270722",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AI&DS · VII Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "HPC",
+    "classroomId": "1af22c3f-bad9-41c3-bf43-d9db899f5d70",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "94c9f947-88ac-4db4-acc3-9e4473b8b544",
+    "teacherId": "e69cc0a7-4b97-4fa9-83a1-d22819c9050c",
+    "teacherNames": "Dr. Vibha Tiwari",
+    "facultyCodes": [
+      "VT"
+    ],
+    "subjectId": "52a3b09e-b9cf-489f-94b9-c21d57cb0bf6",
+    "subjectName": "Augmented & Virtual Reality Lab",
+    "subjectCode": "3270721",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AI&DS · VII Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "HPC, AR-VR",
+    "classroomId": "4a72ad5c-19ec-42f1-85f6-c5bdb5dcda3e",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "18089caf-a878-40af-a76b-30cc22f4cbb0",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Professional Skills & Competencies (PSC)",
+    "subjectCode": "3270723 / 3280723",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS & AIML",
+    "branches": [
+      "AI&DS",
+      "AIML"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AI&DS & AIML · VII Sem",
+    "section": "Combined",
+    "day": "Friday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M205",
+    "classroomId": "06ed1421-3693-4510-9720-16743e13886e",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ef0ffa77-1554-440e-a830-bc9b1e821f21",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Open Course-2 (OC-2)",
+    "subjectCode": "OC-2",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AI&DS · VII Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Campus",
+    "floor": "",
+    "classroomNumber": "Institutional Slot",
+    "classroomId": "",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1b40c75d-aa04-4039-a93c-77fc63507be3",
+    "teacherId": "b7b442ff-3f54-459e-b941-ec614e8d427b",
+    "teacherNames": "Dr. Pritha Singh Kushwah",
+    "facultyCodes": [
+      "PSK"
+    ],
+    "subjectId": "102f7c1a-7447-4d8a-aa81-725330f67609",
+    "subjectName": "Universal Human Values & Professional Ethics (UHVPE)",
+    "subjectCode": "1000008",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS & AIML",
+    "branches": [
+      "AI&DS",
+      "AIML"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AI&DS & AIML · VII Sem",
+    "section": "Combined",
+    "day": "Monday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Online",
+    "floor": "0",
+    "classroomNumber": "Online",
+    "classroomId": "416053e8-c5bf-486a-a320-42e60ca421c0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c25f0233-e60f-44c0-9a95-324a83119660",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "b785bb52-7678-4f76-a578-c11ecf3fcf1f",
+    "subjectName": "Creative Problem Solving",
+    "subjectCode": "3280722",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AIML · VII Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "HPC",
+    "classroomId": "1af22c3f-bad9-41c3-bf43-d9db899f5d70",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e620f393-cca6-4206-a6f4-1c0ea48d3f5e",
+    "teacherId": "e69cc0a7-4b97-4fa9-83a1-d22819c9050c",
+    "teacherNames": "Dr. Vibha Tiwari",
+    "facultyCodes": [
+      "VT"
+    ],
+    "subjectId": "f8546787-56be-4eef-900e-fb66ff902440",
+    "subjectName": "Augmented & Virtual Reality Lab",
+    "subjectCode": "3280721",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AIML · VII Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "HPC, AR-VR",
+    "classroomId": "4a72ad5c-19ec-42f1-85f6-c5bdb5dcda3e",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1a6c8951-bcd1-4ede-a568-1d21c329caac",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Open Course-2 (OC-2)",
+    "subjectCode": "OC-2",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "VII Sem",
+    "classOrSemester": "AIML · VII Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Campus",
+    "floor": "",
+    "classroomNumber": "Institutional Slot",
+    "classroomId": "",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d2f7f42c-274c-44f1-b803-bf2c584a0efe",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "teacherNames": "Ms. Geetika Hazra",
+    "facultyCodes": [
+      "GH"
+    ],
+    "subjectId": "2abaaa42-bcf2-439a-88d3-9a29bf25d4ff",
+    "subjectName": "Cloud Computing & Virtualization",
+    "subjectCode": "31243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "db0cfdec-64e3-4866-8f69-5f82b1b6aeee",
+    "teacherId": "1b55f865-ba53-4bf0-84fb-c25d469775a2",
+    "teacherNames": "Dr. Sunil Kumar Shukla",
+    "facultyCodes": [
+      "SKS"
+    ],
+    "subjectId": "d7ebcd4a-a2d3-44e4-a5a5-3e0e6ccb4c08",
+    "subjectName": "Machine Learning",
+    "subjectCode": "31243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "16327bbc-deae-4181-b636-7233b173e2d8",
+    "teacherId": "41ab3212-c07e-4aaa-96e4-f90ba511331f",
+    "teacherNames": "Dr. Neelam Arya",
+    "facultyCodes": [
+      "NA"
+    ],
+    "subjectId": "2d37a4eb-aea5-4420-8453-fbaf0c5de090",
+    "subjectName": "Statistical Computing",
+    "subjectCode": "31243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "27c53956-7aba-47fa-8a74-8bb90427aa07",
+    "teacherId": "41ab3212-c07e-4aaa-96e4-f90ba511331f",
+    "teacherNames": "Dr. Neelam Arya + Research Scholar (RES)",
+    "facultyCodes": [
+      "NA",
+      "RES"
+    ],
+    "subjectId": "7d49ec9d-3dff-48bf-8856-bb45f743d901",
+    "subjectName": "Statistical Computing Lab",
+    "subjectCode": "31243108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "Batch A+B",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M104",
+    "classroomId": "56ed9f1d-e220-444b-ba9b-c71978601e2c",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "notes": "Co-taught with Research Scholar (RES)",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "56468a47-b620-4c66-839e-30eb1c93e6f7",
+    "teacherId": "a3b533ca-2655-4497-82aa-7ba1dacbb108",
+    "teacherNames": "Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "HSP"
+    ],
+    "subjectId": "67dec7fa-1c76-4258-a8a2-3138d208d7be",
+    "subjectName": "Evolutionary Algorithms and Optimization",
+    "subjectCode": "31243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "16:00",
+    "endTime": "17:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "3010809c-2027-452a-97d5-bd4fdcce141a",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "teacherNames": "Ms. Geetika Hazra",
+    "facultyCodes": [
+      "GH"
+    ],
+    "subjectId": "2abaaa42-bcf2-439a-88d3-9a29bf25d4ff",
+    "subjectName": "Cloud Computing & Virtualization",
+    "subjectCode": "31243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b2047d1d-13dd-46a1-b73f-1d367003bdd5",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "coTeacherIds": [
+      "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d"
+    ],
+    "teacherNames": "Ms. Geetika Hazra + Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "GH",
+      "RS"
+    ],
+    "subjectId": "9704ca1d-6384-48ba-8714-e241d89a25b1",
+    "subjectName": "Cloud Computing & Virtualization Lab",
+    "subjectCode": "31243106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "Batch A+B",
+    "day": "Wednesday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M104",
+    "classroomId": "56ed9f1d-e220-444b-ba9b-c71978601e2c",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "68241ca3-a256-4542-854a-9cb938863379",
+    "teacherId": "1b55f865-ba53-4bf0-84fb-c25d469775a2",
+    "coTeacherIds": [
+      "b9d3d8f8-42c6-4c65-ba09-60dee32727e0"
+    ],
+    "teacherNames": "Dr. Sunil Kumar Shukla + Ms. Geetika Hazra",
+    "facultyCodes": [
+      "SKS",
+      "GH"
+    ],
+    "subjectId": "f6e7b9b3-7917-40c8-9d02-a7e46759a9ab",
+    "subjectName": "Machine Learning Lab",
+    "subjectCode": "31243105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "Batch A+B",
+    "day": "Wednesday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "3",
+    "classroomNumber": "M301",
+    "classroomId": "417a8f66-f49b-405b-9fbc-64c97488fac2",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d0e7f854-33b9-4e01-911c-6a644d605331",
+    "teacherId": "41ab3212-c07e-4aaa-96e4-f90ba511331f",
+    "teacherNames": "Dr. Neelam Arya",
+    "facultyCodes": [
+      "NA"
+    ],
+    "subjectId": "2d37a4eb-aea5-4420-8453-fbaf0c5de090",
+    "subjectName": "Statistical Computing",
+    "subjectCode": "31243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "16:00",
+    "endTime": "17:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "85ce9193-1bae-4162-88fe-ece73b573f7f",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "teacherNames": "Ms. Geetika Hazra",
+    "facultyCodes": [
+      "GH"
+    ],
+    "subjectId": "2abaaa42-bcf2-439a-88d3-9a29bf25d4ff",
+    "subjectName": "Cloud Computing & Virtualization",
+    "subjectCode": "31243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c3eb97e8-bfd5-4f25-8103-54bd97b11dfb",
+    "teacherId": "1b55f865-ba53-4bf0-84fb-c25d469775a2",
+    "teacherNames": "Dr. Sunil Kumar Shukla",
+    "facultyCodes": [
+      "SKS"
+    ],
+    "subjectId": "d7ebcd4a-a2d3-44e4-a5a5-3e0e6ccb4c08",
+    "subjectName": "Machine Learning",
+    "subjectCode": "31243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f55b2354-e877-40de-a401-604925d97d70",
+    "teacherId": "a3b533ca-2655-4497-82aa-7ba1dacbb108",
+    "teacherNames": "Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "HSP"
+    ],
+    "subjectId": "67dec7fa-1c76-4258-a8a2-3138d208d7be",
+    "subjectName": "Evolutionary Algorithms and Optimization",
+    "subjectCode": "31243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ea11adea-6a2b-44c4-83c3-1276310ce82e",
+    "teacherId": "aa24b4d5-5f8b-4587-9b02-c7b3605734b5",
+    "teacherNames": "Dr. Nidhi Humnekar",
+    "facultyCodes": [
+      "NH"
+    ],
+    "subjectId": "f35c8497-0e50-462b-a3fa-b2f61cd3ec07",
+    "subjectName": "Supply Chain Management",
+    "subjectCode": "31243110",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "51b82c30-e882-46b0-8f3d-7ede8be15550",
+    "teacherId": "200546bf-0407-4b8a-a72a-d5bff61dc868",
+    "teacherNames": "Dr. Anu Sayal",
+    "facultyCodes": [
+      "AS"
+    ],
+    "subjectId": "71efe583-9a64-480b-80fb-a612bff07118",
+    "subjectName": "Semester Proficiency",
+    "subjectCode": "31243107",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "10a447ef-b97a-4a77-9a7b-e16abca0df6d",
+    "teacherId": "1b55f865-ba53-4bf0-84fb-c25d469775a2",
+    "teacherNames": "Dr. Sunil Kumar Shukla",
+    "facultyCodes": [
+      "SKS"
+    ],
+    "subjectId": "d7ebcd4a-a2d3-44e4-a5a5-3e0e6ccb4c08",
+    "subjectName": "Machine Learning",
+    "subjectCode": "31243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fc955a2d-7a88-4152-9675-850bc64e90f5",
+    "teacherId": "41ab3212-c07e-4aaa-96e4-f90ba511331f",
+    "teacherNames": "Dr. Neelam Arya",
+    "facultyCodes": [
+      "NA"
+    ],
+    "subjectId": "2d37a4eb-aea5-4420-8453-fbaf0c5de090",
+    "subjectName": "Statistical Computing",
+    "subjectCode": "31243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "343690c9-2222-480e-a217-e345f1aa09af",
+    "teacherId": "200546bf-0407-4b8a-a72a-d5bff61dc868",
+    "teacherNames": "Dr. Anu Sayal",
+    "facultyCodes": [
+      "AS"
+    ],
+    "subjectId": "e4f31c34-7fb1-4515-99f6-e1d09b79c558",
+    "subjectName": "Cornerstone Project",
+    "subjectCode": "31243109",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2819b5ff-88e9-4052-86b6-7d5fa512f86a",
+    "teacherId": "a3b533ca-2655-4497-82aa-7ba1dacbb108",
+    "teacherNames": "Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "HSP"
+    ],
+    "subjectId": "67dec7fa-1c76-4258-a8a2-3138d208d7be",
+    "subjectName": "Evolutionary Algorithms and Optimization",
+    "subjectCode": "31243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "16:00",
+    "endTime": "17:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b132f4da-60ba-47f6-8b01-d99334ea0d14",
+    "teacherId": "7e183d93-1851-4ebf-a962-69e70bea98ad",
+    "teacherNames": "Dr. Pawan Dubey",
+    "facultyCodes": [
+      "PD"
+    ],
+    "subjectId": "fd047b32-107a-441b-b97d-265f874c8c11",
+    "subjectName": "Cornerstone Project",
+    "subjectCode": "24243109",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "eda8797d-ec7e-4402-80de-367c8729954d",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "fb186020-c630-496f-a5d1-8d5de6492c6f",
+    "subjectName": "Theory of Computation",
+    "subjectCode": "24243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M103",
+    "classroomId": "212bb219-93a2-4b80-af2f-705c4990748a",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "eee7fd94-3bb9-4747-b30f-ba8985aeba14",
+    "teacherId": "1b55f865-ba53-4bf0-84fb-c25d469775a2",
+    "teacherNames": "Dr. Sunil Kumar Shukla",
+    "facultyCodes": [
+      "SKS"
+    ],
+    "subjectId": "a74235e9-6ede-4615-983a-c60617346647",
+    "subjectName": "Data Science",
+    "subjectCode": "24243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a0a34ffc-0514-4ba5-a3a4-5ceb38ffe8af",
+    "teacherId": "698fc36c-bc61-4092-89d7-e179ffe5f7b5",
+    "teacherNames": "Dr. Neeraj Mishra",
+    "facultyCodes": [
+      "NM"
+    ],
+    "subjectId": "a6287af4-fc3f-4418-93b0-20ef8c90ee5c",
+    "subjectName": "Internet of Things",
+    "subjectCode": "24243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "9dceecdc-b29d-46c6-86b2-bc9381df5f03",
+    "teacherId": "7e183d93-1851-4ebf-a962-69e70bea98ad",
+    "teacherNames": "Dr. Pawan Dubey",
+    "facultyCodes": [
+      "PD"
+    ],
+    "subjectId": "7535a137-5d8c-4d0b-ab27-365e6112b348",
+    "subjectName": "Robot Operating System",
+    "subjectCode": "24243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "540da913-2de4-4305-aa06-d192811c0552",
+    "teacherId": "af9cf694-07a2-4fa2-86cc-47045c52b064",
+    "teacherNames": "Dr. Vijay Shankar Sharma",
+    "facultyCodes": [
+      "VSS"
+    ],
+    "subjectId": "18ee09a2-0673-421c-b9f4-e88f3860b77a",
+    "subjectName": "Supply Chain Management",
+    "subjectCode": "24243110",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b94a3970-69cc-4f1f-8bf1-5195e8bb8a11",
+    "teacherId": "698fc36c-bc61-4092-89d7-e179ffe5f7b5",
+    "teacherNames": "Dr. Neeraj Mishra",
+    "facultyCodes": [
+      "NM"
+    ],
+    "subjectId": "a6287af4-fc3f-4418-93b0-20ef8c90ee5c",
+    "subjectName": "Internet of Things",
+    "subjectCode": "24243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c8cbbe84-ca29-41d2-9cbb-2a53998be848",
+    "teacherId": "7e183d93-1851-4ebf-a962-69e70bea98ad",
+    "teacherNames": "Dr. Pawan Dubey",
+    "facultyCodes": [
+      "PD"
+    ],
+    "subjectId": "7535a137-5d8c-4d0b-ab27-365e6112b348",
+    "subjectName": "Robot Operating System",
+    "subjectCode": "24243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1318727f-3038-4444-8d70-b647b8e5714c",
+    "teacherId": "1b55f865-ba53-4bf0-84fb-c25d469775a2",
+    "teacherNames": "Dr. Sunil Kumar Shukla",
+    "facultyCodes": [
+      "SKS"
+    ],
+    "subjectId": "a74235e9-6ede-4615-983a-c60617346647",
+    "subjectName": "Data Science",
+    "subjectCode": "24243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "7f279977-9468-4641-8bb9-1f489d123fda",
+    "teacherId": "7e183d93-1851-4ebf-a962-69e70bea98ad",
+    "coTeacherIds": [
+      "698fc36c-bc61-4092-89d7-e179ffe5f7b5"
+    ],
+    "teacherNames": "Dr. Pawan Dubey + Dr. Neeraj Mishra",
+    "facultyCodes": [
+      "PD",
+      "NM"
+    ],
+    "subjectId": "e82f69d1-7008-4547-9fb3-1d8413e71da9",
+    "subjectName": "Robot Operating System Lab",
+    "subjectCode": "24243105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "Batch A & B",
+    "day": "Thursday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M204",
+    "classroomId": "0ecfdaff-dd36-44c3-b843-38e637424f53",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b9d04f5d-5881-40c2-ac61-6b78678ca57f",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "fb186020-c630-496f-a5d1-8d5de6492c6f",
+    "subjectName": "Theory of Computation",
+    "subjectCode": "24243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "53086393-7562-4950-acc0-d1c84ac1f772",
+    "teacherId": "698fc36c-bc61-4092-89d7-e179ffe5f7b5",
+    "teacherNames": "Dr. Neeraj Mishra",
+    "facultyCodes": [
+      "NM"
+    ],
+    "subjectId": "a6287af4-fc3f-4418-93b0-20ef8c90ee5c",
+    "subjectName": "Internet of Things",
+    "subjectCode": "24243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2679ef73-bef1-47cb-9e58-7b6ec719d01c",
+    "teacherId": "7e183d93-1851-4ebf-a962-69e70bea98ad",
+    "teacherNames": "Dr. Pawan Dubey",
+    "facultyCodes": [
+      "PD"
+    ],
+    "subjectId": "7535a137-5d8c-4d0b-ab27-365e6112b348",
+    "subjectName": "Robot Operating System",
+    "subjectCode": "24243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ec024046-2a0a-4db4-9533-ac49d22fff18",
+    "teacherId": "1b55f865-ba53-4bf0-84fb-c25d469775a2",
+    "teacherNames": "Dr. Sunil Kumar Shukla",
+    "facultyCodes": [
+      "SKS"
+    ],
+    "subjectId": "a74235e9-6ede-4615-983a-c60617346647",
+    "subjectName": "Data Science",
+    "subjectCode": "24243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f93b5d93-f9da-49c3-b7fd-1d3eae71a4c9",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "fb186020-c630-496f-a5d1-8d5de6492c6f",
+    "subjectName": "Theory of Computation",
+    "subjectCode": "24243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f8e30cac-3261-43f7-92aa-91806decb9e5",
+    "teacherId": "698fc36c-bc61-4092-89d7-e179ffe5f7b5",
+    "coTeacherIds": [
+      "a3b533ca-2655-4497-82aa-7ba1dacbb108"
+    ],
+    "teacherNames": "Dr. Neeraj Mishra + Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "NM",
+      "HSP"
+    ],
+    "subjectId": "45949427-85ca-4ea6-9b15-a9b548f5d197",
+    "subjectName": "Internet of Things Lab",
+    "subjectCode": "24243106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "Batch A",
+    "day": "Saturday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "IoT Lab",
+    "classroomId": "ee32948c-5811-4385-9b9e-274278c2a5ad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "bcf5352c-2748-4335-95b3-871df981881f",
+    "teacherId": "1b55f865-ba53-4bf0-84fb-c25d469775a2",
+    "teacherNames": "Dr. Sunil Kumar Shukla",
+    "facultyCodes": [
+      "SKS"
+    ],
+    "subjectId": "033664dc-11b1-48fc-b7d4-490b51115cc9",
+    "subjectName": "Data Science Lab",
+    "subjectCode": "24243108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "Batch B",
+    "day": "Saturday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "HPC",
+    "classroomId": "1af22c3f-bad9-41c3-bf43-d9db899f5d70",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a03e32f6-651b-4980-8b13-5c8b02c49f7d",
+    "teacherId": "698fc36c-bc61-4092-89d7-e179ffe5f7b5",
+    "teacherNames": "Dr. Neeraj Mishra",
+    "facultyCodes": [
+      "NM"
+    ],
+    "subjectId": "45949427-85ca-4ea6-9b15-a9b548f5d197",
+    "subjectName": "Internet of Things Lab",
+    "subjectCode": "24243106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "Batch B",
+    "day": "Saturday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "IoT Lab",
+    "classroomId": "ee32948c-5811-4385-9b9e-274278c2a5ad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "28a5a357-0afe-4043-9919-9dfd629e84a3",
+    "teacherId": "1b55f865-ba53-4bf0-84fb-c25d469775a2",
+    "coTeacherIds": [
+      "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af"
+    ],
+    "teacherNames": "Dr. Sunil Kumar Shukla + Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "SKS",
+      "PT"
+    ],
+    "subjectId": "033664dc-11b1-48fc-b7d4-490b51115cc9",
+    "subjectName": "Data Science Lab",
+    "subjectCode": "24243108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "Batch A",
+    "day": "Saturday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "HPC",
+    "classroomId": "1af22c3f-bad9-41c3-bf43-d9db899f5d70",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f1ddef27-2cff-41ba-a2b2-3db06bca08b9",
+    "teacherId": "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af",
+    "teacherNames": "Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PT"
+    ],
+    "subjectId": "d50e7706-950b-48dc-8f76-4a8a979cf5c9",
+    "subjectName": "Semester Proficiency",
+    "subjectCode": "24243107",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIR · V Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5ac6b6b9-0025-42f6-857d-3150477959ef",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "teacherNames": "Ms. Geetika Hazra",
+    "facultyCodes": [
+      "GH"
+    ],
+    "subjectId": "5a0365dc-b928-4bb8-8abd-fd0722907872",
+    "subjectName": "Cloud Computing & Virtualization",
+    "subjectCode": "27243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a6d6b60b-f3a1-4162-9f98-4f8423a88503",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "93858356-c043-433b-9421-d1668cd2d5ad",
+    "subjectName": "Data Mining and Warehousing",
+    "subjectCode": "27243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "014b6a33-6f5c-453c-8b32-972460a64c54",
+    "teacherId": "af48d911-fc54-450d-96a1-fa3fa21a2253",
+    "teacherNames": "Dr. Abhishek Bhatt",
+    "facultyCodes": [
+      "AB"
+    ],
+    "subjectId": "2edecacb-b55f-4d1c-91e6-910201e4cfd9",
+    "subjectName": "Evolutionary Algorithms and Optimization",
+    "subjectCode": "27243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "3882bcbf-b32a-4d02-9351-e25df435262d",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "coTeacherIds": [
+      "8f4dded2-0a9e-495c-a37a-f9b87bd11fb2"
+    ],
+    "teacherNames": "Ms. Geetika Hazra + Mr. Rahul Senthiya",
+    "facultyCodes": [
+      "GH",
+      "RST"
+    ],
+    "subjectId": "224cb7c0-8684-45bf-9030-7380b60ac6bf",
+    "subjectName": "Cloud Computing & Virtualization Lab",
+    "subjectCode": "27243106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "Batch A+B",
+    "day": "Tuesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M104",
+    "classroomId": "56ed9f1d-e220-444b-ba9b-c71978601e2c",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ab31d976-df13-45ee-8b74-009604b18dd5",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "93858356-c043-433b-9421-d1668cd2d5ad",
+    "subjectName": "Data Mining and Warehousing",
+    "subjectCode": "27243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "0a9f39b8-0ac2-43d4-89b7-7d11987ac457",
+    "teacherId": "af48d911-fc54-450d-96a1-fa3fa21a2253",
+    "teacherNames": "Dr. Abhishek Bhatt",
+    "facultyCodes": [
+      "AB"
+    ],
+    "subjectId": "2edecacb-b55f-4d1c-91e6-910201e4cfd9",
+    "subjectName": "Evolutionary Algorithms and Optimization",
+    "subjectCode": "27243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4171fbd5-612b-4731-a13b-6b8762e7e392",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "coTeacherIds": [
+      "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af"
+    ],
+    "teacherNames": "Dr. Shubha Mishra + Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "SM",
+      "PT"
+    ],
+    "subjectId": "dd12bbcc-2370-4275-931b-9f58c380e193",
+    "subjectName": "Data Mining and Warehousing Lab",
+    "subjectCode": "27243105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "Batch A+B",
+    "day": "Wednesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "3",
+    "classroomNumber": "M301",
+    "classroomId": "417a8f66-f49b-405b-9fbc-64c97488fac2",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "41b34169-6d29-4730-9283-ccf196901171",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "teacherNames": "Dr. Mausam Chouksey",
+    "facultyCodes": [
+      "MC"
+    ],
+    "subjectId": "593daf4c-f385-40b5-aaa0-71c5ca6a5cda",
+    "subjectName": "Machine Learning",
+    "subjectCode": "27243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "571f6078-03df-405d-b4e5-c8fd30a448f6",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "93858356-c043-433b-9421-d1668cd2d5ad",
+    "subjectName": "Data Mining and Warehousing",
+    "subjectCode": "27243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c09d8fc4-4940-4240-8503-5db39d200d6c",
+    "teacherId": "af48d911-fc54-450d-96a1-fa3fa21a2253",
+    "teacherNames": "Dr. Abhishek Bhatt",
+    "facultyCodes": [
+      "AB"
+    ],
+    "subjectId": "2edecacb-b55f-4d1c-91e6-910201e4cfd9",
+    "subjectName": "Evolutionary Algorithms and Optimization",
+    "subjectCode": "27243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e6a3ef6a-868d-4505-bfc8-01f63f05f13a",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "coTeacherIds": [
+      "a3b533ca-2655-4497-82aa-7ba1dacbb108"
+    ],
+    "teacherNames": "Dr. Mausam Chouksey + Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "MC",
+      "HSP"
+    ],
+    "subjectId": "cd7d204f-1894-4e57-839c-b8173f9d6232",
+    "subjectName": "Machine Learning Lab",
+    "subjectCode": "27243108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "Batch A+B",
+    "day": "Thursday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "acb8686e-c414-44a5-8bb5-e0af3c86ea1a",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "teacherNames": "Dr. Mausam Chouksey",
+    "facultyCodes": [
+      "MC"
+    ],
+    "subjectId": "593daf4c-f385-40b5-aaa0-71c5ca6a5cda",
+    "subjectName": "Machine Learning",
+    "subjectCode": "27243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b7f3e756-fb6e-49ab-88de-71e1e8f4cfbf",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "teacherNames": "Ms. Geetika Hazra",
+    "facultyCodes": [
+      "GH"
+    ],
+    "subjectId": "5a0365dc-b928-4bb8-8abd-fd0722907872",
+    "subjectName": "Cloud Computing & Virtualization",
+    "subjectCode": "27243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2bc6cf71-a12f-41a9-9c58-b992679ecb51",
+    "teacherId": "af9cf694-07a2-4fa2-86cc-47045c52b064",
+    "teacherNames": "Dr. Vijay Shankar Sharma",
+    "facultyCodes": [
+      "VSS"
+    ],
+    "subjectId": "2db3d1de-eb56-4548-8891-c8624392d6df",
+    "subjectName": "Supply Chain Management",
+    "subjectCode": "27243110",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d9200401-8117-45ac-a439-3938c173c130",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "teacherNames": "Dr. Mausam Chouksey",
+    "facultyCodes": [
+      "MC"
+    ],
+    "subjectId": "68d73dd3-0ba0-4bb5-91fb-1697b38808dc",
+    "subjectName": "Cornerstone Project",
+    "subjectCode": "27243109",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1cb69458-01d8-4c57-91cf-fa4a831e2fdb",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "teacherNames": "Ms. Geetika Hazra",
+    "facultyCodes": [
+      "GH"
+    ],
+    "subjectId": "5a0365dc-b928-4bb8-8abd-fd0722907872",
+    "subjectName": "Cloud Computing & Virtualization",
+    "subjectCode": "27243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d74df072-c8ae-44e0-a3d9-c53c5efecba0",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "teacherNames": "Dr. Mausam Chouksey",
+    "facultyCodes": [
+      "MC"
+    ],
+    "subjectId": "593daf4c-f385-40b5-aaa0-71c5ca6a5cda",
+    "subjectName": "Machine Learning",
+    "subjectCode": "27243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e7cc2f95-a4b0-4d4b-bbfc-d4d5fb5b75ce",
+    "teacherId": "af9cf694-07a2-4fa2-86cc-47045c52b064",
+    "teacherNames": "Dr. Vijay Shankar Sharma",
+    "facultyCodes": [
+      "VSS"
+    ],
+    "subjectId": "142a25ff-3a79-46ec-af95-22c1bdab5f83",
+    "subjectName": "Semester Proficiency",
+    "subjectCode": "27243107",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AI&DS · V Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "J003 (SH-2)",
+    "classroomId": "91bdb783-1559-4f37-8372-510fd4b57dad",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5e8b7911-1b9a-4025-8cbd-d726a30ffcf4",
+    "teacherId": "a3b533ca-2655-4497-82aa-7ba1dacbb108",
+    "teacherNames": "Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "HSP"
+    ],
+    "subjectId": "888f5905-7f93-45b5-b255-c0c7b3730aff",
+    "subjectName": "Evolutionary Algorithms and Optimization",
+    "subjectCode": "28243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "147f80eb-c95b-4cb1-a884-717c15a08af8",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "teacherNames": "Dr. Mausam Chouksey + Research Scholar (RES)",
+    "facultyCodes": [
+      "MC",
+      "RES"
+    ],
+    "subjectId": "a429e375-542b-480c-8005-9baf51970dad",
+    "subjectName": "Deep Learning Lab",
+    "subjectCode": "28243105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "Batch A",
+    "day": "Tuesday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M105",
+    "classroomId": "d2890111-68f4-4016-a84e-9242845211c3",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "notes": "Co-taught with Research Scholar (RES)",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fdf2d63b-2591-4fa5-9384-034875c4499c",
+    "teacherId": "5a677992-f290-4a55-a5f8-dd04c750ce36",
+    "coTeacherIds": [
+      "a3b533ca-2655-4497-82aa-7ba1dacbb108"
+    ],
+    "teacherNames": "Dr. Tej Singh + Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "TS",
+      "HSP"
+    ],
+    "subjectId": "3d4a1f7b-b068-4e6d-a5e0-c9f1df2233fc",
+    "subjectName": "Image Processing Lab",
+    "subjectCode": "28243108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "Batch B",
+    "day": "Tuesday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M205",
+    "classroomId": "06ed1421-3693-4510-9720-16743e13886e",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4e3e93fc-3673-4cb8-aaff-3bf55a91bc39",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "teacherNames": "Dr. Mausam Chouksey",
+    "facultyCodes": [
+      "MC"
+    ],
+    "subjectId": "e3038c90-5cdf-4d59-a293-23e6b6c28bc4",
+    "subjectName": "Deep Learning",
+    "subjectCode": "28243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "14e4b6c7-227d-415d-97cc-b85b169372c0",
+    "teacherId": "40a87f0a-1f4d-4fcd-bdb4-57b9fe2e8bb0",
+    "teacherNames": "Ms. Archana Acharya",
+    "facultyCodes": [
+      "AA"
+    ],
+    "subjectId": "68c5df1b-d5f5-4ed1-9fdb-fa94c1e81076",
+    "subjectName": "Cloud Computing & Big Data",
+    "subjectCode": "28243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c5d897fe-0cc9-4816-8dee-c7527077ca28",
+    "teacherId": "5a677992-f290-4a55-a5f8-dd04c750ce36",
+    "teacherNames": "Dr. Tej Singh",
+    "facultyCodes": [
+      "TS"
+    ],
+    "subjectId": "7ce8704b-bf6a-486c-8e25-94ef7a958ef0",
+    "subjectName": "Image Processing",
+    "subjectCode": "28243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d39985da-d745-4eb9-9b94-74e0eb6473d3",
+    "teacherId": "5a677992-f290-4a55-a5f8-dd04c750ce36",
+    "teacherNames": "Dr. Tej Singh",
+    "facultyCodes": [
+      "TS"
+    ],
+    "subjectId": "7ce8704b-bf6a-486c-8e25-94ef7a958ef0",
+    "subjectName": "Image Processing",
+    "subjectCode": "28243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5bea9f68-b99e-4204-8f92-ddf0be721f09",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "coTeacherIds": [
+      "8f4dded2-0a9e-495c-a37a-f9b87bd11fb2"
+    ],
+    "teacherNames": "Dr. Mausam Chouksey + Mr. Rahul Senthiya",
+    "facultyCodes": [
+      "MC",
+      "RST"
+    ],
+    "subjectId": "a429e375-542b-480c-8005-9baf51970dad",
+    "subjectName": "Deep Learning Lab",
+    "subjectCode": "28243105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "Batch B",
+    "day": "Wednesday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M105",
+    "classroomId": "d2890111-68f4-4016-a84e-9242845211c3",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fbfe678d-e24e-4c46-9f39-7ed28429357c",
+    "teacherId": "5a677992-f290-4a55-a5f8-dd04c750ce36",
+    "coTeacherIds": [
+      "a3b533ca-2655-4497-82aa-7ba1dacbb108"
+    ],
+    "teacherNames": "Dr. Tej Singh + Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "TS",
+      "HSP"
+    ],
+    "subjectId": "3d4a1f7b-b068-4e6d-a5e0-c9f1df2233fc",
+    "subjectName": "Image Processing Lab",
+    "subjectCode": "28243108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "Batch A",
+    "day": "Wednesday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M205",
+    "classroomId": "06ed1421-3693-4510-9720-16743e13886e",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "3f98f8f9-92e9-4685-a4f2-4b24a79a2497",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "teacherNames": "Dr. Mausam Chouksey",
+    "facultyCodes": [
+      "MC"
+    ],
+    "subjectId": "e3038c90-5cdf-4d59-a293-23e6b6c28bc4",
+    "subjectName": "Deep Learning",
+    "subjectCode": "28243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c649ec0f-116e-4e1a-a730-8aa59ad390c6",
+    "teacherId": "40a87f0a-1f4d-4fcd-bdb4-57b9fe2e8bb0",
+    "teacherNames": "Ms. Archana Acharya",
+    "facultyCodes": [
+      "AA"
+    ],
+    "subjectId": "68c5df1b-d5f5-4ed1-9fdb-fa94c1e81076",
+    "subjectName": "Cloud Computing & Big Data",
+    "subjectCode": "28243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "dda57a55-0770-4304-845b-5f81237c5dea",
+    "teacherId": "40a87f0a-1f4d-4fcd-bdb4-57b9fe2e8bb0",
+    "teacherNames": "Ms. Archana Acharya",
+    "facultyCodes": [
+      "AA"
+    ],
+    "subjectId": "294f90f1-22ae-4848-a6b2-df73e417e3ab",
+    "subjectName": "Semester Proficiency",
+    "subjectCode": "28243107",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c4382fbe-0107-4140-842f-fcd5d0aebd83",
+    "teacherId": "a3b533ca-2655-4497-82aa-7ba1dacbb108",
+    "teacherNames": "Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "HSP"
+    ],
+    "subjectId": "888f5905-7f93-45b5-b255-c0c7b3730aff",
+    "subjectName": "Evolutionary Algorithms and Optimization",
+    "subjectCode": "28243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "01b7a7db-a350-460a-b55a-cefad84a06f2",
+    "teacherId": "5a677992-f290-4a55-a5f8-dd04c750ce36",
+    "teacherNames": "Dr. Tej Singh",
+    "facultyCodes": [
+      "TS"
+    ],
+    "subjectId": "ef595967-e861-4f56-98bb-82677b3470fd",
+    "subjectName": "Cloud Computing & Big Data Lab",
+    "subjectCode": "28243106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "Batch A",
+    "day": "Thursday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M205",
+    "classroomId": "06ed1421-3693-4510-9720-16743e13886e",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a3f3944e-2bbf-43b7-ac25-7eeb14f37a2f",
+    "teacherId": "40a87f0a-1f4d-4fcd-bdb4-57b9fe2e8bb0",
+    "teacherNames": "Ms. Archana Acharya",
+    "facultyCodes": [
+      "AA"
+    ],
+    "subjectId": "ef595967-e861-4f56-98bb-82677b3470fd",
+    "subjectName": "Cloud Computing & Big Data Lab",
+    "subjectCode": "28243106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "Batch B",
+    "day": "Thursday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M105",
+    "classroomId": "d2890111-68f4-4016-a84e-9242845211c3",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e8bc9438-2367-4776-b4ca-48dfbb6b36b4",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "teacherNames": "Dr. Mausam Chouksey",
+    "facultyCodes": [
+      "MC"
+    ],
+    "subjectId": "e3038c90-5cdf-4d59-a293-23e6b6c28bc4",
+    "subjectName": "Deep Learning",
+    "subjectCode": "28243101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4b0dd9ba-aded-42a8-98b8-374bdd00dcbd",
+    "teacherId": "40a87f0a-1f4d-4fcd-bdb4-57b9fe2e8bb0",
+    "teacherNames": "Ms. Archana Acharya",
+    "facultyCodes": [
+      "AA"
+    ],
+    "subjectId": "68c5df1b-d5f5-4ed1-9fdb-fa94c1e81076",
+    "subjectName": "Cloud Computing & Big Data",
+    "subjectCode": "28243102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "0c6e26c2-5a0d-4026-ba24-4f792c335da9",
+    "teacherId": "aa24b4d5-5f8b-4587-9b02-c7b3605734b5",
+    "teacherNames": "Dr. Nidhi Humnekar",
+    "facultyCodes": [
+      "NH"
+    ],
+    "subjectId": "01d73b34-9d32-4c83-ae36-db9fe59fca3b",
+    "subjectName": "Supply Chain Management",
+    "subjectCode": "28243110",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "17:00",
+    "endTime": "18:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "bddb5d45-c200-4d37-8c7d-e8f7d450a77d",
+    "teacherId": "a3b533ca-2655-4497-82aa-7ba1dacbb108",
+    "teacherNames": "Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "HSP"
+    ],
+    "subjectId": "888f5905-7f93-45b5-b255-c0c7b3730aff",
+    "subjectName": "Evolutionary Algorithms and Optimization",
+    "subjectCode": "28243103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "003f553c-ea63-485f-84c9-7c73f574b6fb",
+    "teacherId": "5a677992-f290-4a55-a5f8-dd04c750ce36",
+    "teacherNames": "Dr. Tej Singh",
+    "facultyCodes": [
+      "TS"
+    ],
+    "subjectId": "7ce8704b-bf6a-486c-8e25-94ef7a958ef0",
+    "subjectName": "Image Processing",
+    "subjectCode": "28243104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "febef091-1feb-4b1a-aa1f-b0aaf5a7876a",
+    "teacherId": "e69cc0a7-4b97-4fa9-83a1-d22819c9050c",
+    "teacherNames": "Dr. Vibha Tiwari",
+    "facultyCodes": [
+      "VT"
+    ],
+    "subjectId": "991840ee-66dd-473a-9e1b-e29d674ea927",
+    "subjectName": "Cornerstone Project",
+    "subjectCode": "28243109",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "V Sem",
+    "classOrSemester": "AIML · V Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1e874515-6b75-44ea-b3f2-9ebf658e6679",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "d83d74ab-c812-4285-b5dd-ee1a71084337",
+    "subjectName": "Operating Systems",
+    "subjectCode": "31252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Tuesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a38b2fa4-d3f2-46b7-9d31-c218486b297b",
+    "teacherId": "dd1380e7-f1c0-444a-b8b6-c814762b4f7d",
+    "teacherNames": "Dr. Shipra Shukla",
+    "facultyCodes": [
+      "SS"
+    ],
+    "subjectId": "7777d2e9-ca8d-4865-964b-fa360a0bec00",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "31252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Tuesday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2dc4f26d-765b-4563-8f95-d8b0e55c53b1",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "a72b6cf6-c418-4701-bb58-2892c03c91ff",
+    "subjectName": "Computer Networks",
+    "subjectCode": "31252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Tuesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "46ae546d-1991-4b81-90e3-41623fac17e3",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "7167c0b3-a69e-4a30-bcf8-c46818a3b7fa",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "31252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "57ebe68c-0b2b-45cf-8ee2-a0371f38d367",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "79430b96-1b0e-44b1-a63b-2fc970412f3d",
+    "subjectName": "Database Management System",
+    "subjectCode": "31252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Tuesday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "52bae5fa-9c42-4079-aaf6-1f8b07b4655c",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "coTeacherIds": [
+      "dd1380e7-f1c0-444a-b8b6-c814762b4f7d"
+    ],
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi + Dr. Shipra Shukla",
+    "facultyCodes": [
+      "BSR",
+      "SS"
+    ],
+    "subjectId": "c2fbf745-3f48-4efa-a12e-b68d7b259cb3",
+    "subjectName": "Macro Project-I",
+    "subjectCode": "31252109",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1 · Batch (A+B)",
+    "day": "Tuesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "3",
+    "classroomNumber": "M301",
+    "classroomId": "417a8f66-f49b-405b-9fbc-64c97488fac2",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "cca11e7c-ade9-4147-a9c4-19103509a38f",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "7167c0b3-a69e-4a30-bcf8-c46818a3b7fa",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "31252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Wednesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a1a29ba3-07de-41e1-acf5-28d72696686f",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "a72b6cf6-c418-4701-bb58-2892c03c91ff",
+    "subjectName": "Computer Networks",
+    "subjectCode": "31252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Wednesday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "546bbed0-2791-4916-92d9-b8e1b796d9f9",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "teacherNames": "Ms. Geetika Hazra",
+    "facultyCodes": [
+      "GH"
+    ],
+    "subjectId": "5fe1b743-1123-4e64-93e3-01d1f027c53a",
+    "subjectName": "Self-learning/Presentation",
+    "subjectCode": "31252110",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Wednesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "9e7a9b7b-3734-4c22-8ffb-1d8dcf26033f",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "7167c0b3-a69e-4a30-bcf8-c46818a3b7fa",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "31252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4262d156-2899-4f77-a5ce-1ff7fb16343f",
+    "teacherId": "dd1380e7-f1c0-444a-b8b6-c814762b4f7d",
+    "teacherNames": "Dr. Shipra Shukla",
+    "facultyCodes": [
+      "SS"
+    ],
+    "subjectId": "7777d2e9-ca8d-4865-964b-fa360a0bec00",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "31252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Thursday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d77c1415-53ef-4d26-9bbc-0a6ecf1388ea",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "79430b96-1b0e-44b1-a63b-2fc970412f3d",
+    "subjectName": "Database Management System",
+    "subjectCode": "31252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Thursday",
+    "startTime": "16:00",
+    "endTime": "17:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e6d91950-d194-477f-b766-e415e17202f5",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Novel Engaging Course (NEC)",
+    "subjectCode": "NEC",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Thursday",
+    "startTime": "17:00",
+    "endTime": "18:00",
+    "building": "Campus",
+    "floor": "",
+    "classroomNumber": "Institutional Slot",
+    "classroomId": "",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fdb56850-605d-4ace-8a31-35b5692555e8",
+    "teacherId": "dd1380e7-f1c0-444a-b8b6-c814762b4f7d",
+    "teacherNames": "Dr. Shipra Shukla",
+    "facultyCodes": [
+      "SS"
+    ],
+    "subjectId": "7777d2e9-ca8d-4865-964b-fa360a0bec00",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "31252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Friday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d8852495-42d7-4a29-82dc-ed83fff59cf2",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "d83d74ab-c812-4285-b5dd-ee1a71084337",
+    "subjectName": "Operating Systems",
+    "subjectCode": "31252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Friday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f068ad00-8970-4303-81d7-b9d505ca3dec",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "7167c0b3-a69e-4a30-bcf8-c46818a3b7fa",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "31252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Friday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "703eb52f-e118-4ecc-aacc-5426b8b0a581",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "a72b6cf6-c418-4701-bb58-2892c03c91ff",
+    "subjectName": "Computer Networks",
+    "subjectCode": "31252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Friday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "68f51e44-68df-476a-9df6-9ea1ce1eeef4",
+    "teacherId": "dd1380e7-f1c0-444a-b8b6-c814762b4f7d",
+    "coTeacherIds": [
+      "8f4dded2-0a9e-495c-a37a-f9b87bd11fb2"
+    ],
+    "teacherNames": "Dr. Shipra Shukla + Mr. Rahul Senthiya",
+    "facultyCodes": [
+      "SS",
+      "RST"
+    ],
+    "subjectId": "f14df78f-2c60-46a8-a086-06e104a4875a",
+    "subjectName": "Design & Analysis of Algorithms Lab",
+    "subjectCode": "31252107",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1 · Batch (A+B)",
+    "day": "Friday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "28e86d33-6d17-4d67-9cc9-e7e7d2fe885e",
+    "teacherId": "aa24b4d5-5f8b-4587-9b02-c7b3605734b5",
+    "teacherNames": "Dr. Nidhi Humnekar",
+    "facultyCodes": [
+      "NH"
+    ],
+    "subjectId": "c6de23ff-9237-498c-b4c7-c29c74d83f6a",
+    "subjectName": "Semester Proficiency",
+    "subjectCode": "31252108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Saturday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4be68307-9bf0-4f73-863b-d7159f6155cb",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "d83d74ab-c812-4285-b5dd-ee1a71084337",
+    "subjectName": "Operating Systems",
+    "subjectCode": "31252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Saturday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a0fc2219-2c4a-47a7-9248-3736ea0280db",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "79430b96-1b0e-44b1-a63b-2fc970412f3d",
+    "subjectName": "Database Management System",
+    "subjectCode": "31252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Saturday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "806026db-ab60-466b-ba25-8e8b2eb80c89",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "teacherNames": "Ms. Geetika Hazra",
+    "facultyCodes": [
+      "GH"
+    ],
+    "subjectId": "32cfa3ff-fdc9-437a-a3e5-a7743c5a4efe",
+    "subjectName": "Cyber Security",
+    "subjectCode": "31252111",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1",
+    "day": "Saturday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "15d9e954-f3f1-4e60-815e-feb7be158516",
+    "teacherId": "c54fe925-3433-4d09-b537-a5b06dcdd515",
+    "coTeacherIds": [
+      "500e9309-cd69-4c0d-9419-63d9b34a3d08"
+    ],
+    "teacherNames": "Dr. Rishabh Deo Pandey + Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "RDP",
+      "SD"
+    ],
+    "subjectId": "57999276-6e08-4e52-aefb-d8576586468c",
+    "subjectName": "Problem Solving through Python Programming",
+    "subjectCode": "31252106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 1 · Batch (A+B)",
+    "day": "Saturday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ce4404a3-596b-4062-a6ec-7e28c6e1059a",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "7167c0b3-a69e-4a30-bcf8-c46818a3b7fa",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "31252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Tuesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "07a2adfe-286c-4ba2-a2ab-82350c4bfeb8",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "a72b6cf6-c418-4701-bb58-2892c03c91ff",
+    "subjectName": "Computer Networks",
+    "subjectCode": "31252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "92f30507-c076-4a4d-a8b6-f7d65efc98ac",
+    "teacherId": "dd1380e7-f1c0-444a-b8b6-c814762b4f7d",
+    "teacherNames": "Dr. Shipra Shukla",
+    "facultyCodes": [
+      "SS"
+    ],
+    "subjectId": "7777d2e9-ca8d-4865-964b-fa360a0bec00",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "31252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Tuesday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "70a7cb8a-196c-4fdd-ab11-c156999d4832",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "d83d74ab-c812-4285-b5dd-ee1a71084337",
+    "subjectName": "Operating Systems",
+    "subjectCode": "31252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Wednesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ee79d18e-89b9-4189-b84f-9d255e9af724",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "a72b6cf6-c418-4701-bb58-2892c03c91ff",
+    "subjectName": "Computer Networks",
+    "subjectCode": "31252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Wednesday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "132413dd-8dc6-4498-969a-f890367adfda",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "79430b96-1b0e-44b1-a63b-2fc970412f3d",
+    "subjectName": "Database Management System",
+    "subjectCode": "31252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Wednesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ac6ecab0-9cee-48d0-92b8-3da1ec3672da",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "coTeacherIds": [
+      "dd1380e7-f1c0-444a-b8b6-c814762b4f7d"
+    ],
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi + Dr. Shipra Shukla",
+    "facultyCodes": [
+      "BSR",
+      "SS"
+    ],
+    "subjectId": "c2fbf745-3f48-4efa-a12e-b68d7b259cb3",
+    "subjectName": "Macro Project-I",
+    "subjectCode": "31252109",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2 · Batch (A+B)",
+    "day": "Wednesday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M104",
+    "classroomId": "56ed9f1d-e220-444b-ba9b-c71978601e2c",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "8ddf7c88-3ed8-4c29-90b5-e3f69d19ca95",
+    "teacherId": "dd1380e7-f1c0-444a-b8b6-c814762b4f7d",
+    "coTeacherIds": [
+      "c107310b-9cec-4b56-92e7-8cb16fee112f"
+    ],
+    "teacherNames": "Dr. Shipra Shukla + Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "SS",
+      "BSR"
+    ],
+    "subjectId": "f14df78f-2c60-46a8-a086-06e104a4875a",
+    "subjectName": "Design & Analysis of Algorithms Lab",
+    "subjectCode": "31252107",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2 · Batch (A+B)",
+    "day": "Wednesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5fd87aae-cf25-40b9-b12a-94ad24e54f62",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "d83d74ab-c812-4285-b5dd-ee1a71084337",
+    "subjectName": "Operating Systems",
+    "subjectCode": "31252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Thursday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b7ce5348-f36a-42e4-bd68-c57040ab94e8",
+    "teacherId": "dd1380e7-f1c0-444a-b8b6-c814762b4f7d",
+    "teacherNames": "Dr. Shipra Shukla",
+    "facultyCodes": [
+      "SS"
+    ],
+    "subjectId": "7777d2e9-ca8d-4865-964b-fa360a0bec00",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "31252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Thursday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c3115d1a-88eb-4fb5-a739-12ab121d71cb",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "79430b96-1b0e-44b1-a63b-2fc970412f3d",
+    "subjectName": "Database Management System",
+    "subjectCode": "31252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Thursday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M202",
+    "classroomId": "b938ed82-36d6-4dd8-be9c-c49b78ab6d2d",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f8d2ed20-7531-4f2f-845e-6574b6066a30",
+    "teacherId": "b9d3d8f8-42c6-4c65-ba09-60dee32727e0",
+    "teacherNames": "Ms. Geetika Hazra",
+    "facultyCodes": [
+      "GH"
+    ],
+    "subjectId": "32cfa3ff-fdc9-437a-a3e5-a7743c5a4efe",
+    "subjectName": "Cyber Security",
+    "subjectCode": "31252111",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "43c39fd6-6548-458a-a86b-baa01f30c815",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "7167c0b3-a69e-4a30-bcf8-c46818a3b7fa",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "31252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Thursday",
+    "startTime": "16:00",
+    "endTime": "17:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2d524716-2a34-44b8-a504-f8ae9063a916",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Novel Engaging Course (NEC)",
+    "subjectCode": "NEC",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Thursday",
+    "startTime": "17:00",
+    "endTime": "18:00",
+    "building": "Campus",
+    "floor": "",
+    "classroomNumber": "Institutional Slot",
+    "classroomId": "",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "41c6fda5-6830-4d31-b8b7-4890f6e20c09",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "7167c0b3-a69e-4a30-bcf8-c46818a3b7fa",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "31252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Friday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M103",
+    "classroomId": "212bb219-93a2-4b80-af2f-705c4990748a",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "0082f8a1-87f2-4530-8900-02cb2f6c769b",
+    "teacherId": "aa24b4d5-5f8b-4587-9b02-c7b3605734b5",
+    "teacherNames": "Dr. Nidhi Humnekar",
+    "facultyCodes": [
+      "NH"
+    ],
+    "subjectId": "c6de23ff-9237-498c-b4c7-c29c74d83f6a",
+    "subjectName": "Semester Proficiency",
+    "subjectCode": "31252108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Friday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M103",
+    "classroomId": "212bb219-93a2-4b80-af2f-705c4990748a",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d87799d6-4f0b-4645-b97e-c6ba2cf5d07d",
+    "teacherId": "0287808c-d0fc-4c53-8ba4-de72bde544f3",
+    "coTeacherIds": [
+      "40a87f0a-1f4d-4fcd-bdb4-57b9fe2e8bb0"
+    ],
+    "teacherNames": "Dr. Mausam Chouksey + Ms. Archana Acharya",
+    "facultyCodes": [
+      "MC",
+      "AA"
+    ],
+    "subjectId": "57999276-6e08-4e52-aefb-d8576586468c",
+    "subjectName": "Problem Solving through Python Programming",
+    "subjectCode": "31252106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2 · Batch (A+B)",
+    "day": "Friday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e8f16186-0a3e-49b3-915c-eef30600676c",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "d83d74ab-c812-4285-b5dd-ee1a71084337",
+    "subjectName": "Operating Systems",
+    "subjectCode": "31252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Friday",
+    "startTime": "16:00",
+    "endTime": "17:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M103",
+    "classroomId": "212bb219-93a2-4b80-af2f-705c4990748a",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4ff33df1-b5a8-400d-b7ee-e95de2153bd6",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "a72b6cf6-c418-4701-bb58-2892c03c91ff",
+    "subjectName": "Computer Networks",
+    "subjectCode": "31252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Saturday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "M001",
+    "classroomId": "507e33ca-7845-42e5-bbde-5390b330174a",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "8b3e753c-3667-43c2-aacc-ddafc07c87c6",
+    "teacherId": "dd1380e7-f1c0-444a-b8b6-c814762b4f7d",
+    "teacherNames": "Dr. Shipra Shukla",
+    "facultyCodes": [
+      "SS"
+    ],
+    "subjectId": "7777d2e9-ca8d-4865-964b-fa360a0bec00",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "31252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Saturday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "M001",
+    "classroomId": "507e33ca-7845-42e5-bbde-5390b330174a",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a75c521a-9fc7-426e-abd1-1d05b54ff0a6",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "7167c0b3-a69e-4a30-bcf8-c46818a3b7fa",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "31252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Saturday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "M001",
+    "classroomId": "507e33ca-7845-42e5-bbde-5390b330174a",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "229d8bfd-19dc-456a-aeca-4ef94d89b1d4",
+    "teacherId": "c107310b-9cec-4b56-92e7-8cb16fee112f",
+    "teacherNames": "Dr. Bhagat Singh Raghuwanshi",
+    "facultyCodes": [
+      "BSR"
+    ],
+    "subjectId": "79430b96-1b0e-44b1-a63b-2fc970412f3d",
+    "subjectName": "Database Management System",
+    "subjectCode": "31252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Saturday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "M001",
+    "classroomId": "507e33ca-7845-42e5-bbde-5390b330174a",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "20b61d42-211d-4211-98c8-1ed3051c2efd",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "5fe1b743-1123-4e64-93e3-01d1f027c53a",
+    "subjectName": "Self-learning/Presentation",
+    "subjectCode": "31252110",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI",
+    "branches": [
+      "AI"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI · III Sem",
+    "section": "Section 2",
+    "day": "Saturday",
+    "startTime": "15:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "0",
+    "classroomNumber": "M001",
+    "classroomId": "507e33ca-7845-42e5-bbde-5390b330174a",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a1cd1bce-862b-4f41-9970-6b87ada47588",
+    "teacherId": "d929a202-e2ca-4186-9972-12310296cc86",
+    "teacherNames": "Dr. Rajni Ranjan Singh Makwana",
+    "facultyCodes": [
+      "RRS"
+    ],
+    "subjectId": "d766b813-836e-48cb-9132-4acc3f48e307",
+    "subjectName": "Operating Systems",
+    "subjectCode": "24252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "09554655-bd9f-4769-adf6-71ee233a3e5b",
+    "teacherId": "af9cf694-07a2-4fa2-86cc-47045c52b064",
+    "teacherNames": "Dr. Vijay Shankar Sharma",
+    "facultyCodes": [
+      "VSS"
+    ],
+    "subjectId": "2e42a3d5-d00c-4875-8c78-db4c141b7b11",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "24252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1a99cdfc-c282-4f26-a6b5-7a6682428d56",
+    "teacherId": "a33913c8-1855-43e2-a908-6fc19cb489e1",
+    "teacherNames": "Dr. Anurag Singh Tomar",
+    "facultyCodes": [
+      "AST"
+    ],
+    "subjectId": "7f8c9bf5-90a1-43e1-b3c5-a2d70444a0ff",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "24252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "cd1b3e2a-2e83-4032-9cb7-0e29ce714789",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "81df8083-48e9-4563-b509-e2b805efa8eb",
+    "subjectName": "Self-learning/Presentation",
+    "subjectCode": "24252110",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "Batch (A+B)",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "743338b1-76cc-4070-988d-4aa3fadc2610",
+    "teacherId": "ac588d63-090d-4035-8b20-eee21e5866e4",
+    "teacherNames": "Dr. Mehuli Santra",
+    "facultyCodes": [
+      "MS"
+    ],
+    "subjectId": "f655d8f8-c239-4b62-865d-7f2683ff06c6",
+    "subjectName": "Semester Proficiency",
+    "subjectCode": "24252108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "Batch (A+B)",
+    "day": "Tuesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d0884db7-407f-4a38-96a9-f34b1ab00e78",
+    "teacherId": "d929a202-e2ca-4186-9972-12310296cc86",
+    "teacherNames": "Dr. Rajni Ranjan Singh Makwana",
+    "facultyCodes": [
+      "RRS"
+    ],
+    "subjectId": "d766b813-836e-48cb-9132-4acc3f48e307",
+    "subjectName": "Operating Systems",
+    "subjectCode": "24252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fabb9e18-51a4-4f74-adab-dd7ce0de4e93",
+    "teacherId": "a33913c8-1855-43e2-a908-6fc19cb489e1",
+    "teacherNames": "Dr. Anurag Singh Tomar",
+    "facultyCodes": [
+      "AST"
+    ],
+    "subjectId": "7f8c9bf5-90a1-43e1-b3c5-a2d70444a0ff",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "24252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ce8ce421-ae4e-46db-9643-218df4d148a9",
+    "teacherId": "af9cf694-07a2-4fa2-86cc-47045c52b064",
+    "teacherNames": "Dr. Vijay Shankar Sharma",
+    "facultyCodes": [
+      "VSS"
+    ],
+    "subjectId": "2e42a3d5-d00c-4875-8c78-db4c141b7b11",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "24252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "08a01b80-670b-4ec6-9d4d-1881685821b5",
+    "teacherId": "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af",
+    "teacherNames": "Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PT"
+    ],
+    "subjectId": "0f7f5efd-d007-49b3-a977-a63382150551",
+    "subjectName": "Cyber Security",
+    "subjectCode": "24252111",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "Batch (A+B)",
+    "day": "Wednesday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "56e83a0d-3899-4a55-b94e-45d33a67110f",
+    "teacherId": "698fc36c-bc61-4092-89d7-e179ffe5f7b5",
+    "teacherNames": "Dr. Neeraj Mishra",
+    "facultyCodes": [
+      "NM"
+    ],
+    "subjectId": "d288246e-5b60-4d86-9926-73e7cf3c54e0",
+    "subjectName": "Control System",
+    "subjectCode": "24252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "6ed9df84-48a5-4092-a386-bb6b20537e0a",
+    "teacherId": "a33913c8-1855-43e2-a908-6fc19cb489e1",
+    "teacherNames": "Dr. Anurag Singh Tomar",
+    "facultyCodes": [
+      "AST"
+    ],
+    "subjectId": "7f8c9bf5-90a1-43e1-b3c5-a2d70444a0ff",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "24252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "182715b1-f093-4084-ae1a-50435bf23666",
+    "teacherId": "d929a202-e2ca-4186-9972-12310296cc86",
+    "teacherNames": "Dr. Rajni Ranjan Singh Makwana",
+    "facultyCodes": [
+      "RRS"
+    ],
+    "subjectId": "d766b813-836e-48cb-9132-4acc3f48e307",
+    "subjectName": "Operating Systems",
+    "subjectCode": "24252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "945f802e-688c-4119-b3ce-b6cdc56ad400",
+    "teacherId": "a33913c8-1855-43e2-a908-6fc19cb489e1",
+    "coTeacherIds": [
+      "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d"
+    ],
+    "teacherNames": "Dr. Anurag Singh Tomar + Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "AST",
+      "RS"
+    ],
+    "subjectId": "a1fbd2b7-fdd7-4058-854a-b2549b0d33c0",
+    "subjectName": "Design & Analysis of Algorithms Lab",
+    "subjectCode": "24252107",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "Batch (A+B)",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4a7f91c0-569a-483e-be8b-dda105e78de9",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "1ae60f82-65a1-4c50-9bbc-a470b93c0a04",
+    "subjectName": "Computer Networks",
+    "subjectCode": "24252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "16:00",
+    "endTime": "17:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5bc3c1ab-d785-4c70-b01d-da1c08676d27",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Novel Engaging Course (NEC)",
+    "subjectCode": "NEC",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "17:00",
+    "endTime": "18:00",
+    "building": "Campus",
+    "floor": "",
+    "classroomNumber": "Institutional Slot",
+    "classroomId": "",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "641d9efa-9a57-4835-aca6-49958e57b433",
+    "teacherId": "af9cf694-07a2-4fa2-86cc-47045c52b064",
+    "teacherNames": "Dr. Vijay Shankar Sharma",
+    "facultyCodes": [
+      "VSS"
+    ],
+    "subjectId": "2e42a3d5-d00c-4875-8c78-db4c141b7b11",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "24252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1dbc2892-e89c-43da-bc6f-789803414274",
+    "teacherId": "698fc36c-bc61-4092-89d7-e179ffe5f7b5",
+    "teacherNames": "Dr. Neeraj Mishra",
+    "facultyCodes": [
+      "NM"
+    ],
+    "subjectId": "d288246e-5b60-4d86-9926-73e7cf3c54e0",
+    "subjectName": "Control System",
+    "subjectCode": "24252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4da116ca-d298-48f5-a966-64011c7bd609",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "1ae60f82-65a1-4c50-9bbc-a470b93c0a04",
+    "subjectName": "Computer Networks",
+    "subjectCode": "24252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fa21295c-20ca-46b1-9fc9-e17fb7070f40",
+    "teacherId": "698fc36c-bc61-4092-89d7-e179ffe5f7b5",
+    "teacherNames": "Dr. Neeraj Mishra",
+    "facultyCodes": [
+      "NM"
+    ],
+    "subjectId": "d288246e-5b60-4d86-9926-73e7cf3c54e0",
+    "subjectName": "Control System",
+    "subjectCode": "24252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ef78b618-1679-4bd9-89cf-66f2f63a3436",
+    "teacherId": "af9cf694-07a2-4fa2-86cc-47045c52b064",
+    "teacherNames": "Dr. Vijay Shankar Sharma",
+    "facultyCodes": [
+      "VSS"
+    ],
+    "subjectId": "2e42a3d5-d00c-4875-8c78-db4c141b7b11",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "24252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4ec0b35f-0ad8-4826-aaac-da202ff15f1f",
+    "teacherId": "500e9309-cd69-4c0d-9419-63d9b34a3d08",
+    "teacherNames": "Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "SD"
+    ],
+    "subjectId": "1ae60f82-65a1-4c50-9bbc-a470b93c0a04",
+    "subjectName": "Computer Networks",
+    "subjectCode": "24252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ab625306-7d5e-47c1-80be-144875554e19",
+    "teacherId": "a33913c8-1855-43e2-a908-6fc19cb489e1",
+    "coTeacherIds": [
+      "500e9309-cd69-4c0d-9419-63d9b34a3d08"
+    ],
+    "teacherNames": "Dr. Anurag Singh Tomar + Dr. Sumit Dhariwal",
+    "facultyCodes": [
+      "AST",
+      "SD"
+    ],
+    "subjectId": "9971cf9f-abf2-40ef-969e-c48d4ac897d9",
+    "subjectName": "Problem Solving through Python Programming",
+    "subjectCode": "24252106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "Batch (A+B)",
+    "day": "Saturday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "553a84fe-422a-4966-a26a-42178493b01e",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "coTeacherIds": [
+      "b9d3d8f8-42c6-4c65-ba09-60dee32727e0"
+    ],
+    "teacherNames": "Mr. Ramnaresh Sharma + Ms. Geetika Hazra",
+    "facultyCodes": [
+      "RS",
+      "GH"
+    ],
+    "subjectId": "caa467ed-628a-420e-b1bf-c083f97df04d",
+    "subjectName": "Macro Project-I",
+    "subjectCode": "24252109",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIR",
+    "branches": [
+      "AIR"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIR · III Sem",
+    "section": "Batch (A+B)",
+    "day": "Saturday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M104",
+    "classroomId": "56ed9f1d-e220-444b-ba9b-c71978601e2c",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5c61ef84-2bc9-40fd-9fcb-a6013f6320d5",
+    "teacherId": "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af",
+    "teacherNames": "Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PT"
+    ],
+    "subjectId": "921bb309-9043-4c90-853d-147d1c495cda",
+    "subjectName": "Cyber Security",
+    "subjectCode": "27252111",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "10:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "753cc1b7-5a55-489e-815a-a0db578e0071",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "da0af494-8f03-49d6-9db0-d0f8a2768ece",
+    "subjectName": "Operating Systems",
+    "subjectCode": "27252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "9246fe33-714a-48bb-b412-089367f157fc",
+    "teacherId": "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af",
+    "teacherNames": "Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PT"
+    ],
+    "subjectId": "b29bcce8-3497-47c9-a577-12a4b83e4f4b",
+    "subjectName": "Computer Networks",
+    "subjectCode": "27252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "170fddba-7b63-4c0f-84d2-54ac70dd5f44",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "34a6e905-1891-431a-aea7-f53b3e336eb4",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "27252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c1c9caab-b53c-4d92-ad05-4543f9ed5546",
+    "teacherId": "7e183d93-1851-4ebf-a962-69e70bea98ad",
+    "coTeacherIds": [
+      "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af"
+    ],
+    "teacherNames": "Dr. Pawan Dubey + Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PD",
+      "PT"
+    ],
+    "subjectId": "27554105-ab2e-4661-8503-d75daa02a605",
+    "subjectName": "Problem Solving through Python Programming",
+    "subjectCode": "27252106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "Batch (A+B)",
+    "day": "Tuesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "3fc0b52e-84d4-4c1b-b6c4-d6259dede420",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "6bfae117-481a-4fb8-a4d3-de60cd06196e",
+    "subjectName": "Database Management System",
+    "subjectCode": "27252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e49714bb-2bb2-4f43-bf70-5b238a62e242",
+    "teacherId": "c54fe925-3433-4d09-b537-a5b06dcdd515",
+    "coTeacherIds": [
+      "40a87f0a-1f4d-4fcd-bdb4-57b9fe2e8bb0"
+    ],
+    "teacherNames": "Dr. Rishabh Deo Pandey + Ms. Archana Acharya",
+    "facultyCodes": [
+      "RDP",
+      "AA"
+    ],
+    "subjectId": "34ba5d19-e3c2-4471-8dd7-f0d5906c1fa9",
+    "subjectName": "Design & Analysis of Algorithms Lab",
+    "subjectCode": "27252107",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "Batch (A+B)",
+    "day": "Wednesday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d0772fcd-6986-45ed-8dc5-b7b327c46eb6",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "6bfae117-481a-4fb8-a4d3-de60cd06196e",
+    "subjectName": "Database Management System",
+    "subjectCode": "27252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d6849dc5-136f-4a0f-a2a3-cd6d0812ed6d",
+    "teacherId": "c54fe925-3433-4d09-b537-a5b06dcdd515",
+    "teacherNames": "Dr. Rishabh Deo Pandey",
+    "facultyCodes": [
+      "RDP"
+    ],
+    "subjectId": "dbf29990-c516-4bc8-91c4-397955626e9d",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "27252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "64df95bb-912a-4687-bc4c-714f97edaee0",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "34a6e905-1891-431a-aea7-f53b3e336eb4",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "27252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "26095f9d-5708-4433-a56b-e4ae86dca44e",
+    "teacherId": "200546bf-0407-4b8a-a72a-d5bff61dc868",
+    "teacherNames": "Dr. Anu Sayal",
+    "facultyCodes": [
+      "AS"
+    ],
+    "subjectId": "bf0e9bdf-9bef-4fcf-87d2-1acadd15870f",
+    "subjectName": "Self-learning/Presentation",
+    "subjectCode": "27252110",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "16082e98-c292-49c6-be96-488e022deba1",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "da0af494-8f03-49d6-9db0-d0f8a2768ece",
+    "subjectName": "Operating Systems",
+    "subjectCode": "27252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "16:00",
+    "endTime": "17:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4535e838-aa96-4f9b-bc1b-f50956ffba67",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Novel Engaging Course (NEC)",
+    "subjectCode": "NEC",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "17:00",
+    "endTime": "18:00",
+    "building": "Campus",
+    "floor": "",
+    "classroomNumber": "Institutional Slot",
+    "classroomId": "",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2bdd1a21-b3fc-4213-b28f-c5a6a0160103",
+    "teacherId": "c54fe925-3433-4d09-b537-a5b06dcdd515",
+    "teacherNames": "Dr. Rishabh Deo Pandey",
+    "facultyCodes": [
+      "RDP"
+    ],
+    "subjectId": "dbf29990-c516-4bc8-91c4-397955626e9d",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "27252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a1910278-61a8-4f4d-9bc4-adb43122f80e",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "6bfae117-481a-4fb8-a4d3-de60cd06196e",
+    "subjectName": "Database Management System",
+    "subjectCode": "27252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "712aad86-04ca-48ee-a295-51e32f3fbb2e",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "34a6e905-1891-431a-aea7-f53b3e336eb4",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "27252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "793e9457-ee27-4c3e-a2b0-2fe022cec1cf",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "da0af494-8f03-49d6-9db0-d0f8a2768ece",
+    "subjectName": "Operating Systems",
+    "subjectCode": "27252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "83b819cf-ec30-46a4-8af0-60f999a882c8",
+    "teacherId": "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af",
+    "teacherNames": "Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PT"
+    ],
+    "subjectId": "b29bcce8-3497-47c9-a577-12a4b83e4f4b",
+    "subjectName": "Computer Networks",
+    "subjectCode": "27252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d53b9b30-ca44-4aee-867b-96a4a1f25ab8",
+    "teacherId": "3aba15d3-d927-476c-9ba9-e5bba6440124",
+    "teacherNames": "Dr. Satyam Omar",
+    "facultyCodes": [
+      "SO"
+    ],
+    "subjectId": "34a6e905-1891-431a-aea7-f53b3e336eb4",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "27252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "9d3d24d8-6065-4f15-b16a-9bafa07fe70c",
+    "teacherId": "c54fe925-3433-4d09-b537-a5b06dcdd515",
+    "teacherNames": "Dr. Rishabh Deo Pandey",
+    "facultyCodes": [
+      "RDP"
+    ],
+    "subjectId": "dbf29990-c516-4bc8-91c4-397955626e9d",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "27252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "978023b6-3e41-4541-94a4-75b41cf7ed04",
+    "teacherId": "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af",
+    "teacherNames": "Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PT"
+    ],
+    "subjectId": "b29bcce8-3497-47c9-a577-12a4b83e4f4b",
+    "subjectName": "Computer Networks",
+    "subjectCode": "27252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ef4b40f3-fa0f-4475-85a5-2a169bea3f47",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "coTeacherIds": [
+      "40a87f0a-1f4d-4fcd-bdb4-57b9fe2e8bb0"
+    ],
+    "teacherNames": "Dr. Shubha Mishra + Ms. Archana Acharya",
+    "facultyCodes": [
+      "SM",
+      "AA"
+    ],
+    "subjectId": "2454504f-0f21-4f1e-92a0-9a86b0a57b40",
+    "subjectName": "Macro Project-I",
+    "subjectCode": "27252109",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M104",
+    "classroomId": "56ed9f1d-e220-444b-ba9b-c71978601e2c",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "aaa3f899-73c2-45bf-b0e5-1fd54c7822da",
+    "teacherId": "8f4dded2-0a9e-495c-a37a-f9b87bd11fb2",
+    "teacherNames": "Mr. Rahul Senthiya",
+    "facultyCodes": [
+      "RST"
+    ],
+    "subjectId": "0442fe2e-556e-4fef-a257-3af7b8a87b41",
+    "subjectName": "Semester Proficiency",
+    "subjectCode": "27252108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AI&DS",
+    "branches": [
+      "AI&DS"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AI&DS · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M201",
+    "classroomId": "f59723d4-a710-4b52-8f0a-0a1a6f871644",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "6e776edd-a468-4e8b-8e54-a1d0a0343043",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "b92e7881-efd7-4a30-ae21-6bbc33865acb",
+    "subjectName": "Database Management System",
+    "subjectCode": "28252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c91cf917-84f1-471e-bfae-4346c316472a",
+    "teacherId": "d929a202-e2ca-4186-9972-12310296cc86",
+    "teacherNames": "Dr. Rajni Ranjan Singh Makwana",
+    "facultyCodes": [
+      "RRS"
+    ],
+    "subjectId": "4dc0b36b-78ba-4307-a087-8f85894c16dc",
+    "subjectName": "Operating Systems",
+    "subjectCode": "28252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "dac85228-669a-44f5-9486-4350ae7a4b1e",
+    "teacherId": "a33913c8-1855-43e2-a908-6fc19cb489e1",
+    "teacherNames": "Dr. Anurag Singh Tomar",
+    "facultyCodes": [
+      "AST"
+    ],
+    "subjectId": "31554461-9c7f-49d5-b5e3-ff0ff7bf3320",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "28252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1f283d8e-ee0f-4511-a5e4-f9134acd5b02",
+    "teacherId": "200546bf-0407-4b8a-a72a-d5bff61dc868",
+    "teacherNames": "Dr. Anu Sayal",
+    "facultyCodes": [
+      "AS"
+    ],
+    "subjectId": "65b91e00-ec6b-4562-a791-181bf788560c",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "28252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a3462007-626e-4f57-b280-7ed523cae983",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra + Research Scholar (RES)",
+    "facultyCodes": [
+      "SM",
+      "RES"
+    ],
+    "subjectId": "b2693d7a-ccc7-44df-9644-a0804dd661e7",
+    "subjectName": "Macro Project-I",
+    "subjectCode": "28252109",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Tuesday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "notes": "Co-taught with Research Scholar (RES)",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "6eed2257-8021-42ae-995e-de105586fb10",
+    "teacherId": "200546bf-0407-4b8a-a72a-d5bff61dc868",
+    "teacherNames": "Dr. Anu Sayal",
+    "facultyCodes": [
+      "AS"
+    ],
+    "subjectId": "65b91e00-ec6b-4562-a791-181bf788560c",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "28252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "280311f3-5aea-4b1d-ae85-8e4eb75bd8d4",
+    "teacherId": "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af",
+    "teacherNames": "Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PT"
+    ],
+    "subjectId": "a7ea84d1-69b5-46aa-b439-54a29c7b5c19",
+    "subjectName": "Computer Networks",
+    "subjectCode": "28252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "74d71244-e36e-40ee-8a1d-a8ce00e48fda",
+    "teacherId": "d929a202-e2ca-4186-9972-12310296cc86",
+    "teacherNames": "Dr. Rajni Ranjan Singh Makwana",
+    "facultyCodes": [
+      "RRS"
+    ],
+    "subjectId": "4dc0b36b-78ba-4307-a087-8f85894c16dc",
+    "subjectName": "Operating Systems",
+    "subjectCode": "28252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "41061415-82ef-407b-ab84-ee7747ba99d6",
+    "teacherId": "a33913c8-1855-43e2-a908-6fc19cb489e1",
+    "teacherNames": "Dr. Anurag Singh Tomar",
+    "facultyCodes": [
+      "AST"
+    ],
+    "subjectId": "31554461-9c7f-49d5-b5e3-ff0ff7bf3320",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "28252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Wednesday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "6220e57d-2782-4ece-bff9-b65b487ab05f",
+    "teacherId": "200546bf-0407-4b8a-a72a-d5bff61dc868",
+    "teacherNames": "Dr. Anu Sayal",
+    "facultyCodes": [
+      "AS"
+    ],
+    "subjectId": "65b91e00-ec6b-4562-a791-181bf788560c",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "28252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M102",
+    "classroomId": "f068dfad-32b3-4039-8ad8-b9aa182d6d88",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5d0baae8-d8d1-4329-aa8c-f00ceca57733",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "coTeacherIds": [
+      "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af"
+    ],
+    "teacherNames": "Dr. Shubha Mishra + Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "SM",
+      "PT"
+    ],
+    "subjectId": "15d83884-22d5-466d-b834-dc933b0420e9",
+    "subjectName": "Problem Solving through Python Programming",
+    "subjectCode": "28252106",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "Batch (A+B)",
+    "day": "Thursday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "43b9a878-7ab7-4d66-969b-9127ddf2492a",
+    "teacherId": "b7b442ff-3f54-459e-b941-ec614e8d427b",
+    "teacherNames": "Dr. Pritha Singh Kushwah",
+    "facultyCodes": [
+      "PSK"
+    ],
+    "subjectId": "73031df9-b841-49d5-ae8d-82b7a2693bb8",
+    "subjectName": "Self-learning/Presentation",
+    "subjectCode": "28252110",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "3",
+    "classroomNumber": "M301",
+    "classroomId": "417a8f66-f49b-405b-9fbc-64c97488fac2",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "8f3ba297-90a1-4f34-9881-e3bfad87bcd3",
+    "teacherId": "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af",
+    "teacherNames": "Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PT"
+    ],
+    "subjectId": "a7ea84d1-69b5-46aa-b439-54a29c7b5c19",
+    "subjectName": "Computer Networks",
+    "subjectCode": "28252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "16:00",
+    "endTime": "17:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J110",
+    "classroomId": "d89815c4-d9a3-4312-8eb2-24c37602cdc0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5cb5a874-41e9-4b43-a2bf-dfd76d309c91",
+    "teacherId": "",
+    "teacherNames": "Department / Unassigned",
+    "facultyCodes": [],
+    "subjectId": "",
+    "subjectName": "Novel Engaging Course (NEC)",
+    "subjectCode": "NEC",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Thursday",
+    "startTime": "17:00",
+    "endTime": "18:00",
+    "building": "Campus",
+    "floor": "",
+    "classroomNumber": "Institutional Slot",
+    "classroomId": "",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b5531646-211f-486c-b9b0-53025cb6990e",
+    "teacherId": "d929a202-e2ca-4186-9972-12310296cc86",
+    "teacherNames": "Dr. Rajni Ranjan Singh Makwana",
+    "facultyCodes": [
+      "RRS"
+    ],
+    "subjectId": "4dc0b36b-78ba-4307-a087-8f85894c16dc",
+    "subjectName": "Operating Systems",
+    "subjectCode": "28252105",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d56dc7f1-74fa-4709-a725-27c68d36d15a",
+    "teacherId": "f0760c9b-4b48-4329-9fcb-2d66c7a3d9af",
+    "teacherNames": "Ms. Pooja Tripathi",
+    "facultyCodes": [
+      "PT"
+    ],
+    "subjectId": "a7ea84d1-69b5-46aa-b439-54a29c7b5c19",
+    "subjectName": "Computer Networks",
+    "subjectCode": "28252104",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "11:00",
+    "endTime": "12:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "9acb1a90-ff0d-4c81-a017-44711274aaa5",
+    "teacherId": "200546bf-0407-4b8a-a72a-d5bff61dc868",
+    "teacherNames": "Dr. Anu Sayal",
+    "facultyCodes": [
+      "AS"
+    ],
+    "subjectId": "65b91e00-ec6b-4562-a791-181bf788560c",
+    "subjectName": "Probability and Statistics",
+    "subjectCode": "28252101",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "12:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ee2bed97-e7ed-4a67-85c0-3ae7fb0f8480",
+    "teacherId": "a33913c8-1855-43e2-a908-6fc19cb489e1",
+    "teacherNames": "Dr. Anurag Singh Tomar",
+    "facultyCodes": [
+      "AST"
+    ],
+    "subjectId": "31554461-9c7f-49d5-b5e3-ff0ff7bf3320",
+    "subjectName": "Design & Analysis of Algorithms",
+    "subjectCode": "28252102",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "99a5e1ac-bb8a-400c-8dda-a498afd5c39f",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "b92e7881-efd7-4a30-ae21-6bbc33865acb",
+    "subjectName": "Database Management System",
+    "subjectCode": "28252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Friday",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "building": "AI Building",
+    "floor": "1",
+    "classroomNumber": "M101",
+    "classroomId": "254a84ce-49e3-46f2-9ef3-6a35294c36bf",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e52418e9-d2c5-4ba8-a5f7-a731a0360a13",
+    "teacherId": "f4efc5d2-a8a6-49bc-a923-368fddce820d",
+    "teacherNames": "Dr. Shubha Mishra",
+    "facultyCodes": [
+      "SM"
+    ],
+    "subjectId": "b92e7881-efd7-4a30-ae21-6bbc33865acb",
+    "subjectName": "Database Management System",
+    "subjectCode": "28252103",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "10:00",
+    "endTime": "11:00",
+    "building": "Main Building",
+    "floor": "1",
+    "classroomNumber": "J109",
+    "classroomId": "5ab8af4e-949b-46ea-975f-cb252941f603",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5dba4fb1-9e7e-465f-b7b2-1bfd87d692f5",
+    "teacherId": "a33913c8-1855-43e2-a908-6fc19cb489e1",
+    "teacherNames": "Dr. Anurag Singh Tomar + Research Scholar (RES)",
+    "facultyCodes": [
+      "AST",
+      "RES"
+    ],
+    "subjectId": "ac949d1a-24f0-467c-8681-0070026d7e4a",
+    "subjectName": "Design & Analysis of Algorithms Lab",
+    "subjectCode": "28252107",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "Batch(A+B)",
+    "day": "Saturday",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "building": "AI Building",
+    "floor": "2",
+    "classroomNumber": "M203",
+    "classroomId": "7e8b3081-209e-4491-9197-1ca46da74463",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "notes": "Co-taught with Research Scholar (RES)",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f5195929-2097-484d-88de-13700f3bfc24",
+    "teacherId": "9bb942f0-cedd-4ace-a33d-39bdc4f31e4d",
+    "teacherNames": "Mr. Ramnaresh Sharma",
+    "facultyCodes": [
+      "RS"
+    ],
+    "subjectId": "fb7005a7-6c12-4da1-9d00-6c6a020109a6",
+    "subjectName": "Semester Proficiency",
+    "subjectCode": "28252108",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "336a6a89-d4bc-4723-b82c-a562c5a96110",
+    "teacherId": "a3b533ca-2655-4497-82aa-7ba1dacbb108",
+    "teacherNames": "Dr. Hardev Singh Pal",
+    "facultyCodes": [
+      "HSP"
+    ],
+    "subjectId": "11e61d76-bd3a-451c-adc3-bc6ac25053a6",
+    "subjectName": "Cyber Security",
+    "subjectCode": "28252111",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "branch": "AIML",
+    "branches": [
+      "AIML"
+    ],
+    "semester": "III Sem",
+    "classOrSemester": "AIML · III Sem",
+    "section": "",
+    "day": "Saturday",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "building": "Main Building",
+    "floor": "0",
+    "classroomNumber": "Arch-Library",
+    "classroomId": "cbe7e51e-f722-492d-880e-279c776e59a0",
+    "session": "July–Dec. 2026",
+    "effectiveFrom": "2026-07-28",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  }
+]

@@ -288,7 +288,7 @@ export function createExtendedRouter({
 
     const input = req.body || {};
     const fullName = input.fullName !== undefined ? String(input.fullName || '').trim() : existing.fullName;
-    const email = input.email !== undefined ? String(input.email || '').trim().toLowerCase() : existing.email;
+    const email = input.email !== undefined ? String(input.email || '').trim().toLowerCase() : String(existing.email || '').trim().toLowerCase();
     const studentCode = input.studentId !== undefined ? String(input.studentId || '').trim() : existing.studentId;
     const department = input.department !== undefined ? String(input.department || '').trim() : (existing.department || '');
     const program = input.program !== undefined ? String(input.program || '').trim() : (existing.program || '');
@@ -300,15 +300,17 @@ export function createExtendedRouter({
     if (!fullName || fullName.length > 120) {
       return res.status(400).json({ message: 'Enter student full name up to 120 characters.' });
     }
-    if (!EMAIL_REGEX.test(email) || email.length > 254) {
+    if (email ? (!EMAIL_REGEX.test(email) || email.length > 254) : Boolean(existing.email)) {
       return res.status(400).json({ message: 'Enter a valid student email address.' });
     }
 
     const users = await db.read('users.json');
     const linkedUser = (users || []).find((u) => u && (u.studentId === existing.id || u.id === existing.userId));
-    const emailConflict = (users || []).find((u) =>
-      u && typeof u.email === 'string' && u.email.toLowerCase() === email && u.id !== linkedUser?.id
-    );
+    const emailConflict = email
+      ? (users || []).find((u) =>
+          u && typeof u.email === 'string' && u.email.toLowerCase() === email && u.id !== linkedUser?.id
+        )
+      : null;
     if (emailConflict) {
       return res.status(409).json({ message: 'Email is already registered to another account.' });
     }
@@ -660,7 +662,9 @@ export function createExtendedRouter({
     }).length;
 
     const teacherSummary = activeTeachers.map((teacher) => {
-      const classes = activeTimetable.filter((entry) => entry.teacherId === teacher.id);
+      const classes = activeTimetable.filter((entry) =>
+        entry.teacherId === teacher.id || (Array.isArray(entry.coTeacherIds) && entry.coTeacherIds.includes(teacher.id))
+      );
       let totalMinutes = 0;
       const rooms = new Set();
       classes.forEach((cls) => {
@@ -1065,7 +1069,7 @@ export function createExtendedRouter({
     const subjectById = new Map((subjects || []).map((s) => [s.id, s.name]));
     const studentById = new Map((students || []).map((s) => [s.id, s]));
     const myClasses = (timetable || [])
-      .filter((entry) => entry && entry.teacherId === context.teacher.id && entry.active !== false)
+      .filter((entry) => entry && (entry.teacherId === context.teacher.id || (Array.isArray(entry.coTeacherIds) && entry.coTeacherIds.includes(context.teacher.id))) && entry.active !== false)
       .map((entry) => {
         const room = roomById.get(entry.classroomId);
         return {
@@ -1780,7 +1784,7 @@ export function createExtendedRouter({
 
     const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00.000Z`));
     const classConflict = (timetable || []).find((entry) => {
-      if (!entry || entry.active === false || entry.teacherId !== teacherId) return false;
+      if (!entry || entry.active === false || !(entry.teacherId === teacherId || (Array.isArray(entry.coTeacherIds) && entry.coTeacherIds.includes(teacherId)))) return false;
       if (String(entry.day || '').toLowerCase() !== weekday.toLowerCase()) return false;
       const cs = minuteOfDay(entry.startTime);
       const ce = minuteOfDay(entry.endTime);

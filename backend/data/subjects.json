@@ -1,1 +1,1406 @@
-[]
+[
+  {
+    "id": "2ba7b56f-e08c-4503-b4ac-52c15ac97681",
+    "name": "Digital Logic Design",
+    "code": "31261101",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a77925dc-4d43-40ba-8cec-78e8993bfbb5",
+    "name": "AI Landscape & Tools",
+    "code": "31261102",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "897ce58a-e1cb-45bf-9ae8-0f11e3cff4b1",
+    "name": "Software Design and Development",
+    "code": "31261103",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "62a32a97-d205-4981-a560-1de55018616c",
+    "name": "Problem Solving and Python Programming",
+    "code": "31261104",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "876d6618-7546-43ef-a7f7-5e475678ecdb",
+    "name": "Linear Algebra",
+    "code": "31261105",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f075a0cf-7872-4878-921f-cf02334a89f5",
+    "name": "Problem Solving and Python Programming Lab",
+    "code": "31261106",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f410a4a3-2e3d-4141-972d-2c9f1e21856d",
+    "name": "Linux & DevOps Lab",
+    "code": "31261107",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fcf173bf-c433-4125-bb39-05fb0aa86425",
+    "name": "Semester Proficiency",
+    "code": "31261108",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a4ef0efd-e118-4518-871e-86948b38f2cf",
+    "name": "Micro Project-I",
+    "code": "31261109",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "bfe1e48d-065f-4ad9-8fdf-32bdcc1e2d63",
+    "name": "Language Lab",
+    "code": "31261110",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "7167c0b3-a69e-4a30-bcf8-c46818a3b7fa",
+    "name": "Probability and Statistics",
+    "code": "31252101",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "7777d2e9-ca8d-4865-964b-fa360a0bec00",
+    "name": "Design & Analysis of Algorithms",
+    "code": "31252102",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "79430b96-1b0e-44b1-a63b-2fc970412f3d",
+    "name": "Database Management System",
+    "code": "31252103",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a72b6cf6-c418-4701-bb58-2892c03c91ff",
+    "name": "Computer Networks",
+    "code": "31252104",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d83d74ab-c812-4285-b5dd-ee1a71084337",
+    "name": "Operating Systems",
+    "code": "31252105",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "57999276-6e08-4e52-aefb-d8576586468c",
+    "name": "Problem Solving through Python Programming",
+    "code": "31252106",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f14df78f-2c60-46a8-a086-06e104a4875a",
+    "name": "Design & Analysis of Algorithms Lab",
+    "code": "31252107",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c6de23ff-9237-498c-b4c7-c29c74d83f6a",
+    "name": "Semester Proficiency",
+    "code": "31252108",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c2fbf745-3f48-4efa-a12e-b68d7b259cb3",
+    "name": "Macro Project-I",
+    "code": "31252109",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5fe1b743-1123-4e64-93e3-01d1f027c53a",
+    "name": "Self-learning/Presentation",
+    "code": "31252110",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "32cfa3ff-fdc9-437a-a3e5-a7743c5a4efe",
+    "name": "Cyber Security",
+    "code": "31252111",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d7ebcd4a-a2d3-44e4-a5a5-3e0e6ccb4c08",
+    "name": "Machine Learning",
+    "code": "31243101",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2abaaa42-bcf2-439a-88d3-9a29bf25d4ff",
+    "name": "Cloud Computing & Virtualization",
+    "code": "31243102",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "67dec7fa-1c76-4258-a8a2-3138d208d7be",
+    "name": "Evolutionary Algorithms and Optimization",
+    "code": "31243103",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2d37a4eb-aea5-4420-8453-fbaf0c5de090",
+    "name": "Statistical Computing",
+    "code": "31243104",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d528364a-17c8-4b26-a991-b54aafb0bc36",
+    "name": "Departmental Elective* (DE-1)",
+    "code": "312431XX",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f6e7b9b3-7917-40c8-9d02-a7e46759a9ab",
+    "name": "Machine Learning Lab",
+    "code": "31243105",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "9704ca1d-6384-48ba-8714-e241d89a25b1",
+    "name": "Cloud Computing & Virtualization Lab",
+    "code": "31243106",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "71efe583-9a64-480b-80fb-a612bff07118",
+    "name": "Semester Proficiency",
+    "code": "31243107",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "7d49ec9d-3dff-48bf-8856-bb45f743d901",
+    "name": "Statistical Computing Lab",
+    "code": "31243108",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e4f31c34-7fb1-4515-99f6-e1d09b79c558",
+    "name": "Cornerstone Project",
+    "code": "31243109",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f35c8497-0e50-462b-a3fa-b2f61cd3ec07",
+    "name": "Supply Chain Management",
+    "code": "31243110",
+    "branch": "AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fcb79ff9-9abb-418f-990a-2727092bd1be",
+    "name": "Digital Logic Design",
+    "code": "24261101",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fbc19e39-09c1-48a9-85a3-797476c49787",
+    "name": "Foundations of Artificial Intelligence and Robotics",
+    "code": "24261102",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "6cf35795-7d38-471e-b23f-d07d072f6e0b",
+    "name": "Electronic Systems",
+    "code": "24261103",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e6436d5a-1f24-4001-a424-fd76af51f16f",
+    "name": "Problem Solving and Programming",
+    "code": "24261104",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "15006d22-7ca9-4645-8176-a96b66ce8584",
+    "name": "Linear Algebra",
+    "code": "24261105",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "dcb5e950-65cb-423b-9712-07e2601c0e70",
+    "name": "Problem Solving and Programming Lab",
+    "code": "24261106",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e03a3503-e92c-481b-8b04-d9cde7ae635d",
+    "name": "Electronic Systems Lab",
+    "code": "24261107",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5e05b32d-4aaa-4876-9ba5-f9acda817e5d",
+    "name": "Semester Proficiency",
+    "code": "24261108",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "08953a6b-8101-4e27-b5b9-56ba8b3a9b7f",
+    "name": "Micro Project-I",
+    "code": "24261109",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "9dc04076-ad17-4087-82e8-f445b665f60b",
+    "name": "Language Lab",
+    "code": "24261110",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2e42a3d5-d00c-4875-8c78-db4c141b7b11",
+    "name": "Probability and Statistics",
+    "code": "24252101",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "7f8c9bf5-90a1-43e1-b3c5-a2d70444a0ff",
+    "name": "Design & Analysis of Algorithms",
+    "code": "24252102",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d288246e-5b60-4d86-9926-73e7cf3c54e0",
+    "name": "Control System",
+    "code": "24252103",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1ae60f82-65a1-4c50-9bbc-a470b93c0a04",
+    "name": "Computer Networks",
+    "code": "24252104",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d766b813-836e-48cb-9132-4acc3f48e307",
+    "name": "Operating Systems",
+    "code": "24252105",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "9971cf9f-abf2-40ef-969e-c48d4ac897d9",
+    "name": "Problem Solving through Python Programming",
+    "code": "24252106",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a1fbd2b7-fdd7-4058-854a-b2549b0d33c0",
+    "name": "Design & Analysis of Algorithms Lab",
+    "code": "24252107",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f655d8f8-c239-4b62-865d-7f2683ff06c6",
+    "name": "Semester Proficiency",
+    "code": "24252108",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "caa467ed-628a-420e-b1bf-c083f97df04d",
+    "name": "Macro Project-I",
+    "code": "24252109",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "81df8083-48e9-4563-b509-e2b805efa8eb",
+    "name": "Self-learning/Presentation",
+    "code": "24252110",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "0f7f5efd-d007-49b3-a977-a63382150551",
+    "name": "Cyber Security",
+    "code": "24252111",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fb186020-c630-496f-a5d1-8d5de6492c6f",
+    "name": "Theory of Computation",
+    "code": "24243101",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a6287af4-fc3f-4418-93b0-20ef8c90ee5c",
+    "name": "Internet of Things",
+    "code": "24243102",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "7535a137-5d8c-4d0b-ab27-365e6112b348",
+    "name": "Robot Operating System",
+    "code": "24243103",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a74235e9-6ede-4615-983a-c60617346647",
+    "name": "Data Science",
+    "code": "24243104",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "81ca73ed-33f2-409a-8235-c3777a43d98d",
+    "name": "Departmental Elective* (DE-1)",
+    "code": "242431XX",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e82f69d1-7008-4547-9fb3-1d8413e71da9",
+    "name": "Robot Operating System Lab",
+    "code": "24243105",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "45949427-85ca-4ea6-9b15-a9b548f5d197",
+    "name": "Internet of Things Lab",
+    "code": "24243106",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d50e7706-950b-48dc-8f76-4a8a979cf5c9",
+    "name": "Semester Proficiency",
+    "code": "24243107",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "033664dc-11b1-48fc-b7d4-490b51115cc9",
+    "name": "Data Science Lab",
+    "code": "24243108",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fd047b32-107a-441b-b97d-265f874c8c11",
+    "name": "Cornerstone Project",
+    "code": "24243109",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "18ee09a2-0673-421c-b9f4-e88f3860b77a",
+    "name": "Supply Chain Management",
+    "code": "24243110",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "61d86876-afa0-4b98-b59a-780ca9db380a",
+    "name": "Augmented & Virtual Reality Lab",
+    "code": "3240721",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1405a65c-4920-4307-8324-925dac8c8277",
+    "name": "Creative Problem Solving",
+    "code": "3240722",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "0e30dc1d-24f9-4b6e-b275-dd1c6a57fc64",
+    "name": "Professional Skills & Competencies",
+    "code": "3240723",
+    "branch": "AIR",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "89f1b2cf-d96b-4411-82f5-7d1399a68616",
+    "name": "Digital Logic Design",
+    "code": "27261101",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "89383b5d-ff6b-4c37-82c8-73849549f1fd",
+    "name": "Foundations of Data Science",
+    "code": "27261102",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "58872937-0d96-4022-92b0-ca13d68d1d01",
+    "name": "Internet and Web Technologies",
+    "code": "27261103",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "dc333395-5628-49eb-bbc1-085d6853ee5b",
+    "name": "Problem Solving and Programming",
+    "code": "27261104",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "568107c7-b49f-4f73-9ed3-981701eeb4be",
+    "name": "Linear Algebra",
+    "code": "27261105",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "22cabac3-d31a-422b-8274-b4303bca388c",
+    "name": "Problem Solving and Programming Lab",
+    "code": "27261106",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e1aa1baa-739d-4bf3-9599-0fd9a5896877",
+    "name": "Internet and Web Technologies Lab",
+    "code": "27261107",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fe044fa2-8ae2-441a-8474-4db81585d725",
+    "name": "Semester Proficiency",
+    "code": "27261108",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "0a7ce8c3-6a82-4a6a-b59b-1e82a183fb8e",
+    "name": "Micro Project-I",
+    "code": "27261109",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e66c4452-b6d7-424f-951a-96acdada5341",
+    "name": "Language Lab",
+    "code": "27261110",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "34a6e905-1891-431a-aea7-f53b3e336eb4",
+    "name": "Probability and Statistics",
+    "code": "27252101",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "dbf29990-c516-4bc8-91c4-397955626e9d",
+    "name": "Design & Analysis of Algorithms",
+    "code": "27252102",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "6bfae117-481a-4fb8-a4d3-de60cd06196e",
+    "name": "Database Management System",
+    "code": "27252103",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b29bcce8-3497-47c9-a577-12a4b83e4f4b",
+    "name": "Computer Networks",
+    "code": "27252104",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "da0af494-8f03-49d6-9db0-d0f8a2768ece",
+    "name": "Operating Systems",
+    "code": "27252105",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "27554105-ab2e-4661-8503-d75daa02a605",
+    "name": "Problem Solving through Python Programming",
+    "code": "27252106",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "34ba5d19-e3c2-4471-8dd7-f0d5906c1fa9",
+    "name": "Design & Analysis of Algorithms Lab",
+    "code": "27252107",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "0442fe2e-556e-4fef-a257-3af7b8a87b41",
+    "name": "Semester Proficiency",
+    "code": "27252108",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2454504f-0f21-4f1e-92a0-9a86b0a57b40",
+    "name": "Macro Project-I",
+    "code": "27252109",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "bf0e9bdf-9bef-4fcf-87d2-1acadd15870f",
+    "name": "Self-learning/Presentation",
+    "code": "27252110",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "921bb309-9043-4c90-853d-147d1c495cda",
+    "name": "Cyber Security",
+    "code": "27252111",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "93858356-c043-433b-9421-d1668cd2d5ad",
+    "name": "Data Mining and Warehousing",
+    "code": "27243101",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "5a0365dc-b928-4bb8-8abd-fd0722907872",
+    "name": "Cloud Computing & Virtualization",
+    "code": "27243102",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2edecacb-b55f-4d1c-91e6-910201e4cfd9",
+    "name": "Evolutionary Algorithms and Optimization",
+    "code": "27243103",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "593daf4c-f385-40b5-aaa0-71c5ca6a5cda",
+    "name": "Machine Learning",
+    "code": "27243104",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d169ecfa-6067-4ea9-b991-b70fb87b5d9b",
+    "name": "Departmental Elective* (DE-1)",
+    "code": "272431XX",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "dd12bbcc-2370-4275-931b-9f58c380e193",
+    "name": "Data Mining and Warehousing Lab",
+    "code": "27243105",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "224cb7c0-8684-45bf-9030-7380b60ac6bf",
+    "name": "Cloud Computing & Virtualization Lab",
+    "code": "27243106",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "142a25ff-3a79-46ec-af95-22c1bdab5f83",
+    "name": "Semester Proficiency",
+    "code": "27243107",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "cd7d204f-1894-4e57-839c-b8173f9d6232",
+    "name": "Machine Learning Lab",
+    "code": "27243108",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "68d73dd3-0ba0-4bb5-91fb-1697b38808dc",
+    "name": "Cornerstone Project",
+    "code": "27243109",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "2db3d1de-eb56-4548-8891-c8624392d6df",
+    "name": "Supply Chain Management",
+    "code": "27243110",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "52a3b09e-b9cf-489f-94b9-c21d57cb0bf6",
+    "name": "Augmented & Virtual Reality Lab",
+    "code": "3270721",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "7dd8b0e3-0f32-4077-8945-1a4bcc54e83a",
+    "name": "Creative Problem Solving",
+    "code": "3270722",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "3b62ed88-c99f-400f-94ff-025367255b31",
+    "name": "Professional Skills & Competencies",
+    "code": "3270723",
+    "branch": "AI&DS",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "86e2e7cb-5dfd-4d95-bb9f-8cdda7c736f7",
+    "name": "Digital Logic Design",
+    "code": "28261101",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "183810f5-9601-4ead-9661-af8852347f85",
+    "name": "Foundations of Machine Learning",
+    "code": "28261102",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fe239a2d-26b0-471e-a0c7-e397ebfb6d3f",
+    "name": "Internet and Web Technologies",
+    "code": "28261103",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a61f0385-dc55-477a-9633-79728912f914",
+    "name": "Problem Solving and Programming",
+    "code": "28261104",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "13eda3e7-fe56-4e9f-baa1-5a8f69a718e2",
+    "name": "Linear Algebra",
+    "code": "28261105",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "20691893-9e39-448b-a331-a8fb86da1432",
+    "name": "Problem Solving and Programming Lab",
+    "code": "28261106",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d806b7d1-2c74-49a0-81eb-151261b2116e",
+    "name": "Internet and Web Technologies Lab",
+    "code": "28261107",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d94f5617-d1da-40c4-a338-8d47d3ca8810",
+    "name": "Semester Proficiency",
+    "code": "28261108",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "da1d8848-ad40-4631-89db-6c706385178e",
+    "name": "Micro Project-I",
+    "code": "28261109",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fbc1b45b-33c9-49ad-ac10-495de2da61c7",
+    "name": "Language Lab",
+    "code": "28261110",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "65b91e00-ec6b-4562-a791-181bf788560c",
+    "name": "Probability and Statistics",
+    "code": "28252101",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "31554461-9c7f-49d5-b5e3-ff0ff7bf3320",
+    "name": "Design & Analysis of Algorithms",
+    "code": "28252102",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b92e7881-efd7-4a30-ae21-6bbc33865acb",
+    "name": "Database Management System",
+    "code": "28252103",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a7ea84d1-69b5-46aa-b439-54a29c7b5c19",
+    "name": "Computer Networks",
+    "code": "28252104",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4dc0b36b-78ba-4307-a087-8f85894c16dc",
+    "name": "Operating Systems",
+    "code": "28252105",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "15d83884-22d5-466d-b834-dc933b0420e9",
+    "name": "Problem Solving through Python Programming",
+    "code": "28252106",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ac949d1a-24f0-467c-8681-0070026d7e4a",
+    "name": "Design & Analysis of Algorithms Lab",
+    "code": "28252107",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "fb7005a7-6c12-4da1-9d00-6c6a020109a6",
+    "name": "Semester Proficiency",
+    "code": "28252108",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b2693d7a-ccc7-44df-9644-a0804dd661e7",
+    "name": "Macro Project-I",
+    "code": "28252109",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "73031df9-b841-49d5-ae8d-82b7a2693bb8",
+    "name": "Self-learning/Presentation",
+    "code": "28252110",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "11e61d76-bd3a-451c-adc3-bc6ac25053a6",
+    "name": "Cyber Security",
+    "code": "28252111",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e3038c90-5cdf-4d59-a293-23e6b6c28bc4",
+    "name": "Deep Learning",
+    "code": "28243101",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "68c5df1b-d5f5-4ed1-9fdb-fa94c1e81076",
+    "name": "Cloud Computing & Big Data",
+    "code": "28243102",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "888f5905-7f93-45b5-b255-c0c7b3730aff",
+    "name": "Evolutionary Algorithms and Optimization",
+    "code": "28243103",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "7ce8704b-bf6a-486c-8e25-94ef7a958ef0",
+    "name": "Image Processing",
+    "code": "28243104",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "6c52aed4-4b37-4651-98dd-1eea4b3cb6f2",
+    "name": "Departmental Elective* (DE-1)",
+    "code": "282431XX",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "a429e375-542b-480c-8005-9baf51970dad",
+    "name": "Deep Learning Lab",
+    "code": "28243105",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ef595967-e861-4f56-98bb-82677b3470fd",
+    "name": "Cloud Computing & Big Data Lab",
+    "code": "28243106",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "294f90f1-22ae-4848-a6b2-df73e417e3ab",
+    "name": "Semester Proficiency",
+    "code": "28243107",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "3d4a1f7b-b068-4e6d-a5e0-c9f1df2233fc",
+    "name": "Image Processing Lab",
+    "code": "28243108",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "991840ee-66dd-473a-9e1b-e29d674ea927",
+    "name": "Cornerstone Project",
+    "code": "28243109",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "01d73b34-9d32-4c83-ae36-db9fe59fca3b",
+    "name": "Supply Chain Management",
+    "code": "28243110",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f8546787-56be-4eef-900e-fb66ff902440",
+    "name": "Augmented & Virtual Reality Lab",
+    "code": "3280721",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "b785bb52-7678-4f76-a578-c11ecf3fcf1f",
+    "name": "Creative Problem Solving",
+    "code": "3280722",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "d05fdcf3-ef2b-4d26-8a72-5a5bbb014872",
+    "name": "Professional Skills & Competencies",
+    "code": "3280723",
+    "branch": "AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "102f7c1a-7447-4d8a-aa81-725330f67609",
+    "name": "Universal Human Values & Professional Ethics (UHVPE)",
+    "code": "1000008",
+    "branch": "AI/AIR/AI&DS/AIML",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f1dddcb6-ef73-40a6-b742-db3d7c277945",
+    "name": "Mathematical Foundations for Artificial Intelligence",
+    "code": "73261101",
+    "branch": "M. Tech. AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "4023ab4b-43b6-4089-bd8e-b8546b15cec4",
+    "name": "Machine Learning",
+    "code": "73261102",
+    "branch": "M. Tech. AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "86e239ad-3c6e-4617-93f9-bb0ff5f04fcf",
+    "name": "Evolutionary Algorithms and Optimization",
+    "code": "73261103",
+    "branch": "M. Tech. AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "77178a98-948b-4fd8-a3b1-4f18dccc4313",
+    "name": "Deep Learning",
+    "code": "73261104",
+    "branch": "M. Tech. AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "25e08ba9-0e96-4efc-a31a-fdd0ccd35591",
+    "name": "Computational Intelligence Lab",
+    "code": "73261105",
+    "branch": "M. Tech. AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "f75afef9-cea0-43d1-90bf-35c3db148aeb",
+    "name": "Seminar/Presentation",
+    "code": "73261106",
+    "branch": "M. Tech. AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "7cd5d4aa-138a-47e7-b3d6-04a6f3111549",
+    "name": "CNEC - Python for AI and Scientific Computing",
+    "code": "73261107",
+    "branch": "M. Tech. AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e365a42f-a3c8-43ab-b120-994d2d05683d",
+    "name": "Cloud AI and MLOps",
+    "code": "73261108",
+    "branch": "M. Tech. AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "47dd89d5-c428-4234-afa2-99eef35fb6d1",
+    "name": "Cyber Security and Privacy in AI Systems",
+    "code": "73261109",
+    "branch": "M. Tech. AI",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "bb1bc8bd-37ab-4c37-88df-51b54dec8873",
+    "name": "Mathematical Foundations for Information Security",
+    "code": "76261101",
+    "branch": "M. Tech. Info. Sec.",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "8a9b59fd-2894-4932-8523-8a7a833031b7",
+    "name": "Cryptography and Network Security",
+    "code": "76261102",
+    "branch": "M. Tech. Info. Sec.",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "141455c9-8717-4332-bba7-e53483c004f5",
+    "name": "AI for Cyber Security",
+    "code": "76261103",
+    "branch": "M. Tech. Info. Sec.",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "8f77df2d-82b0-4957-92a3-d22e6cfe093c",
+    "name": "Digital Forensics and Cyber Law",
+    "code": "76261104",
+    "branch": "M. Tech. Info. Sec.",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "e2d30a09-7e14-4bcb-ad7e-7867343b34ab",
+    "name": "Information Security Lab",
+    "code": "76261105",
+    "branch": "M. Tech. Info. Sec.",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c0bfed3d-8131-4df4-9e2d-d99bff0b8d9f",
+    "name": "Seminar/Presentation",
+    "code": "76261106",
+    "branch": "M. Tech. Info. Sec.",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "ac539259-81e5-4b81-bd35-b2dede2d950a",
+    "name": "CNEC - Security Tools and Vulnerability Assessment",
+    "code": "76261107",
+    "branch": "M. Tech. Info. Sec.",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "8b501f9e-6517-4c8c-8e4e-445a220d7b52",
+    "name": "Securing AI Pipelines",
+    "code": "76261108",
+    "branch": "M. Tech. Info. Sec.",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "c7324527-40cc-4df0-924c-5264df9720c3",
+    "name": "Ethical Hacking",
+    "code": "76261109",
+    "branch": "M. Tech. Info. Sec.",
+    "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "active": true,
+    "createdAt": "2026-12-11T14:51:13.462Z"
+  }
+]

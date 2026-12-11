@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const visualRoot = document.getElementById('timetable-visual-root');
   const viewMode = document.getElementById('view-mode');
   const teacherSelect = document.getElementById('teacher-select');
+  const gridClassFilter = document.getElementById('timetable-grid-class');
   const gridTeacherFilter = document.getElementById('timetable-grid-teacher');
   const gridRoomFilter = document.getElementById('timetable-grid-room');
   const departmentSelect = document.getElementById('timetable-dept-select');
@@ -44,7 +45,20 @@ document.addEventListener('DOMContentLoaded', () => {
     items.forEach(item => select.add(new Option(labelFor(item), item.id)));
   }
 
+  function populateClassFilter() {
+    if (!gridClassFilter) return;
+    const current = gridClassFilter.value;
+    const raw = entries
+      .filter((e) => e && e.active !== false)
+      .flatMap((e) => (typeof window.getTimetableClassGroups === 'function' ? window.getTimetableClassGroups(e) : [e.classOrSemester]));
+    const options = typeof window.sortTimetableClassGroups === 'function' ? window.sortTimetableClassGroups(raw) : [...new Set(raw.filter(Boolean))];
+    gridClassFilter.replaceChildren(new Option('All Classes', ''));
+    options.forEach((label) => gridClassFilter.add(new Option(label, label)));
+    if (current && options.includes(current)) gridClassFilter.value = current;
+  }
+
   function renderEntries() {
+    const filterClass = gridClassFilter ? gridClassFilter.value : '';
     const filterTeacherId = gridTeacherFilter ? gridTeacherFilter.value : '';
     const filterClassroomId = gridRoomFilter ? gridRoomFilter.value : '';
     const mode = viewMode.value;
@@ -57,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         teachers,
         classrooms,
         mode,
+        filterClass,
         filterTeacherId,
         filterClassroomId,
         allowCreateSlot: mode === 'grid',
@@ -85,7 +100,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const today = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date());
     const visibleEntries = entries
       .filter(entry => entry.active !== false)
-      .filter(entry => !filterTeacherId || entry.teacherId === filterTeacherId)
+      .filter(entry => !filterClass || (typeof window.getTimetableClassGroups === 'function' && window.getTimetableClassGroups(entry).includes(filterClass)))
+      .filter(entry => !filterTeacherId || (typeof window.entryMatchesTimetableTeacher === 'function' ? window.entryMatchesTimetableTeacher(entry, filterTeacherId) : entry.teacherId === filterTeacherId))
       .filter(entry => !filterClassroomId || entry.classroomId === filterClassroomId)
       .filter(entry => mode !== 'daily' || entry.day === today)
       .sort((a, b) => dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day) || String(a.startTime).localeCompare(String(b.startTime)));
@@ -102,13 +118,16 @@ document.addEventListener('DOMContentLoaded', () => {
     visibleEntries.forEach(entry => {
       const row = tableBody.insertRow();
       const teacher = teachers.find(item => item.id === entry.teacherId);
+      const roomLabel = entry.classroomNumber === 'Online' || entry.classroomNumber === 'Institutional Slot'
+        ? entry.classroomNumber
+        : (entry.classroomNumber && `Room ${entry.classroomNumber}`);
       [
         entry.day,
         `${entry.startTime || ''}–${entry.endTime || ''}`,
         `${entry.subjectName || ''} (${entry.subjectCode || ''})`,
-        teacher ? teacher.fullName : entry.teacherId,
+        entry.teacherNames || (teacher ? teacher.fullName : (entry.teacherId || 'Department / Unassigned')),
         [entry.classOrSemester, entry.section].filter(Boolean).join(' · '),
-        [entry.building, entry.classroomNumber && `Room ${entry.classroomNumber}`].filter(Boolean).join(' · '),
+        [entry.building, roomLabel].filter(Boolean).join(' · '),
       ].forEach(value => {
         row.insertCell().textContent = value || '';
       });
@@ -152,6 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function loadEntries() {
     entries = await fetchJSON('/api/admin/timetable');
+    populateClassFilter();
     renderEntries();
   }
 
@@ -161,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.target === modal) closeModal();
   });
   viewMode.addEventListener('change', renderEntries);
+  if (gridClassFilter) gridClassFilter.addEventListener('change', renderEntries);
   if (gridTeacherFilter) gridTeacherFilter.addEventListener('change', renderEntries);
   if (gridRoomFilter) gridRoomFilter.addEventListener('change', renderEntries);
   classroomSelect.addEventListener('change', () => {
