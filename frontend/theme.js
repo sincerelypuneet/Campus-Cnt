@@ -38,6 +38,102 @@
     applyTheme(currentTheme);
   }
 
+  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  function minuteOfDay(value) {
+    const match = /^(\d{1,2}):([0-5]\d)(?:\s*(AM|PM))?$/i.exec(String(value || "").trim());
+    if (!match) return null;
+    let hour = Number(match[1]);
+    const minute = Number(match[2]);
+    if (hour < 0 || hour > 24 || (match[3] && (hour < 1 || hour > 12)) || (hour === 24 && minute !== 0)) {
+      return null;
+    }
+    if (match[3]) {
+      hour %= 12;
+      if (match[3].toUpperCase() === "PM") hour += 12;
+    }
+    return hour * 60 + minute;
+  }
+
+  function formatClockTime(date = new Date()) {
+    return date.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+  }
+
+  function getClassStatus(entry, now = new Date()) {
+    if (!entry) return { state: "other_day", label: "", shortLabel: "" };
+    const todayName = WEEKDAYS[now.getDay()];
+    if (String(entry.day || "").trim().toLowerCase() !== todayName.toLowerCase()) {
+      return { state: "other_day", label: entry.day || "", shortLabel: "" };
+    }
+    const startMin = minuteOfDay(entry.startTime);
+    const endMin = minuteOfDay(entry.endTime);
+    if (startMin === null || endMin === null || endMin <= startMin) {
+      return { state: "scheduled", label: "Scheduled today", shortLabel: "Today" };
+    }
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    if (startMin <= nowMin && nowMin < endMin) {
+      const remainingMin = endMin - nowMin;
+      return {
+        state: "live",
+        label: `Live Now · ${remainingMin}m left`,
+        shortLabel: "LIVE",
+        remainingMin,
+      };
+    }
+    if (startMin > nowMin) {
+      const startsInMin = startMin - nowMin;
+      if (startsInMin <= 60) {
+        return {
+          state: "upcoming",
+          label: `Starts in ${startsInMin}m`,
+          shortLabel: `${startsInMin}m`,
+          startsInMin,
+        };
+      }
+      return { state: "scheduled", label: "Upcoming today", shortLabel: "Today", startsInMin };
+    }
+    return { state: "ended", label: "Completed", shortLabel: "Ended" };
+  }
+
+  function getRoomLiveStatus(roomId, timetable = [], now = new Date()) {
+    const roomEntries = (Array.isArray(timetable) ? timetable : []).filter(
+      (e) => e && e.active !== false && e.classroomId === roomId
+    );
+    if (!roomEntries.length) {
+      return { hasSchedule: false, inClass: false, currentEntry: null, nextEntry: null, availability: "unknown" };
+    }
+    const todayName = WEEKDAYS[now.getDay()];
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const todayEntries = roomEntries
+      .filter((e) => String(e.day || "").trim().toLowerCase() === todayName.toLowerCase())
+      .map((e) => ({ entry: e, startMin: minuteOfDay(e.startTime), endMin: minuteOfDay(e.endTime) }))
+      .filter((x) => x.startMin !== null && x.endMin !== null)
+      .sort((a, b) => a.startMin - b.startMin);
+
+    const active = todayEntries.find((x) => x.startMin <= nowMin && nowMin < x.endMin);
+    const next = todayEntries.find((x) => x.startMin > nowMin);
+    return {
+      hasSchedule: true,
+      inClass: Boolean(active),
+      currentEntry: active ? active.entry : null,
+      nextEntry: next ? next.entry : null,
+      availability: active ? "busy" : "free",
+    };
+  }
+
+  window.CampusLiveClock = {
+    now: () => new Date(),
+    minuteOfDay,
+    weekdayName: (date = new Date()) => WEEKDAYS[date.getDay()],
+    formatClockTime,
+    getClassStatus,
+    getRoomLiveStatus,
+  };
+
   function initializeLiveClock() {
     if (document.getElementById("live-digital-clock")) return;
 
@@ -63,19 +159,22 @@
     clock.append(dot, readout);
     document.body.append(clock);
 
+    let lastMinuteKey = "";
+
     function updateClock() {
       const now = new Date();
-      timeEl.textContent = now.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      });
+      timeEl.textContent = formatClockTime(now);
       dateEl.textContent = now.toLocaleDateString([], {
         weekday: "short",
         month: "short",
         day: "numeric",
         year: "numeric",
       });
+      const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}`;
+      if (lastMinuteKey && lastMinuteKey !== minuteKey) {
+        window.dispatchEvent(new CustomEvent("campusspace:clock-minute", { detail: { now } }));
+      }
+      lastMinuteKey = minuteKey;
     }
 
     updateClock();
@@ -86,64 +185,6 @@
       if (!document.hidden) updateClock();
     });
   }
-
-  const CLASS_STATUS_INTERVAL_MS = 5 * 60 * 1000;
-  window.CAMPUS_CLASS_STATUS_INTERVAL_MS = CLASS_STATUS_INTERVAL_MS;
-  window.getLiveClassSlotStatus = function getLiveClassSlotStatus(entry, now = new Date()) {
-    if (!entry || !entry.day || !entry.startTime || !entry.endTime) return null;
-    const todayName = new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(now);
-    if (String(entry.day).toLowerCase() !== todayName.toLowerCase()) return null;
-    const parseMin = (hhmm) => {
-      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
-      return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-    };
-    const start = parseMin(entry.startTime);
-    const end = parseMin(entry.endTime);
-    if (start === null || end === null || end <= start) return null;
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    if (nowMin >= start && nowMin < end) return { status: "in_class", label: "In Class Now" };
-    if (nowMin < start) return { status: "upcoming", label: "Upcoming Today" };
-    return { status: "completed", label: "Completed" };
-  };
-  window.scheduleLiveClassCheck = function scheduleLiveClassCheck(checkFn, options = {}) {
-    if (typeof checkFn !== "function") return { stop() {}, markChecked() {} };
-    const intervalMs = Number(options.intervalMs) > 0 ? Number(options.intervalMs) : CLASS_STATUS_INTERVAL_MS;
-    const shouldRun = typeof options.shouldRun === "function" ? options.shouldRun : () => true;
-    let lastCheckedMs = Date.now();
-    let timerId = null;
-
-    function markChecked() {
-      lastCheckedMs = Date.now();
-    }
-
-    function runTick() {
-      if (document.hidden || !shouldRun()) return;
-      lastCheckedMs = Date.now();
-      try {
-        Promise.resolve(checkFn()).catch(() => {});
-      } catch (_) {}
-    }
-
-    function onVisibilityChange() {
-      if (!document.hidden && Date.now() - lastCheckedMs >= intervalMs && shouldRun()) {
-        runTick();
-      }
-    }
-
-    timerId = window.setInterval(runTick, intervalMs);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
-    return {
-      markChecked,
-      stop() {
-        if (timerId !== null) {
-          window.clearInterval(timerId);
-          timerId = null;
-        }
-        document.removeEventListener("visibilitychange", onVisibilityChange);
-      },
-    };
-  };
 
   function initSharedControls() {
     initializeThemeControl();

@@ -95,23 +95,25 @@
     badge.textContent = unread > 9 ? '9+' : String(unread);
   }
 
+  function liveStatusPill(entry) {
+    const st = window.CampusLiveClock?.getClassStatus?.(entry);
+    if (!st || st.state === 'other_day') return '';
+    return `<span class="live-status-pill is-${escapeHtml(st.state)}">${st.state === 'live' ? '● ' : ''}${escapeHtml(st.label)}</span>`;
+  }
+
   function renderClassRow(entry) {
     const roomLabel = entry.classroomNumber || entry.classroomName || 'Room';
     const meta = [entry.day, entry.building, roomLabel && `Room ${roomLabel}`, entry.classOrSemester, entry.section]
       .filter(Boolean)
       .join(' · ');
     const locateHref = mapHref(entry.building, entry.floor, roomLabel, entry.classroomId);
-    const live = typeof window.getLiveClassSlotStatus === 'function' ? window.getLiveClassSlotStatus(entry) : null;
-    const statusBadge = live
-      ? `<span class="status ${live.status === 'in_class' ? 'status--busy' : live.status === 'upcoming' ? '' : 'status--neutral'}">${escapeHtml(live.label)}</span>`
-      : '';
     return `<div class="timetable-item">
       <div>
         <strong>${escapeHtml(entry.subjectName || 'Class')}${entry.subjectCode ? ` (${escapeHtml(entry.subjectCode)})` : ''}</strong>
         <small>${escapeHtml(meta)}</small>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        ${statusBadge}
+        ${liveStatusPill(entry)}
         <span class="timetable-time">${escapeHtml(entry.startTime)}–${escapeHtml(entry.endTime)}</span>
         ${entry.classroomId ? `<a class="text-button" href="room.html?id=${encodeURIComponent(entry.classroomId)}">Room status</a>` : ''}
         <a class="text-button" href="${escapeHtml(locateHref)}">Map</a>
@@ -121,7 +123,17 @@
 
   function dashboard() {
     const name = data.profile.fullName || 'Faculty';
-    const roomCards = (data.todayClasses || []).map(renderClassRow).join('');
+    const now = window.CampusLiveClock?.now?.() || new Date();
+    const clockTime = window.CampusLiveClock?.formatClockTime?.(now) || now.toLocaleTimeString();
+    const todayList = data.todayClasses || [];
+    const liveNow = todayList.find((e) => window.CampusLiveClock?.getClassStatus?.(e, now)?.state === 'live');
+    const nextUp = todayList.find((e) => ['upcoming', 'scheduled'].includes(window.CampusLiveClock?.getClassStatus?.(e, now)?.state));
+    const liveTeachingPill = liveNow
+      ? `<span class="live-status-pill is-live">● Teaching now: ${escapeHtml(liveNow.subjectName || 'Class')} · ${escapeHtml(clockTime)}</span>`
+      : (nextUp
+        ? `<span class="live-status-pill is-upcoming">Next: ${escapeHtml(nextUp.subjectName || 'Class')} at ${escapeHtml(nextUp.startTime)} · ${escapeHtml(clockTime)}</span>`
+        : `<span class="live-status-pill is-scheduled">No class right now · ${escapeHtml(clockTime)}</span>`);
+    const roomCards = todayList.map(renderClassRow).join('');
     const pendingAppointments = (data.appointments || []).filter((a) => String(a.status || '').toLowerCase() === 'pending');
     const pendingApptRows = pendingAppointments.slice(0, 4).map((a) => `
       <div class="resource-row">
@@ -161,7 +173,7 @@
     </section>
     <section class="dashboard-grid">
       <div class="panel">
-        <div class="section-title-row"><div><h2>Today's classes (${escapeHtml(data.today)})</h2><p class="panel-subtitle">Published academic schedule</p></div><button class="text-button" data-go="timetable">Full timetable</button></div>
+        <div class="section-title-row"><div><h2>Today's classes (${escapeHtml(data.today)})</h2><p class="panel-subtitle">Published academic schedule · ${liveTeachingPill}</p></div><button class="text-button" data-go="timetable">Full timetable</button></div>
         ${todayRows || emptyState('No classes scheduled today', 'Enjoy a class-free day or publish student office hours.')}
       </div>
       <div class="stack">
@@ -722,25 +734,12 @@
     }
   });
 
-  async function refreshTeacherLiveStatus() {
-    if (!data) return;
-    try {
-      data = await requestJson('/api/teacher/dashboard');
-      const editingControl = document.activeElement?.closest('#page-content input, #page-content select, #page-content textarea');
-      if (!editingControl && ['dashboard', 'timetable'].includes(activeView)) {
-        render();
-      }
-    } catch (_) {}
-  }
+  window.addEventListener('campusspace:clock-minute', () => {
+    if (!data || !['dashboard', 'timetable'].includes(activeView)) return;
+    const focused = document.activeElement;
+    if (focused && page.contains(focused) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(focused.tagName)) return;
+    render();
+  });
 
   loadDashboard();
-  if (typeof window.scheduleLiveClassCheck === 'function') {
-    window.scheduleLiveClassCheck(refreshTeacherLiveStatus, {
-      shouldRun: () => Boolean(data),
-    });
-  } else {
-    window.setInterval(() => {
-      if (!document.hidden && data) refreshTeacherLiveStatus();
-    }, 5 * 60 * 1000);
-  }
 })();

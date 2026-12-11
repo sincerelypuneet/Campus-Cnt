@@ -193,6 +193,98 @@ body > .theme-toggle {
   100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
+/* Live Class Status Badges & Timetable Active Slot Highlights */
+.live-status-pill,
+.tt-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.live-status-pill.is-live,
+.tt-live-badge.is-live {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.live-status-pill.is-upcoming,
+.tt-live-badge.is-upcoming {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(14, 165, 233, 0.36);
+}
+
+.live-status-pill.is-scheduled,
+.tt-live-badge.is-scheduled {
+  color: var(--muted);
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border-subtle);
+}
+
+.live-status-pill.is-ended,
+.tt-live-badge.is-ended {
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--glass-border-subtle);
+  opacity: 0.78;
+}
+
+.tt-live-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: 12px;
+  background: var(--glass-bg-subtle);
+  font-size: 13px;
+}
+
+.tt-visual-table th.tt-today-col {
+  color: var(--brand);
+  background: rgba(23, 105, 170, 0.12);
+}
+
+.tt-visual-table th.tt-current-hour {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.tt-visual-table td.tt-live-cell {
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.tt-slot-chip.is-live-now {
+  border-color: rgba(16, 185, 129, 0.65);
+  background: rgba(16, 185, 129, 0.14);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
+}
+
+.tt-slot-chip.is-ended-today {
+  opacity: 0.68;
+}
+
+body[data-theme="dark"] .live-status-pill.is-live,
+body[data-theme="dark"] .tt-live-badge.is-live,
+body[data-theme="dark"] .tt-visual-table th.tt-current-hour {
+  color: #6ee7b7;
+}
+
+body[data-theme="dark"] .live-status-pill.is-upcoming,
+body[data-theme="dark"] .tt-live-badge.is-upcoming {
+  color: #7dd3fc;
+}
+
 @media (max-width: 560px) {
   .live-digital-clock {
     right: 12px;

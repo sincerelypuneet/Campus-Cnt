@@ -84,6 +84,38 @@
     return Array.isArray(entry.coTeacherIds) && entry.coTeacherIds.includes(teacherId);
   }
 
+  function fallbackClassStatus(entry, now) {
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const todayName = days[now.getDay()];
+    if (!entry || String(entry.day || '').trim().toLowerCase() !== todayName.toLowerCase()) {
+      return { state: 'other_day', label: '', shortLabel: '' };
+    }
+    const sMin = minuteOfDay(entry.startTime);
+    const eMin = minuteOfDay(entry.endTime);
+    if (sMin === null || eMin === null || eMin <= sMin) {
+      return { state: 'scheduled', label: 'Today', shortLabel: 'Today' };
+    }
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    if (sMin <= nowMin && nowMin < eMin) {
+      const rem = eMin - nowMin;
+      return { state: 'live', label: `Live Now · ${rem}m left`, shortLabel: 'LIVE', remainingMin: rem };
+    }
+    if (sMin > nowMin) {
+      const diff = sMin - nowMin;
+      return diff <= 60
+        ? { state: 'upcoming', label: `Starts in ${diff}m`, shortLabel: `${diff}m`, startsInMin: diff }
+        : { state: 'scheduled', label: 'Upcoming today', shortLabel: 'Today', startsInMin: diff };
+    }
+    return { state: 'ended', label: 'Completed', shortLabel: 'Ended' };
+  }
+
+  function getLiveStatus(entry, now) {
+    if (window.CampusLiveClock && typeof window.CampusLiveClock.getClassStatus === 'function') {
+      return window.CampusLiveClock.getClassStatus(entry, now);
+    }
+    return fallbackClassStatus(entry, now);
+  }
+
   function renderTimetableGrid(container, options = {}) {
     if (!container) return;
     const {
@@ -97,6 +129,15 @@
       onSelectEmptyCell = null,
       onSelectEntry = null,
     } = options;
+
+    const now = window.CampusLiveClock && typeof window.CampusLiveClock.now === 'function'
+      ? window.CampusLiveClock.now()
+      : new Date();
+    const todayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()];
+    const currentHour = now.getHours();
+    const clockTimeLabel = window.CampusLiveClock && typeof window.CampusLiveClock.formatClockTime === 'function'
+      ? window.CampusLiveClock.formatClockTime(now)
+      : now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
     const teacherNameById = new Map((teachers || []).map((t) => [t.id, t.fullName || t.name || 'Faculty']));
     const visibleEntries = (entries || []).filter((e) => {
@@ -113,15 +154,22 @@
 
     const isFocusedResource = Boolean(filterTeacherId || filterClassroomId);
     const totalSlots = visibleEntries.length;
+    const liveCount = visibleEntries.filter((e) => getLiveStatus(e, now).state === 'live').length;
 
-    const headerCells = days.map((d) => `<th scope="col">${escapeHtml(d)}</th>`).join('');
+    const headerCells = days.map((d) => {
+      const isToday = d.toLowerCase() === todayName.toLowerCase();
+      return `<th scope="col" class="${isToday ? 'tt-today-col' : ''}">${escapeHtml(d)}${isToday ? ' · Today' : ''}</th>`;
+    }).join('');
     const rowsHtml = HOURS.map((hour) => {
       const hStart = hour * 60;
       const hEnd = (hour + 1) * 60;
       const startStr = formatHourLabel(hour);
       const endStr = formatHourLabel(hour + 1);
+      const isCurrentHour = hour === currentHour;
 
       const cellsHtml = days.map((day) => {
+        const isToday = day.toLowerCase() === todayName.toLowerCase();
+        const isLiveCell = isToday && isCurrentHour;
         const matches = visibleEntries.filter((e) => {
           if (String(e.day || '').toLowerCase() !== day.toLowerCase()) return false;
           const es = minuteOfDay(e.startTime);
@@ -134,7 +182,7 @@
           const titleText = matches.length
             ? matches.map((m) => `${m.subjectName || 'Class'} (${m.classroomNumber || m.building || ''})`).join(', ')
             : 'No scheduled classes';
-          return `<td class="tt-heat-cell ${heat.cls}" title="${escapeHtml(titleText)}">
+          return `<td class="tt-heat-cell ${heat.cls}${isLiveCell ? ' tt-live-cell' : ''}" title="${escapeHtml(titleText)}">
             <span class="tt-heat-count">${matches.length}</span>
             <small>${escapeHtml(heat.text)}</small>
           </td>`;
@@ -142,12 +190,13 @@
 
         if (!matches.length) {
           return allowCreateSlot
-            ? `<td class="tt-grid-cell is-empty"><button type="button" class="tt-empty-slot-btn" data-tt-empty-day="${escapeHtml(day)}" data-tt-empty-start="${startStr}" data-tt-empty-end="${endStr}" title="Schedule class at ${escapeHtml(day)} ${startStr}">+ Free</button></td>`
-            : '<td class="tt-grid-cell is-empty"><span class="tt-empty-dash">—</span></td>';
+            ? `<td class="tt-grid-cell is-empty${isLiveCell ? ' tt-live-cell' : ''}"><button type="button" class="tt-empty-slot-btn" data-tt-empty-day="${escapeHtml(day)}" data-tt-empty-start="${startStr}" data-tt-empty-end="${endStr}" title="Schedule class at ${escapeHtml(day)} ${startStr}">+ Free</button></td>`
+            : `<td class="tt-grid-cell is-empty${isLiveCell ? ' tt-live-cell' : ''}"><span class="tt-empty-dash">—</span></td>`;
         }
 
         const conflictFlag = isFocusedResource && hasPairOverlap(matches);
         const cards = matches.map((entry) => {
+          const live = getLiveStatus(entry, now);
           const teacherLabel = entry.teacherNames || entry.teacherName || teacherNameById.get(entry.teacherId) || '';
           const rawRoom = entry.classroomNumber || entry.classroomName || '';
           const roomLabel = rawRoom === 'Institutional Slot'
@@ -156,15 +205,24 @@
           const classLabel = !filterClass
             ? [entry.classOrSemester, entry.section].filter(Boolean).join(' · ')
             : entry.section || '';
-          return `<div class="tt-slot-chip ${conflictFlag ? 'is-conflict' : ''}" data-tt-entry-id="${escapeHtml(entry.id)}" role="${onSelectEntry ? 'button' : 'note'}" tabindex="${onSelectEntry ? '0' : '-1'}">
+          const liveCls = live.state === 'live'
+            ? ' is-live-now'
+            : (live.state === 'ended' ? ' is-ended-today' : '');
+          const liveBadge = live.state === 'live'
+            ? `<span class="tt-live-badge is-live">● ${escapeHtml(live.label)}</span>`
+            : (live.state === 'upcoming'
+              ? `<span class="tt-live-badge is-upcoming">${escapeHtml(live.label)}</span>`
+              : '');
+          return `<div class="tt-slot-chip ${conflictFlag ? 'is-conflict' : ''}${liveCls}" data-tt-entry-id="${escapeHtml(entry.id)}" role="${onSelectEntry ? 'button' : 'note'}" tabindex="${onSelectEntry ? '0' : '-1'}">
             <strong>${escapeHtml(entry.subjectName || 'Class')}${entry.subjectCode && entry.subjectCode !== entry.subjectName ? ` (${escapeHtml(entry.subjectCode)})` : ''}</strong>
             <small>${escapeHtml([`${entry.startTime}–${entry.endTime}`, roomLabel, classLabel, teacherLabel].filter(Boolean).join(' · '))}</small>
+            ${liveBadge}
           </div>`;
         }).join('');
-        return `<td class="tt-grid-cell">${cards}</td>`;
+        return `<td class="tt-grid-cell${isLiveCell ? ' tt-live-cell' : ''}">${cards}</td>`;
       }).join('');
 
-      return `<tr><th scope="row" class="tt-hour-col">${startStr}</th>${cellsHtml}</tr>`;
+      return `<tr><th scope="row" class="tt-hour-col${isCurrentHour ? ' tt-current-hour' : ''}">${startStr}${isCurrentHour ? ' · Now' : ''}</th>${cellsHtml}</tr>`;
     }).join('');
 
     const legend = mode === 'heatmap'
@@ -173,9 +231,11 @@
           <span class="tt-heat-chip tt-heat-1">1–2 Low</span>
           <span class="tt-heat-chip tt-heat-2">3–5 Moderate</span>
           <span class="tt-heat-chip tt-heat-3">6+ Peak</span>
+          <span class="muted">Live as of ${escapeHtml(clockTimeLabel)}</span>
         </div>`
       : `<div class="tt-grid-legend">
           <span>Showing <strong>${totalSlots}</strong> scheduled class slot(s)</span>
+          <span class="live-status-pill ${liveCount ? 'is-live' : 'is-scheduled'}">${liveCount ? `● ${liveCount} live now` : 'No active class right now'} · ${escapeHtml(clockTimeLabel)}</span>
           ${allowCreateSlot ? '<span class="muted">Click any "+ Free" cell to schedule a new class</span>' : ''}
         </div>`;
 

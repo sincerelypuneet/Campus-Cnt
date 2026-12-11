@@ -218,7 +218,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const list = document.getElementById('timetable-list');
         const timetableItems = (stats.todaysClasses || []).map(entry => {
           const item = document.createElement('li');
-          item.textContent = `${entry.startTime || ''} ${entry.subjectName || 'Scheduled class'}${entry.classroomNumber ? ` · Room ${entry.classroomNumber}` : ''}`;
+          const live = window.CampusLiveClock?.getClassStatus?.(entry);
+          const text = document.createElement('span');
+          text.textContent = `${entry.startTime || ''}–${entry.endTime || ''} ${entry.subjectName || 'Scheduled class'}${entry.classroomNumber ? ` · Room ${entry.classroomNumber}` : ''}`;
+          item.append(text);
+          if (live && live.state !== 'other_day') {
+            const pill = document.createElement('span');
+            pill.className = `live-status-pill is-${live.state}`;
+            pill.style.marginLeft = '8px';
+            pill.textContent = `${live.state === 'live' ? '● ' : ''}${live.label}`;
+            item.append(pill);
+          }
           return item;
         });
         if (timetableItems.length === 0) {
@@ -242,11 +252,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadStats();
   window.addEventListener('campusspace:data-changed', loadStats);
-  if (typeof window.scheduleLiveClassCheck === 'function') {
-    window.scheduleLiveClassCheck(loadStats);
-  } else {
-    window.setInterval(() => {
-      if (!document.hidden) loadStats();
-    }, 5 * 60 * 1000);
-  }
+  window.addEventListener('campusspace:clock-minute', () => {
+    const dashboardSection = document.getElementById('dashboard-section');
+    if (!document.hidden && (!dashboardSection || !dashboardSection.hidden)) {
+      loadStats();
+    }
+  });
 });

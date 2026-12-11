@@ -121,9 +121,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const roomLabel = entry.classroomNumber === 'Online' || entry.classroomNumber === 'Institutional Slot'
         ? entry.classroomNumber
         : (entry.classroomNumber && `Room ${entry.classroomNumber}`);
+      const liveStatus = window.CampusLiveClock?.getClassStatus?.(entry);
+      row.insertCell().textContent = entry.day || '';
+      const timeCell = row.insertCell();
+      timeCell.textContent = `${entry.startTime || ''}–${entry.endTime || ''}`;
+      if (liveStatus && liveStatus.state !== 'other_day') {
+        const badge = document.createElement('span');
+        badge.className = `live-status-pill is-${liveStatus.state}`;
+        badge.style.marginLeft = '8px';
+        badge.textContent = `${liveStatus.state === 'live' ? '● ' : ''}${liveStatus.label}`;
+        timeCell.append(badge);
+      }
       [
-        entry.day,
-        `${entry.startTime || ''}–${entry.endTime || ''}`,
         `${entry.subjectName || ''} (${entry.subjectCode || ''})`,
         entry.teacherNames || (teacher ? teacher.fullName : (entry.teacherId || 'Department / Unassigned')),
         [entry.classOrSemester, entry.section].filter(Boolean).join(' · '),
@@ -291,6 +300,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }).catch(() => {});
     } else if (event.detail?.type === 'timetable' && event.detail?.source !== 'timetable') {
       loadEntries().catch(() => {});
+    }
+  });
+
+  window.addEventListener('campusspace:clock-minute', () => {
+    const timetableSection = document.getElementById('timetable-section');
+    if (entries.length && (!timetableSection || !timetableSection.hidden)) {
+      renderEntries();
     }
   });
 });

@@ -1,1 +1,155 @@
-[]
+[
+  {
+    "id": "fd6638e0-259e-4621-b9f4-6c2cd5abc669",
+    "targetRole": "",
+    "userId": "302ac734-cecf-4ce0-8596-4e88114a6a0d",
+    "studentId": "CS26-001",
+    "teacherId": "",
+    "type": "classroom_booking",
+    "title": "Classroom reserved",
+    "message": "Confirmed M001 on 2026-12-22 (09:00–10:00).",
+    "meta": {
+      "reservationId": "2992c545-d90c-46e0-852d-f84d02e140c2",
+      "classroomId": "507e33ca-7845-42e5-bbde-5390b330174a"
+    },
+    "read": false,
+    "active": true,
+    "createdAt": "2026-12-11T15:30:50.884Z"
+  },
+  {
+    "id": "bb2295f7-82b1-4eb5-812a-c27d92634a0d",
+    "targetRole": "admin",
+    "userId": "",
+    "studentId": "",
+    "teacherId": "",
+    "type": "classroom_booking",
+    "title": "New classroom reservation",
+    "message": "Alex Morgan reserved M001 on 2026-12-22 (09:00–10:00).",
+    "meta": {
+      "reservationId": "2992c545-d90c-46e0-852d-f84d02e140c2",
+      "classroomId": "507e33ca-7845-42e5-bbde-5390b330174a"
+    },
+    "read": false,
+    "active": true,
+    "createdAt": "2026-12-11T15:30:50.884Z"
+  },
+  {
+    "id": "3521fc6d-1092-4e24-8d3d-b036da0b1764",
+    "targetRole": "",
+    "userId": "302ac734-cecf-4ce0-8596-4e88114a6a0d",
+    "studentId": "302ac734-cecf-4ce0-8596-4e88114a6a0d",
+    "teacherId": "",
+    "type": "no_show_released",
+    "title": "Reservation released (no check-in)",
+    "message": "Your reservation on 2026-12-22 (09:00–10:00) was automatically released after 15 minutes without QR check-in.",
+    "meta": {
+      "bookingId": "2992c545-d90c-46e0-852d-f84d02e140c2",
+      "kind": "classroom"
+    },
+    "read": false,
+    "active": true,
+    "createdAt": "2026-12-11T15:30:50.913Z"
+  },
+  {
+    "id": "875b2a6c-16e2-416b-9863-3044fa166458",
+    "targetRole": "",
+    "userId": "7fdce26f-35ec-4ecd-8fe5-69e47fb1ff4e",
+    "studentId": "STU-MXJ57VQ1",
+    "teacherId": "",
+    "type": "waitlist_opened",
+    "title": "Waitlisted resource is now available",
+    "message": "M001 opened up on 2026-12-22 (09:00–10:00). Reserve now before another student books it.",
+    "meta": {
+      "waitlistId": "74faccf5-d9dc-41b5-8aeb-e6d2d05ced5c",
+      "resourceKind": "classroom",
+      "resourceId": "507e33ca-7845-42e5-bbde-5390b330174a",
+      "date": "2026-12-22"
+    },
+    "read": false,
+    "active": true,
+    "createdAt": "2026-12-11T15:30:50.917Z"
+  },
+  {
+    "id": "08359b43-eccb-4c6f-a874-c13b1a00edd5",
+    "targetRole": "all",
+    "userId": "",
+    "studentId": "",
+    "teacherId": "",
+    "type": "announcement",
+    "title": "SSE Live Notice",
+    "message": "Live test alert",
+    "meta": {
+      "announcementId": "5df05626-1a79-4054-bb27-66af5af54960",
+      "priority": "normal"
+    },
+    "read": false,
+    "active": true,
+    "createdAt": "2026-12-11T15:30:50.971Z"
+  },
+  {
+    "id": "7bb9d7de-ae28-4867-bc7b-fe8c6757bc24",
+    "targetRole": "admin",
+    "userId": "",
+    "studentId": "",
+    "teacherId": "",
+    "type": "issue_reported",
+    "title": "[HIGH] Issue: Projector lamp burnt out",
+    "message": "student@campusspace.local reported an issue for M001: Screen stays dark after power on.",
+    "meta": {
+      "issueId": "6e1ae2bc-7a49-4351-bb95-d308bad6f189",
+      "resourceId": "507e33ca-7845-42e5-bbde-5390b330174a"
+    },
+    "read": false,
+    "active": true,
+    "createdAt": "2026-12-11T15:30:50.985Z"
+  },
+  {
+    "id": "542e52cd-8c25-483e-82ec-7bf74177cec2",
+    "targetRole": "",
+    "userId": "302ac734-cecf-4ce0-8596-4e88114a6a0d",
+    "studentId": "",
+    "teacherId": "",
+    "type": "issue_updated",
+    "title": "Issue ticket in progress: Projector lamp burnt out",
+    "message": "Technician assigned A maintenance window was scheduled.",
+    "meta": {
+      "issueId": "6e1ae2bc-7a49-4351-bb95-d308bad6f189",
+      "maintenanceId": "d0b38579-d2c3-4d9c-8c43-dac119c5ec67"
+    },
+    "read": false,
+    "active": true,
+    "createdAt": "2026-12-11T15:30:50.998Z"
+  },
+  {
+    "id": "8afb7ad1-0663-4006-b488-11bd34ea83f6",
+    "targetRole": "admin",
+    "userId": "",
+    "studentId": "",
+    "teacherId": "",
+    "type": "event_request",
+    "title": "New Event Booking Request: Robotics Workshop",
+    "message": "student@campusspace.local requested EV-1797003051003 (2026-12-25..2026-12-26, 10:00–13:00).",
+    "meta": {
+      "eventRequestId": "69ced8dd-553e-4af8-bdfd-c7cd8a4239de"
+    },
+    "read": false,
+    "active": true,
+    "createdAt": "2026-12-11T15:30:51.015Z"
+  },
+  {
+    "id": "91dd8c09-54a7-4e89-801c-7d544e9df280",
+    "targetRole": "",
+    "userId": "302ac734-cecf-4ce0-8596-4e88114a6a0d",
+    "studentId": "",
+    "teacherId": "",
+    "type": "event_approved",
+    "title": "Event booking approved",
+    "message": "Event request \"Robotics Workshop\" (EV-1797003051003) was approved.",
+    "meta": {
+      "eventRequestId": "69ced8dd-553e-4af8-bdfd-c7cd8a4239de"
+    },
+    "read": false,
+    "active": true,
+    "createdAt": "2026-12-11T15:30:51.025Z"
+  }
+]

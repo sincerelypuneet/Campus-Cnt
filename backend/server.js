@@ -2337,13 +2337,6 @@ if (isMainModule) {
     releaseExpiredNoShows().catch(() => {});
   }, 60_000);
   if (typeof noShowTimer.unref === 'function') noShowTimer.unref();
-  const liveClassCheckTimer = setInterval(() => {
-    publishCampusEvent('floor-status', {
-      reason: 'periodic_class_check',
-      checkedAt: new Date().toISOString(),
-    });
-  }, 5 * 60 * 1000);
-  if (typeof liveClassCheckTimer.unref === 'function') liveClassCheckTimer.unref();
   const server = app.listen(PORT, () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
   });

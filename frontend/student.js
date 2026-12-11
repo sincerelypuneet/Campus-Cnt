@@ -24,7 +24,6 @@
   let searchTerm = '';
   let toastTimer;
   let otpLogin = null;
-  let lastLiveCheckAt = '';
   const masterTimetableState = { classFilter: '', teacherId: '', classroomId: '', mode: 'grid' };
   const teacherSlotsState = { teacherId: '', loading: false, slots: [], error: '' };
 
@@ -118,12 +117,35 @@
     return `<div class="page-heading"><div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p></div>${trailing}</div>`;
   }
 
+  function liveStatusPill(entry) {
+    const st = window.CampusLiveClock?.getClassStatus?.(entry);
+    if (!st || st.state === 'other_day') return '';
+    return `<span class="live-status-pill is-${escapeHtml(st.state)}">${st.state === 'live' ? '● ' : ''}${escapeHtml(st.label)}</span>`;
+  }
+
+  function liveRoomSnapshot(room) {
+    if (window.CampusLiveClock?.getRoomLiveStatus) {
+      const live = window.CampusLiveClock.getRoomLiveStatus(room.id, data?.timetable || []);
+      let detail = '';
+      if (live.currentEntry) {
+        detail = `In class: ${live.currentEntry.subjectName || 'Class'} (until ${live.currentEntry.endTime})`;
+      } else if (live.nextEntry) {
+        detail = `Free now · Next: ${live.nextEntry.subjectName || 'Class'} at ${live.nextEntry.startTime}`;
+      } else if (live.hasSchedule) {
+        detail = 'Free for rest of today';
+      }
+      return { availability: live.availability, detail };
+    }
+    return { availability: room.availability || 'unknown', detail: '' };
+  }
+
   function resourceRow(room) {
-    const label = room.availability === 'busy' ? 'In use' : room.availability === 'free' ? 'Free now' : 'No schedule';
-    const statusClass = room.availability === 'busy' ? 'status--busy' : room.availability === 'unknown' ? 'status--neutral' : '';
+    const live = liveRoomSnapshot(room);
+    const label = live.availability === 'busy' ? 'In class now' : live.availability === 'free' ? 'Free now' : 'No schedule';
+    const statusClass = live.availability === 'busy' ? 'status--busy' : live.availability === 'unknown' ? 'status--neutral' : '';
     return `<div class="resource-row">
       <span class="resource-symbol" aria-hidden="true">▤</span>
-      <div class="resource-info"><strong>${escapeHtml(room.name || 'Classroom')}</strong><small>${escapeHtml([room.building, room.classroomNumber && `Room ${room.classroomNumber}`, room.capacity && `${room.capacity} seats`].filter(Boolean).join(' · ') || 'Campus classroom')}</small></div>
+      <div class="resource-info"><strong>${escapeHtml(room.name || 'Classroom')}</strong><small>${escapeHtml([room.building, room.classroomNumber && `Room ${room.classroomNumber}`, room.capacity && `${room.capacity} seats`, live.detail].filter(Boolean).join(' · ') || 'Campus classroom')}</small></div>
       <span class="status ${statusClass}">${label}</span>
     </div>`;
   }
@@ -142,7 +164,7 @@
 
   function dashboard() {
     const profileName = data.profile.fullName || data.profile.email || 'Student';
-    const freeRooms = data.classrooms.filter((room) => room.availability === 'free');
+    const freeRooms = data.classrooms.filter((room) => liveRoomSnapshot(room).availability === 'free');
     const recentIds = getRecentTeacherIds();
     const recent = recentIds.map(teacherById).filter(Boolean).slice(0, 3);
     const announcements = data.announcements.slice(0, 3);
@@ -204,7 +226,7 @@
             : entry.teacherId === teacher.id
         );
         const timetable = entries.length
-          ? entries.map((entry) => `<div class="timetable-item"><div><strong>${escapeHtml(entry.day)} · ${escapeHtml(entry.subjectName || entry.activity || 'Scheduled activity')}${entry.subjectCode ? ` (${escapeHtml(entry.subjectCode)})` : ''}</strong><small>${escapeHtml([entry.classOrSemester, entry.section, entry.building, entry.classroomNumber && entry.classroomNumber !== 'Online' && entry.classroomNumber !== 'Institutional Slot' ? `Room ${entry.classroomNumber}` : entry.classroomNumber].filter(Boolean).join(' · '))}</small></div><span class="timetable-time">${escapeHtml(entry.startTime)}–${escapeHtml(entry.endTime)}</span></div>`).join('')
+          ? entries.map((entry) => `<div class="timetable-item"><div><strong>${escapeHtml(entry.day)} · ${escapeHtml(entry.subjectName || entry.activity || 'Scheduled activity')}${entry.subjectCode ? ` (${escapeHtml(entry.subjectCode)})` : ''}</strong><small>${escapeHtml([entry.classOrSemester, entry.section, entry.building, entry.classroomNumber && entry.classroomNumber !== 'Online' && entry.classroomNumber !== 'Institutional Slot' ? `Room ${entry.classroomNumber}` : entry.classroomNumber].filter(Boolean).join(' · '))}</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">${liveStatusPill(entry)}<span class="timetable-time">${escapeHtml(entry.startTime)}–${escapeHtml(entry.endTime)}</span></div></div>`).join('')
           : emptyState('No timetable published', 'The campus has not added timetable entries for this teacher.');
         const slotsBody = teacherSlotsState.teacherId === teacher.id
           ? (teacherSlotsState.loading
@@ -263,14 +285,27 @@
   }
 
   function availabilityView() {
-    const day = new Date().toLocaleDateString(undefined, { weekday: 'long' });
+    const now = window.CampusLiveClock?.now?.() || new Date();
+    const day = window.CampusLiveClock?.weekdayName?.(now) || now.toLocaleDateString(undefined, { weekday: 'long' });
+    const clockTime = window.CampusLiveClock?.formatClockTime?.(now) || now.toLocaleTimeString();
     const entries = data.timetable.filter((entry) => entry.day === day).sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
-    const rows = entries.map((entry) => `<div class="timetable-item"><div><strong>${escapeHtml(teacherName(entry.teacherId))} · ${escapeHtml(entry.subjectName || entry.activity || 'Scheduled activity')}</strong><small>${escapeHtml([entry.building, entry.classroomName, entry.classroomNumber && `Room ${entry.classroomNumber}`].filter(Boolean).join(' · '))}</small></div><span class="timetable-time">${escapeHtml(entry.startTime)}–${escapeHtml(entry.endTime)}</span></div>`).join('');
-    return `${pageHeading('Teacher Availability', 'See faculty timetables for today. Timetable entries show scheduled commitments, not unscheduled office hours.')}
-      <section class="panel"><div class="section-title-row"><div><h2>${escapeHtml(day)}'s timetable</h2><p class="panel-subtitle">Published schedule · read-only</p></div><span class="read-only">Read only</span></div>
+    const liveEntries = entries.filter((entry) => window.CampusLiveClock?.getClassStatus?.(entry, now)?.state === 'live');
+    const rows = entries.map((entry) => `<div class="timetable-item"><div><strong>${escapeHtml(entry.teacherNames || teacherName(entry.teacherId))} · ${escapeHtml(entry.subjectName || entry.activity || 'Scheduled activity')}</strong><small>${escapeHtml([entry.classOrSemester, entry.section, entry.building, entry.classroomName, entry.classroomNumber && `Room ${entry.classroomNumber}`].filter(Boolean).join(' · '))}</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">${liveStatusPill(entry)}<span class="timetable-time">${escapeHtml(entry.startTime)}–${escapeHtml(entry.endTime)}</span></div></div>`).join('');
+    const teacherCards = data.teachers.map((teacher) => {
+      const activeClass = entries.find((e) =>
+        (typeof window.entryMatchesTimetableTeacher === 'function' ? window.entryMatchesTimetableTeacher(e, teacher.id) : e.teacherId === teacher.id) &&
+        window.CampusLiveClock?.getClassStatus?.(e, now)?.state === 'live'
+      );
+      const statusPill = activeClass
+        ? `<span class="live-status-pill is-live">● In class (${escapeHtml(activeClass.classroomNumber || activeClass.building || 'Session')})</span>`
+        : '<span class="live-status-pill is-scheduled">Not in class now</span>';
+      return `<article class="teacher-card" role="button" tabindex="0" data-teacher="${escapeHtml(teacher.id)}"><div class="teacher-card-top"><span class="teacher-avatar">${escapeHtml(initials(teacher.fullName))}</span><div><h3>${escapeHtml(teacher.fullName)}</h3><p>${escapeHtml(teacher.department || 'Faculty')}</p></div></div><div style="margin-top:8px;">${statusPill}</div></article>`;
+    }).join('');
+    return `${pageHeading('Teacher Availability', `Live faculty status checked at ${clockTime} (${day}). Timetable entries show scheduled classes, not unscheduled office hours.`)}
+      <section class="panel"><div class="section-title-row"><div><h2>${escapeHtml(day)}'s timetable</h2><p class="panel-subtitle">${liveEntries.length} class${liveEntries.length === 1 ? '' : 'es'} in session right now · checked as of ${escapeHtml(clockTime)}</p></div><span class="live-status-pill ${liveEntries.length ? 'is-live' : 'is-scheduled'}">${liveEntries.length ? `● ${liveEntries.length} live now` : 'None live now'}</span></div>
         ${rows || emptyState('No timetable entries for today', 'There are no published faculty schedule entries for today.')}</section>
       <div class="section-title-row" style="margin-top:20px"><h2>Browse all faculty schedules</h2><button class="text-button" data-go="teachers">Find a teacher</button></div>
-      <section class="card-grid">${data.teachers.map((teacher) => `<article class="teacher-card" role="button" tabindex="0" data-teacher="${escapeHtml(teacher.id)}"><div class="teacher-card-top"><span class="teacher-avatar">${escapeHtml(initials(teacher.fullName))}</span><div><h3>${escapeHtml(teacher.fullName)}</h3><p>${escapeHtml(teacher.department || 'Faculty')}</p></div></div></article>`).join('') || emptyState('No faculty listed', 'Faculty schedules will appear once published.')}</section>`;
+      <section class="card-grid">${teacherCards || emptyState('No faculty listed', 'Faculty schedules will appear once published.')}</section>`;
   }
 
   function mapHrefFor(building, floor, room, roomId) {
@@ -281,15 +316,18 @@
   }
 
   function classroomsView() {
-    const available = data.classrooms.filter((room) => room.availability === 'free');
-    const rooms = data.classrooms.map((room) => `<article class="info-card"><div class="section-title-row"><h3>${escapeHtml(room.name || 'Classroom')}</h3><span class="status ${room.availability === 'busy' ? 'status--busy' : room.availability === 'unknown' ? 'status--neutral' : ''}">${room.availability === 'busy' ? 'In use' : room.availability === 'unknown' ? 'No schedule' : 'Free now'}</span></div>
+    const now = window.CampusLiveClock?.now?.() || new Date();
+    const clockTime = window.CampusLiveClock?.formatClockTime?.(now) || now.toLocaleTimeString();
+    const snapshots = data.classrooms.map((room) => ({ room, live: liveRoomSnapshot(room) }));
+    const available = snapshots.filter(({ live }) => live.availability === 'free');
+    const rooms = snapshots.map(({ room, live }) => `<article class="info-card"><div class="section-title-row"><h3>${escapeHtml(room.name || 'Classroom')}</h3><span class="status ${live.availability === 'busy' ? 'status--busy' : live.availability === 'unknown' ? 'status--neutral' : ''}">${live.availability === 'busy' ? 'In class now' : live.availability === 'unknown' ? 'No schedule' : 'Free now'}</span></div>
       <p>${escapeHtml([room.building, room.floor !== '' && room.floor !== undefined ? `Floor ${room.floor}` : '', room.classroomNumber && `Room ${room.classroomNumber}`].filter(Boolean).join(' · ') || 'Location not listed')}</p>
-      <p>${escapeHtml([room.capacity && `${room.capacity} seats`, ...(room.resources || room.amenities || [])].filter(Boolean).join(' · ') || 'No room details listed')}</p>
+      <p>${escapeHtml([room.capacity && `${room.capacity} seats`, live.detail, ...(room.resources || room.amenities || [])].filter(Boolean).join(' · ') || 'No room details listed')}</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
         <a class="text-button" href="room.html?id=${encodeURIComponent(room.id)}">Live status</a>
         <a class="text-button" href="${escapeHtml(mapHrefFor(room.building, room.floor, room.name || room.roomNumber, room.id))}">Locate on map</a>
       </div></article>`).join('');
-    return `${pageHeading('Find a Free Classroom', `${available.length} room${available.length === 1 ? '' : 's'} without a scheduled class right now, based on today's timetable.`, '<a class="button button--primary" href="find-classroom.html">Search by date &amp; time</a>')}
+    return `${pageHeading('Find a Free Classroom', `${available.length} room${available.length === 1 ? '' : 's'} free as of ${clockTime}, based on today's timetable.`, '<a class="button button--primary" href="find-classroom.html">Search by date &amp; time</a>')}
       <section class="card-grid">${rooms || emptyState('No classrooms listed', 'Classrooms will appear here when campus records are available.')}</section>`;
   }
 
@@ -570,10 +608,19 @@
       dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day) || String(a.startTime || '').localeCompare(String(b.startTime || ''))
     );
 
+    const now = window.CampusLiveClock?.now?.() || new Date();
+    const clockTime = window.CampusLiveClock?.formatClockTime?.(now) || now.toLocaleTimeString();
+    const todayName = window.CampusLiveClock?.weekdayName?.(now) || '';
+    const liveNowList = filtered.filter((e) => window.CampusLiveClock?.getClassStatus?.(e, now)?.state === 'live');
+    const upcomingSoonList = filtered.filter((e) => window.CampusLiveClock?.getClassStatus?.(e, now)?.state === 'upcoming');
+    const liveSummaryText = liveNowList.length
+      ? `${liveNowList.map((e) => `${e.subjectName || e.subjectCode} (${e.classroomNumber || e.building || 'Session'})`).slice(0, 3).join(' · ')}${liveNowList.length > 3 ? ` +${liveNowList.length - 3} more` : ''}`
+      : (upcomingSoonList.length
+        ? `Next up: ${upcomingSoonList[0].subjectName || upcomingSoonList[0].subjectCode} at ${upcomingSoonList[0].startTime}`
+        : `No classes in session right now (${todayName})`);
+
     const listBody = sortedList.length
-      ? sortedList.map((e) => {
-          const live = typeof window.getLiveClassSlotStatus === 'function' ? window.getLiveClassSlotStatus(e) : null;
-          return `<div class="timetable-item">
+      ? sortedList.map((e) => `<div class="timetable-item">
           <div>
             <strong>${escapeHtml(e.day)} · ${escapeHtml(e.subjectName || 'Class')}${e.subjectCode && e.subjectCode !== e.subjectName ? ` (${escapeHtml(e.subjectCode)})` : ''}</strong>
             <small>${escapeHtml([
@@ -582,20 +629,23 @@
               [e.building, e.classroomNumber].filter(Boolean).join(' · '),
             ].filter(Boolean).join(' · '))}</small>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            ${live?.status === 'in_class' ? '<span class="status status--busy">In Class Now</span>' : ''}
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${liveStatusPill(e)}
             <span class="timetable-time">${escapeHtml(e.startTime)}–${escapeHtml(e.endTime)}</span>
           </div>
-        </div>`;
-        }).join('')
+        </div>`).join('')
       : emptyState('No matching classes', 'Try clearing one of the filters to see more scheduled slots.');
 
     return `${pageHeading(
       'Master Timetable',
-      `Centre for Artificial Intelligence · Session: July–Dec. 2026 (W.E.F 28.07.2026)${lastLiveCheckAt ? ` · Live check at ${lastLiveCheckAt} (every 5 min)` : ' · Live status checked every 5 min'}`,
+      'Centre for Artificial Intelligence · Session: July–Dec. 2026 (W.E.F 28.07.2026)',
       filtered.length ? '<button type="button" class="button button--quiet" data-export-master-tt>Export .ics</button>' : ''
     )}
       <section class="panel" style="margin-bottom:20px;">
+        <div class="tt-live-banner">
+          <span class="live-status-pill ${liveNowList.length ? 'is-live' : (upcomingSoonList.length ? 'is-upcoming' : 'is-scheduled')}">${liveNowList.length ? `● ${liveNowList.length} live now` : (upcomingSoonList.length ? 'Starting soon' : 'Idle right now')} · ${escapeHtml(clockTime)}</span>
+          <span>${escapeHtml(liveSummaryText)}</span>
+        </div>
         <div class="request-form" style="grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin-bottom:14px;">
           <label>Branch &amp; Semester
             <select class="input" id="master-tt-class">
@@ -813,7 +863,6 @@
   async function loadDashboard() {
     try {
       data = await requestJson('/api/student/dashboard');
-      lastLiveCheckAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       loginScreen.hidden = true;
       appShell.hidden = false;
       render();
@@ -825,19 +874,6 @@
         console.error('Unable to load student dashboard:', error);
       }
     }
-  }
-
-  async function refreshStudentLiveStatus() {
-    if (!data || appShell.hidden) return;
-    try {
-      const fresh = await requestJson('/api/student/dashboard');
-      data = fresh;
-      lastLiveCheckAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const editingControl = document.activeElement?.closest('#page-content input, #page-content select, #page-content textarea');
-      if (!editingControl && ['dashboard', 'classrooms', 'availability', 'timetable'].includes(activeView)) {
-        render();
-      }
-    } catch (_) {}
   }
 
   async function completeStudentLogin(result) {
@@ -1424,14 +1460,12 @@
   });
   document.getElementById('backdrop').addEventListener('click', closeMenu);
 
+  window.addEventListener('campusspace:clock-minute', () => {
+    if (!data || !['dashboard', 'timetable', 'teachers', 'availability', 'classrooms'].includes(activeView)) return;
+    const focused = document.activeElement;
+    if (focused && page.contains(focused) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(focused.tagName)) return;
+    render();
+  });
+
   loadDashboard();
-  if (typeof window.scheduleLiveClassCheck === 'function') {
-    window.scheduleLiveClassCheck(refreshStudentLiveStatus, {
-      shouldRun: () => Boolean(data) && !appShell.hidden,
-    });
-  } else {
-    window.setInterval(() => {
-      if (!document.hidden && data && !appShell.hidden) refreshStudentLiveStatus();
-    }, 5 * 60 * 1000);
-  }
 })();

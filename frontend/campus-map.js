@@ -418,14 +418,10 @@
       const windowLabel = data.isCustomWindow
         ? `${data.date} · ${data.startTime}–${data.endTime}`
         : `Live snapshot · ${data.date} (${data.weekday})`;
-      const checkedLabel = floorState.lastCheckedAt
-        ? `Checked ${floorState.lastCheckedAt} · Auto-checks every 5 min`
-        : 'Auto-checks every 5 min';
 
       summaryStripEl.replaceChildren(
         createEl('span', 'floor-summary-meta', windowLabel),
-        createEl('span', 'floor-summary-meta', `${scopedRooms.length} shown · ${freeCount} free · ${busyCount} occupied · ${maintCount} maintenance`),
-        createEl('span', 'floor-summary-meta', checkedLabel)
+        createEl('span', 'floor-summary-meta', `${scopedRooms.length} shown · ${freeCount} free · ${busyCount} occupied · ${maintCount} maintenance`)
       );
 
       if (!scopedRooms.length) {
@@ -625,10 +621,7 @@
         }
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'Unable to load floor availability.');
-        floorState.lastCheckedMs = Date.now();
-        floorState.lastCheckedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         floorState.payload = data;
-        container._floorLiveCheck?.markChecked?.();
         renderFloorGrid();
       } catch (err) {
         gridWrapEl.replaceChildren(createEl('div', 'empty-state', err.message || 'Could not load live floor map.'));
@@ -663,23 +656,26 @@
     if (typeof container._floorLiveUnsub === 'function') {
       container._floorLiveUnsub();
     }
-    if (typeof container._floorLiveCheck?.stop === 'function') {
-      container._floorLiveCheck.stop();
-    }
     if (window.CampusLive?.subscribe) {
-      container._floorLiveUnsub = window.CampusLive.subscribe('floor-status', (payload) => {
-        if (!document.body.contains(floorSection)) return;
-        if (payload?.reason === 'periodic_class_check' && Date.now() - (floorState.lastCheckedMs || 0) < 4 * 60 * 1000) {
-          return;
-        }
+      container._floorLiveUnsub = window.CampusLive.subscribe('floor-status', () => {
+        if (document.body.contains(floorSection)) loadFloorStatus();
+      });
+    }
+
+    if (typeof container._floorClockUnsub === 'function') {
+      container._floorClockUnsub();
+    }
+    const onClockMinute = () => {
+      if (!document.body.contains(floorSection)) return;
+      if (document.hidden) return;
+      const dNow = new Date();
+      const currentTodayKey = `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, '0')}-${String(dNow.getDate()).padStart(2, '0')}`;
+      if (!startInput.value && !endInput.value && dateInput.value === currentTodayKey) {
         loadFloorStatus();
-      });
-    }
-    if (typeof window.scheduleLiveClassCheck === 'function') {
-      container._floorLiveCheck = window.scheduleLiveClassCheck(() => loadFloorStatus(), {
-        shouldRun: () => document.body.contains(floorSection),
-      });
-    }
+      }
+    };
+    window.addEventListener('campusspace:clock-minute', onClockMinute);
+    container._floorClockUnsub = () => window.removeEventListener('campusspace:clock-minute', onClockMinute);
 
     loadFloorStatus();
 

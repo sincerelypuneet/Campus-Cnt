@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "id": "5df05626-1a79-4054-bb27-66af5af54960",
+    "title": "SSE Live Notice",
+    "message": "Live test alert",
+    "summary": "Live test alert",
+    "audience": "all",
+    "priority": "normal",
+    "active": true,
+    "createdBy": "33708c9f-0cbe-4c64-89c5-67989f773b74",
+    "createdAt": "2026-12-11T15:30:50.969Z"
+  }
+]

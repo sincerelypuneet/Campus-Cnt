@@ -123,7 +123,7 @@
     }
 
     if (updatedAtEl) {
-      updatedAtEl.textContent = `Checked ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · Every 5 min`;
+      updatedAtEl.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
     }
   }
 
@@ -197,11 +197,7 @@
   setInterval(updateClock, 1000);
   syncRotateState();
   refreshKiosk();
-  if (typeof window.scheduleLiveClassCheck === 'function') {
-    window.scheduleLiveClassCheck(refreshKiosk);
-  } else {
-    setInterval(() => {
-      if (!document.hidden) refreshKiosk();
-    }, 5 * 60 * 1000);
-  }
+  setInterval(() => {
+    if (!document.hidden) refreshKiosk();
+  }, 30000);
 })();
