@@ -23,10 +23,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!stats) return;
       const roomsEl = document.getElementById('stat-classrooms');
       const labsEl = document.getElementById('stat-labs');
+      const teachersEl = document.getElementById('stat-teachers');
       const buildingsEl = document.getElementById('stat-buildings');
       const buildingsLabelEl = document.getElementById('stat-buildings-label');
       if (roomsEl && typeof stats.classrooms === 'number') roomsEl.textContent = String(stats.classrooms);
       if (labsEl && typeof stats.labs === 'number') labsEl.textContent = String(stats.labs);
+      if (teachersEl && typeof stats.teachers === 'number') teachersEl.textContent = String(stats.teachers);
       if (buildingsEl && typeof stats.buildings === 'number' && stats.buildings > 0) {
         buildingsEl.textContent = String(stats.buildings);
         if (buildingsLabelEl) buildingsLabelEl.textContent = 'Campus Buildings';

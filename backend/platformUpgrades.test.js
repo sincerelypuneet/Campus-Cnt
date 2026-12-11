@@ -106,6 +106,7 @@ test('Public live stats (/api/public/stats) and Kiosk wallboard (/api/public/kio
   const stats = await statsRes.json();
   assert.equal(typeof stats.classrooms, 'number');
   assert.equal(typeof stats.labs, 'number');
+  assert.equal(typeof stats.teachers, 'number');
   assert.equal(typeof stats.buildings, 'number');
   assert.ok(stats.campusName);
 

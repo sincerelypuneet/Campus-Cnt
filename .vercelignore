@@ -2,3 +2,5 @@ node_modules
 backend/backend
 .git
 api
+.env
+*.bak
