@@ -25,10 +25,129 @@
     "code": "EL"
   },
   {
-    "id": "eab995e6-2744-45c8-a3ec-d6711547b0f4",
-    "name": "Swap Dept 1796965337523",
-    "code": "SW7523",
+    "id": "932e19b6-f2e5-4c10-85b2-c8947d5d0945",
+    "name": "Architecture",
+    "code": "AR",
     "active": true,
-    "createdAt": "2026-12-11T05:02:17.525Z"
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
+    "name": "Artificial Intelligence",
+    "code": "AI",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "6d3615a0-a88c-4f0d-8409-6281d7636ce5",
+    "name": "Chemical Engineering",
+    "code": "CH",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "da3bba40-b7ff-4e57-bed7-66b4afe99333",
+    "name": "Civil Engineering",
+    "code": "CE",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "name": "Computer Science & Design",
+    "code": "CSD",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "name": "Computer Science & Engineering",
+    "code": "CSE",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "c5c33b7d-0280-4164-aeb2-cdf7cd20d37f",
+    "name": "Computer Science & Technology",
+    "code": "CST",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "1187c4d7-f337-4f43-a290-b9709d6bdc03",
+    "name": "Electrical Engineering",
+    "code": "EE",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "476a5854-e398-4c2a-8e33-05dfaa870ca2",
+    "name": "Electronics Engineering",
+    "code": "EC",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "b79a447b-bc53-4ade-8021-0e502067e77e",
+    "name": "Electronics and Telecommunication Engineering",
+    "code": "ET",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "555cc9b3-9f2a-4b14-91df-bd0412b9d26a",
+    "name": "Humanities & Management",
+    "code": "HM",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "name": "Information Technology",
+    "code": "IT",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "c18efe44-7d04-49f2-bc8a-8be6d534d532",
+    "name": "Internet of Things",
+    "code": "IOT",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "772edf51-e777-46d9-89c7-26aac5c34e60",
+    "name": "MCA",
+    "code": "MCA",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "afe188be-4033-4a31-9ea8-ac2087f54ffc",
+    "name": "Mathematics & Computing",
+    "code": "MC",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "a6988f7f-2656-4077-a223-3cd735c202d6",
+    "name": "Mechanical Engineering",
+    "code": "ME",
+    "active": true,
+    "createdAt": "2026-12-11T09:28:58.623Z"
+  },
+  {
+    "id": "231db64d-fd7c-4172-9a5b-7e15d9e106e1",
+    "name": "Applied Science",
+    "code": "AS",
+    "active": true,
+    "createdAt": "2026-12-11T09:33:53.265Z"
+  },
+  {
+    "id": "f9ce0b15-bff0-4478-9110-277dbb8e3db0",
+    "name": "Biotechnology",
+    "code": "BT",
+    "active": true,
+    "createdAt": "2026-12-11T09:33:53.265Z"
   }
 ]
