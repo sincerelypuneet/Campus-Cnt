@@ -4,128 +4,108 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f2f7fc" />
     <title>CampusSpace – Smart Campus Resource Management &amp; Booking System</title>
-    <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme.css" />
     <script src="theme.js" defer></script>
     <!-- Local inline SVG icons -->
     <script src="icons.js" defer></script>
 </head>
-<body class="landing-body">
-    <div class="landing-ambient" aria-hidden="true">
-        <span class="ambient-orb orb-1"></span>
-        <span class="ambient-orb orb-2"></span>
-        <span class="ambient-orb orb-3"></span>
-        <span class="ambient-grid"></span>
+<body class="landing-page">
+    <div class="landing-canvas" aria-hidden="true">
+        <span class="aurora-orb aurora-orb--one"></span>
+        <span class="aurora-orb aurora-orb--two"></span>
+        <span class="aurora-orb aurora-orb--three"></span>
+        <span class="landing-grid-overlay"></span>
     </div>
 
-    <div class="landing-shell">
-        <header class="landing-topbar">
-            <a class="landing-brand" href="index.html">
-                <img src="logo.svg" alt="" class="landing-brand-mark" />
-                <span class="landing-brand-text">
-                    <strong>CampusSpace</strong>
-                    <small>MITS Gwalior</small>
+    <main class="container landing-container">
+        <section class="hero">
+            <div class="hero-badge">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span>MITS Gwalior · Smart Campus Hub</span>
+            </div>
+
+            <div class="logo-halo">
+                <img src="logo.svg" alt="CampusSpace logo" class="logo" />
+            </div>
+
+            <div class="brand-lockup" aria-hidden="true">
+                <span class="brand-primary">Campus</span><span class="brand-accent">Space</span>
+            </div>
+
+            <h1 class="title">
+                Smart Campus Resource Management <span class="title-accent">&amp; Booking System</span>
+            </h1>
+            <p class="subtitle">
+                Discover free classrooms, reserve high-performance and computing labs, check live faculty timetables, and eliminate double-bookings in one unified workspace.
+            </p>
+
+            <div class="landing-metrics" aria-label="Campus highlights">
+                <div class="metric-pill">
+                    <strong>81</strong>
+                    <span>Classrooms &amp; Halls</span>
+                </div>
+                <div class="metric-pill">
+                    <strong>29</strong>
+                    <span>LPC &amp; HPC Labs</span>
+                </div>
+                <div class="metric-pill">
+                    <strong>Live</strong>
+                    <span>Conflict Protection</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="role-selection" aria-label="Choose your portal">
+            <a class="card role-card role-card--admin" id="admin-card" href="login.html">
+                <div class="role-card-top">
+                    <div class="card-icon-wrap card-icon-wrap--admin">
+                        <i class="fas fa-tools icon"></i>
+                    </div>
+                    <span class="role-pill role-pill--admin">Staff &amp; Admin</span>
+                </div>
+                <h2>Admin / Teacher</h2>
+                <p>Manage classrooms, faculty schedules, lab approvals, maintenance windows, and live utilization reports.</p>
+                <div class="card-chips">
+                    <span>Timetables</span>
+                    <span>Classroom QR</span>
+                    <span>Analytics</span>
+                </div>
+                <span class="card-cta">
+                    <span>Open Staff Portal</span>
+                    <span class="cta-arrow" aria-hidden="true">→</span>
                 </span>
             </a>
-            <div class="landing-topbar-right">
-                <span class="topbar-status-pill"><span class="pulse-dot" aria-hidden="true"></span>Smart Campus Portal</span>
-            </div>
-        </header>
 
-        <main class="container">
-            <section class="hero">
-                <span class="hero-pill">
-                    <span class="pulse-dot" aria-hidden="true"></span>
-                    Real-Time Availability · Zero-Conflict Scheduling
-                </span>
-                <div class="hero-logo-ring">
-                    <img src="logo.svg" alt="CampusSpace logo" class="logo" />
+            <a class="card role-card role-card--student" id="student-card" href="login-student.html">
+                <div class="role-card-top">
+                    <div class="card-icon-wrap card-icon-wrap--student">
+                        <i class="fas fa-graduation-cap icon"></i>
+                    </div>
+                    <span class="role-pill role-pill--student">Student Portal</span>
                 </div>
-                <h1 class="title">
-                    Smart Campus Resource
-                    <span class="title-gradient">Management &amp; Booking</span>
-                </h1>
-                <p class="subtitle">
-                    A unified, conflict-protected platform for timetables, classrooms, computer laboratories, faculty availability, and live QR room check-ins.
-                </p>
-            </section>
-
-            <section class="role-selection" aria-label="Choose portal">
-                <a class="card card--admin" id="admin-card" href="login.html">
-                    <div class="card-top-row">
-                        <span class="card-icon-badge card-icon-badge--admin" aria-hidden="true">
-                            <i class="fas fa-tools icon"></i>
-                        </span>
-                        <span class="role-badge">Staff &amp; Faculty</span>
-                    </div>
-                    <div class="card-body">
-                        <h2>Admin / Teacher</h2>
-                        <p>Manage classrooms, weekly timetables, faculty office hours, maintenance windows, and lab approvals.</p>
-                        <ul class="card-features">
-                            <li>81 classrooms &amp; 29 labs</li>
-                            <li>Bulk CSV &amp; QR room codes</li>
-                        </ul>
-                    </div>
-                    <span class="card-cta">
-                        <span>Sign in to Admin / Teacher</span>
-                        <span class="card-arrow" aria-hidden="true">→</span>
-                    </span>
-                </a>
-
-                <a class="card card--student" id="student-card" href="login-student.html">
-                    <div class="card-top-row">
-                        <span class="card-icon-badge card-icon-badge--student" aria-hidden="true">
-                            <i class="fas fa-graduation-cap icon"></i>
-                        </span>
-                        <span class="role-badge role-badge--student">Students</span>
-                    </div>
-                    <div class="card-body">
-                        <h2>Student</h2>
-                        <p>Discover free classrooms, reserve LPC workstations, request HPC compute slots, and check faculty hours.</p>
-                        <ul class="card-features">
-                            <li>Password or Email OTP</li>
-                            <li>Instant slot reservations</li>
-                        </ul>
-                    </div>
-                    <span class="card-cta card-cta--student">
-                        <span>Enter Student Portal</span>
-                        <span class="card-arrow" aria-hidden="true">→</span>
-                    </span>
-                </a>
-            </section>
-
-            <section class="highlights-strip" aria-label="Platform highlights">
-                <article class="highlight-stat">
-                    <strong>81</strong>
-                    <span>Classrooms</span>
-                    <small>Lecture halls, studios &amp; seminar spaces</small>
-                </article>
-                <article class="highlight-stat">
-                    <strong>29</strong>
+                <h2>Student</h2>
+                <p>Find free classrooms, reserve LPC workstations, request HPC sessions, and view faculty office hours.</p>
+                <div class="card-chips">
+                    <span>Room Finder</span>
                     <span>Computer Labs</span>
-                    <small>22 LPC &amp; 7 HPC laboratories</small>
-                </article>
-                <article class="highlight-stat">
-                    <strong>100%</strong>
-                    <span>Conflict-Safe</span>
-                    <small>Timetable, booking &amp; maintenance guards</small>
-                </article>
-                <article class="highlight-stat">
-                    <strong>QR</strong>
-                    <span>Live Status</span>
-                    <small>Instant schedule check at every door</small>
-                </article>
-            </section>
-        </main>
+                    <span>Email OTP</span>
+                </div>
+                <span class="card-cta card-cta--student">
+                    <span>Open Student Portal</span>
+                    <span class="cta-arrow" aria-hidden="true">→</span>
+                </span>
+            </a>
+        </section>
 
-        <footer class="landing-footer">
-            <span>CampusSpace</span>
-            <span aria-hidden="true">·</span>
-            <span>Smart Campus Resource Management &amp; Booking System</span>
+        <footer class="landing-features" aria-label="Platform capabilities">
+            <span>✓ Real-Time Overlap Guard</span>
+            <span>✓ Passwordless Email Code</span>
+            <span>✓ QR Room Check-In Status</span>
+            <span>✓ Light &amp; Dark Glass UI</span>
         </footer>
-    </div>
+    </main>
 
     <script src="script.js"></script>
 </body>

@@ -11,18 +11,5 @@
     "section": "A",
     "active": true,
     "createdAt": "2026-11-17T04:37:32.135Z"
-  },
-  {
-    "id": "c232da2a-88de-411a-9850-8801de81c5f2",
-    "userId": "e9cd37be-282d-4acc-8423-052ed853d661",
-    "email": "new.otp.student.1796958069494@college.edu",
-    "fullName": "New Otp Student",
-    "studentId": "STU-C232DA2A",
-    "program": "Campus Student",
-    "semester": "",
-    "department": "",
-    "section": "",
-    "active": true,
-    "createdAt": "2026-12-11T03:01:09.525Z"
   }
 ]

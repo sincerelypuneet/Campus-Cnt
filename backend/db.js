@@ -182,12 +182,23 @@ async function write(fileName, data) {
   } catch (_) {}
 
   await fs.writeFile(tmpPath, json, 'utf8');
-  try {
-    await fs.rename(tmpPath, filePath);
-  } catch (err) {
-    if (err.code !== 'EXDEV') throw err;
-    await fs.copyFile(tmpPath, filePath);
-    await fs.unlink(tmpPath);
+  const transientCodes = new Set(['EXDEV', 'EPERM', 'EACCES', 'EBUSY']);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await fs.rename(tmpPath, filePath);
+      return;
+    } catch (err) {
+      if (!transientCodes.has(err.code)) {
+        await fs.unlink(tmpPath).catch(() => {});
+        throw err;
+      }
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 25 * (attempt + 1)));
+      } else {
+        await fs.copyFile(tmpPath, filePath);
+        await fs.unlink(tmpPath).catch(() => {});
+      }
+    }
   }
 }
 

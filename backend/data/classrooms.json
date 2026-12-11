@@ -1917,5 +1917,21 @@
     ],
     "active": true,
     "createdAt": "2026-12-10T18:49:29.498Z"
+  },
+  {
+    "id": "b1ce00d4-5a48-4a26-91fc-b3b1b688a92e",
+    "name": "E2E Room 501",
+    "roomNumber": "501",
+    "building": "Technology Complex",
+    "floorNumber": 5,
+    "seatingCapacity": 60,
+    "capacity": 60,
+    "roomType": "Classroom",
+    "availabilityStatus": "available",
+    "facilities": [
+      "Projector",
+      "Air Conditioning"
+    ],
+    "active": true
   }
 ]
