@@ -57,6 +57,7 @@
   function portalLabel(portal) {
     if (portal === 'admin') return 'Admin Command Center';
     if (portal === 'faculty') return 'Faculty Portal';
+    if (portal === 'visitor') return 'CampusSpace Showcase';
     return 'Student Portal';
   }
 
@@ -215,6 +216,31 @@
           </div>
         </section>
 
+        <section class="dev-section-block">
+          <div class="dev-section-head">
+            <h3>Send Direct Feedback / Feature Idea</h3>
+            <span>Saved in CampusSpace and forwarded to ${escapeHtml(DEVELOPER.name)}</span>
+          </div>
+          <form class="dev-feedback-form" data-dev-feedback-form>
+            <label>Your Name<input type="text" name="name" maxlength="100" placeholder="Optional" value="${escapeHtml(options.userName || '')}" /></label>
+            <label>Your Email<input type="email" name="email" maxlength="254" placeholder="Optional reply email" value="${escapeHtml(options.userEmail || '')}" /></label>
+            <label>Category
+              <select name="category">
+                <option value="feature">Feature Request</option>
+                <option value="praise">Appreciation</option>
+                <option value="bug">Bug / Issue</option>
+                <option value="other">General Inquiry</option>
+              </select>
+            </label>
+            <label>Subject<input type="text" name="subject" maxlength="140" placeholder="Short headline" required /></label>
+            <label class="dev-form-wide">Message<textarea name="message" rows="3" maxlength="1500" placeholder="Share your thoughts, feature ideas, or feedback for Puneet..." required></textarea></label>
+            <div class="dev-form-wide" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <button type="submit" class="dev-btn dev-btn-primary">✉ Send to Puneet</button>
+              <p class="dev-feedback-status" data-dev-feedback-status role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+
         <section class="dev-connect-banner">
           <div>
             <h3>Connect with ${escapeHtml(DEVELOPER.name)}</h3>
@@ -242,6 +268,48 @@
           }, 2200);
         } catch {
           if (onCopy) onCopy(`Email: ${DEVELOPER.email}`, true);
+        }
+      });
+    }
+
+    const fbForm = container.querySelector('[data-dev-feedback-form]');
+    const fbStatus = container.querySelector('[data-dev-feedback-status]');
+    if (fbForm) {
+      fbForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const btn = fbForm.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+        if (fbStatus) {
+          fbStatus.className = 'dev-feedback-status';
+          fbStatus.textContent = 'Sending feedback...';
+        }
+        try {
+          const payload = Object.fromEntries(new FormData(fbForm));
+          const response = await fetch('/api/feedback', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const res = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(res.message || 'Could not send feedback.');
+          fbForm.reset();
+          if (options.userName && fbForm.elements.name) fbForm.elements.name.value = options.userName;
+          if (options.userEmail && fbForm.elements.email) fbForm.elements.email.value = options.userEmail;
+          if (fbStatus) {
+            fbStatus.className = 'dev-feedback-status is-success';
+            fbStatus.textContent = res.message || 'Thank you! Feedback submitted.';
+          }
+          if (onCopy) onCopy(res.message || 'Feedback submitted.');
+          if (typeof options.onFeedbackSubmitted === 'function') options.onFeedbackSubmitted(res.feedback);
+        } catch (err) {
+          if (fbStatus) {
+            fbStatus.className = 'dev-feedback-status is-error';
+            fbStatus.textContent = err.message || 'Could not submit feedback.';
+          }
+          if (onCopy) onCopy(err.message || 'Could not submit feedback.');
+        } finally {
+          if (btn) btn.disabled = false;
         }
       });
     }

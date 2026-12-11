@@ -2,8 +2,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('entry-form');
   const modal = document.getElementById('entry-modal');
   const tableBody = document.querySelector('#timetable-container tbody');
+  const listWrap = document.getElementById('timetable-list-wrap');
+  const visualRoot = document.getElementById('timetable-visual-root');
   const viewMode = document.getElementById('view-mode');
   const teacherSelect = document.getElementById('teacher-select');
+  const gridTeacherFilter = document.getElementById('timetable-grid-teacher');
+  const gridRoomFilter = document.getElementById('timetable-grid-room');
   const departmentSelect = document.getElementById('timetable-dept-select');
   const classroomSelect = document.getElementById('classroom-select');
   const dayOrder = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -41,10 +45,49 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderEntries() {
+    const filterTeacherId = gridTeacherFilter ? gridTeacherFilter.value : '';
+    const filterClassroomId = gridRoomFilter ? gridRoomFilter.value : '';
+    const mode = viewMode.value;
+
+    if ((mode === 'grid' || mode === 'heatmap') && visualRoot && typeof window.renderTimetableGrid === 'function') {
+      if (listWrap) listWrap.hidden = true;
+      visualRoot.hidden = false;
+      window.renderTimetableGrid(visualRoot, {
+        entries,
+        teachers,
+        classrooms,
+        mode,
+        filterTeacherId,
+        filterClassroomId,
+        allowCreateSlot: mode === 'grid',
+        onSelectEmptyCell: ({ day, startTime, endTime }) => {
+          openModal();
+          if (form.elements.day) form.elements.day.value = day;
+          if (form.elements.startTime) form.elements.startTime.value = startTime;
+          if (form.elements.endTime) form.elements.endTime.value = endTime;
+          if (filterTeacherId && form.elements.teacherId) form.elements.teacherId.value = filterTeacherId;
+          if (filterClassroomId && form.elements.classroomId) {
+            form.elements.classroomId.value = filterClassroomId;
+            form.elements.classroomId.dispatchEvent(new Event('change'));
+          }
+        },
+        onSelectEntry: (entry) => openModal(entry),
+      });
+      return;
+    }
+
+    if (listWrap) listWrap.hidden = false;
+    if (visualRoot) {
+      visualRoot.hidden = true;
+      visualRoot.innerHTML = '';
+    }
+
     const today = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date());
     const visibleEntries = entries
       .filter(entry => entry.active !== false)
-      .filter(entry => viewMode.value !== 'daily' || entry.day === today)
+      .filter(entry => !filterTeacherId || entry.teacherId === filterTeacherId)
+      .filter(entry => !filterClassroomId || entry.classroomId === filterClassroomId)
+      .filter(entry => mode !== 'daily' || entry.day === today)
       .sort((a, b) => dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day) || String(a.startTime).localeCompare(String(b.startTime)));
     tableBody.replaceChildren();
 
@@ -52,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const row = tableBody.insertRow();
       const cell = row.insertCell();
       cell.colSpan = 7;
-      cell.textContent = viewMode.value === 'daily' ? 'No entries scheduled for today.' : 'No timetable entries yet.';
+      cell.textContent = mode === 'daily' ? 'No entries scheduled for today.' : 'No matching timetable entries yet.';
       return;
     }
 
@@ -118,6 +161,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.target === modal) closeModal();
   });
   viewMode.addEventListener('change', renderEntries);
+  if (gridTeacherFilter) gridTeacherFilter.addEventListener('change', renderEntries);
+  if (gridRoomFilter) gridRoomFilter.addEventListener('change', renderEntries);
   classroomSelect.addEventListener('change', () => {
     const room = classrooms.find(item => item.id === classroomSelect.value);
     if (!room) return;
@@ -178,9 +223,19 @@ document.addEventListener('DOMContentLoaded', () => {
     ]);
     teachers = teacherList;
     classrooms = classroomList.filter(room => room.active !== false);
+    const currentGridTeacher = gridTeacherFilter ? gridTeacherFilter.value : '';
+    const currentGridRoom = gridRoomFilter ? gridRoomFilter.value : '';
     fillOptions(teacherSelect, teachers.filter(teacher => teacher.active !== false), 'Select teacher', teacher => teacher.fullName);
     fillOptions(departmentSelect, departments, 'Select department', department => department.name);
     fillOptions(classroomSelect, classrooms, 'Select classroom', room => [room.name, room.building].filter(Boolean).join(' · '));
+    if (gridTeacherFilter) {
+      fillOptions(gridTeacherFilter, teachers.filter(teacher => teacher.active !== false), 'All Teachers', teacher => teacher.fullName);
+      if (currentGridTeacher) gridTeacherFilter.value = currentGridTeacher;
+    }
+    if (gridRoomFilter) {
+      fillOptions(gridRoomFilter, classrooms, 'All Classrooms', room => [room.name, room.building].filter(Boolean).join(' · '));
+      if (currentGridRoom) gridRoomFilter.value = currentGridRoom;
+    }
 
     if (currentTeacher) teacherSelect.value = currentTeacher;
     if (currentDept) departmentSelect.value = currentDept;

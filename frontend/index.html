@@ -11,6 +11,7 @@
     <script src="theme.js" defer></script>
     <!-- Local inline SVG icons -->
     <script src="icons.js" defer></script>
+    <script src="developer-card.js" defer></script>
 </head>
 <body class="landing-page">
     <div class="landing-canvas" aria-hidden="true">
@@ -40,16 +41,16 @@
 
             <div class="landing-metrics" aria-label="Campus highlights">
                 <div class="metric-pill">
-                    <strong>81</strong>
+                    <strong id="stat-classrooms">81</strong>
                     <span>Classrooms &amp; Halls</span>
                 </div>
                 <div class="metric-pill">
-                    <strong>29</strong>
+                    <strong id="stat-labs">29</strong>
                     <span>LPC &amp; HPC Labs</span>
                 </div>
                 <div class="metric-pill">
-                    <strong>Live</strong>
-                    <span>Conflict Protection</span>
+                    <strong id="stat-buildings">Live</strong>
+                    <span id="stat-buildings-label">Conflict Protection</span>
                 </div>
             </div>
         </section>
@@ -101,8 +102,17 @@
             <span>✓ Passwordless Email Code</span>
             <span>✓ QR Room Check-In Status</span>
             <span>✓ Light &amp; Dark Glass UI</span>
+            <a class="landing-footer-btn" href="kiosk.html">📺 Corridor Kiosk Display</a>
+            <button type="button" class="landing-footer-btn" id="open-landing-dev-btn">★ Crafted by Puneet Kumar Singh</button>
         </footer>
     </main>
+
+    <div class="landing-modal-overlay" id="landing-dev-modal" hidden>
+        <div class="landing-modal-card" role="dialog" aria-modal="true" aria-label="Meet the Developer">
+            <button type="button" class="landing-modal-close" id="close-landing-dev-btn" aria-label="Close">&times;</button>
+            <div id="landing-dev-root"></div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>

@@ -1,1 +1,21 @@
-[]
+[
+  {
+    "id": "72f6dadd-2bb8-44b7-8a04-010452fc30ab",
+    "type": "classroom",
+    "labId": null,
+    "computerId": null,
+    "classroomId": "507e33ca-7845-42e5-bbde-5390b330174a",
+    "date": "2026-12-23",
+    "startDate": "2026-12-23",
+    "endDate": "2026-12-23",
+    "startTime": "15:00",
+    "endTime": "16:00",
+    "reason": "Projector lamp burnt out",
+    "description": "Technician assigned",
+    "createdBy": "33708c9f-0cbe-4c64-89c5-67989f773b74",
+    "createdAt": "2026-12-11T08:55:12.948Z",
+    "status": "scheduled",
+    "active": true,
+    "sourceIssueId": "40f7759d-be66-44dc-83fa-9a292eff7219"
+  }
+]

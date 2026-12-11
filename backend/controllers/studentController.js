@@ -4,6 +4,7 @@ import {
   pushNotification,
   setNotificationRead,
 } from '../services/policyAndNotifications.js';
+import { listStudentRecurringSeries } from '../services/recurringBookings.js';
 
 const active = (record) => record.active !== false;
 const asList = (value) => Array.isArray(value) ? value : value ? [value] : [];
@@ -144,6 +145,11 @@ export async function getDashboard(request, response) {
     })
     .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 
+  const recurringSeries = await listStudentRecurringSeries({
+    userId: request.user.id,
+    studentId,
+  });
+
   response.json({
     profile: publicProfile(student, request.user, account),
     teachers: visibleTeachers.map((teacher) => ({
@@ -166,6 +172,7 @@ export async function getDashboard(request, response) {
     issues: (Array.isArray(issues) ? issues : []).filter((i) => i && i.active !== false && i.reporterUserId === request.user.id),
     eventRequests: (Array.isArray(eventRequests) ? eventRequests : []).filter((e) => e && e.active !== false && e.requesterUserId === request.user.id),
     blackouts: (Array.isArray(blackouts) ? blackouts : []).filter((b) => b && b.active !== false),
+    recurringSeries,
     notifications: relevantNotifications,
     date: localDateKey(now),
   });

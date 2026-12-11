@@ -49,6 +49,7 @@ import {
 } from './services/policyAndNotifications.js';
 import { createExtendedRouter } from './routes/extendedRoutes.js';
 import { createOpsRouter } from './routes/opsRoutes.js';
+import { createUpgradeRouter } from './routes/upgradeRoutes.js';
 import { recordAuditLog } from './services/auditService.js';
 import { publishCampusEvent } from './services/eventBus.js';
 import {
@@ -66,6 +67,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'change_this_secret';
 const JWT_EXPIRES_IN = '2h';
@@ -76,7 +78,15 @@ const cookieOptions = {
   secure: Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production',
 };
 
-app.use(express.json());
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+  next();
+});
+app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
@@ -346,6 +356,8 @@ function createRateLimiter({ windowMs = 60_000, max = 60, message = 'Too many re
 const loginRateLimiter = createRateLimiter({ windowMs: 60_000, max: 120, message: 'Too many login attempts. Please wait a minute and try again.' });
 const otpRateLimiter = createRateLimiter({ windowMs: 60_000, max: 40, message: 'Too many verification code requests. Please wait a minute and try again.' });
 const passwordResetConfirmLimiter = createRateLimiter({ windowMs: 60_000, max: 25, message: 'Too many password reset confirmation attempts. Please wait a minute and try again.' });
+const publicApiLimiter = createRateLimiter({ windowMs: 60_000, max: 240, message: 'Too many status requests. Please wait briefly and try again.' });
+const feedbackRateLimiter = createRateLimiter({ windowMs: 60_000, max: 20, message: 'Please wait a minute before submitting another feedback message.' });
 
 const failedLoginsByEmail = new Map();
 const MAX_CONSECUTIVE_LOGIN_FAILS = 8;
@@ -2296,6 +2308,17 @@ app.use('/api', createOpsRouter({
   localDateKey,
   findTimetableConflict,
   resolveActor,
+}));
+
+app.use('/api', createUpgradeRouter({
+  authenticate,
+  requireRole,
+  handleAsync,
+  localDateKey,
+  optionalResolveUser,
+  getComputerLabStudent,
+  publicApiLimiter,
+  feedbackRateLimiter,
 }));
 
 export { app };

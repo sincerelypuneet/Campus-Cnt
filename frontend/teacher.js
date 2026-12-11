@@ -139,6 +139,15 @@
       <div><h1>Welcome, ${escapeHtml(name)}</h1><p>${escapeHtml(data.profile.designation || 'Faculty')} · ${escapeHtml(data.profile.department || '')}</p></div>
       <span class="date-pill"><span aria-hidden="true">◷</span>${escapeHtml(data.today || '')}</span>
     </div>
+    <section class="panel" style="margin-bottom:18px;">
+      <div class="section-title-row"><div><h2>Smart Campus Ask</h2><p class="panel-subtitle">Search available classrooms, labs, or faculty in natural language.</p></div></div>
+      <form class="search-control" id="faculty-smart-ask-form">
+        <span aria-hidden="true">⌕</span>
+        <input id="faculty-smart-ask-input" type="search" placeholder="Try: free room for 60 tomorrow 10am to 12pm, or AI building" aria-label="Smart Campus Ask" />
+        <button type="submit">Ask</button>
+      </form>
+      <div id="faculty-smart-ask-results" class="smart-ask-results" hidden></div>
+    </section>
     <section class="quick-grid" aria-label="Quick links">
       <button class="quick-card" data-go="timetable"><span class="quick-icon quick-icon--violet">◷</span><span class="quick-card-copy"><strong>My Timetable</strong><small>${data.timetable.length} weekly scheduled classes</small></span><span class="quick-arrow">›</span></button>
       <button class="quick-card" data-go="availability"><span class="quick-icon quick-icon--green">✓</span><span class="quick-card-copy"><strong>Office Availability</strong><small>Publish consultation slots for students</small></span><span class="quick-arrow">›</span></button>
@@ -174,12 +183,15 @@
       .sort((a, b) => dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day) || String(a.startTime).localeCompare(String(b.startTime)));
     return `${pageHeading('My Timetable', 'Your scheduled lectures and labs (managed by Academic Admin).', '<button type="button" class="button button--primary" data-export-teacher-tt="1">Export Timetable (.ics)</button>')}
       <div class="toolbar">
-        <select class="input" id="faculty-tt-filter" style="max-width:220px">
-          <option value="weekly" ${timetableFilter === 'weekly' ? 'selected' : ''}>Full Weekly View</option>
+        <select class="input" id="faculty-tt-filter" style="max-width:240px">
+          <option value="weekly" ${timetableFilter === 'weekly' ? 'selected' : ''}>List (Weekly)</option>
           <option value="today" ${timetableFilter === 'today' ? 'selected' : ''}>Today Only (${escapeHtml(data.today)})</option>
+          <option value="grid" ${timetableFilter === 'grid' ? 'selected' : ''}>Visual Weekly Grid</option>
         </select>
       </div>
-      <section class="panel">${entries.map(renderClassRow).join('') || emptyState('No classes found', 'No timetable entries match this view.')}</section>`;
+      ${timetableFilter === 'grid'
+        ? '<section class="panel"><div id="teacher-timetable-grid-root"></div></section>'
+        : `<section class="panel">${entries.map(renderClassRow).join('') || emptyState('No classes found', 'No timetable entries match this view.')}</section>`}`;
   }
 
   function availabilityView() {
@@ -367,9 +379,18 @@
         showFullPageLink: true,
       });
     }
+    if (activeView === 'timetable' && timetableFilter === 'grid' && typeof window.renderTimetableGrid === 'function') {
+      window.renderTimetableGrid(document.getElementById('teacher-timetable-grid-root'), {
+        entries: (data.timetable || []).map((e) => ({ ...e, teacherName: data.profile.fullName })),
+        mode: 'grid',
+        allowCreateSlot: false,
+      });
+    }
     if (activeView === 'developer' && typeof window.renderDeveloperProfile === 'function') {
       window.renderDeveloperProfile(document.getElementById('teacher-developer-root'), {
         portal: 'faculty',
+        userName: data.profile.fullName || '',
+        userEmail: data.profile.email || '',
         onCopy: showToast,
       });
     }
@@ -616,6 +637,20 @@
   });
 
   page.addEventListener('submit', async (event) => {
+    if (event.target.id === 'faculty-smart-ask-form') {
+      event.preventDefault();
+      const q = document.getElementById('faculty-smart-ask-input')?.value?.trim();
+      const resultsEl = document.getElementById('faculty-smart-ask-results');
+      if (q && window.CampusSmartAsk?.run) {
+        window.CampusSmartAsk.run(q, resultsEl, {
+          portal: 'faculty',
+          onNavigate: (view) => setView(view),
+          showToast,
+        });
+      }
+      return;
+    }
+
     if (event.target.id === 'faculty-room-finder-form') {
       event.preventDefault();
       const form = event.target;

@@ -23,6 +23,7 @@ import {
 } from '../services/policyAndNotifications.js';
 import { publishCampusEvent } from '../services/eventBus.js';
 import { recordAuditLog } from '../services/auditService.js';
+import { computeFloorStatusSnapshot } from '../services/floorStatusService.js';
 import {
   expandApprovedEventsToReservations,
   notifyWaitlistForFreedSlot,
@@ -804,6 +805,13 @@ export function createExtendedRouter({
         totalAppointments: activeAppointments.length,
         pendingAppointments,
       },
+      bookingStatusBreakdown: [
+        { label: 'Classroom Reservations', count: activeReservations.length, color: '#1769aa' },
+        { label: 'LPC Bookings', count: activeLabBookings.filter((b) => String(b.category || '').toUpperCase() === 'LPC' && ['confirmed', 'approved'].includes(String(b.status || '').toLowerCase())).length, color: '#0d9488' },
+        { label: 'Approved HPC', count: approvedHpcRequests, color: '#2563eb' },
+        { label: 'Pending HPC', count: pendingHpcRequests, color: '#f59e0b' },
+        { label: 'Office Appointments', count: activeAppointments.length, color: '#8b5cf6' },
+      ],
       teacherSummary,
       classroomUtilization,
       mostUsedClassrooms: classroomUtilization.slice(0, 10),
@@ -1885,223 +1893,18 @@ export function createExtendedRouter({
 
   // ---------- Interactive Floor-by-Floor Live Availability Map API ----------
   router.get('/campus-map/floor-status', authenticate, handleAsync(async (req, res) => {
-    const [classrooms, labs, timetable, reservations, labBookings, maintenance, classroomMaintenance, eventRequests, blackouts] = await Promise.all([
-      db.read('classrooms.json'),
-      db.read('laboratories.json'),
-      db.read('timetable.json'),
-      db.read('classroom_reservations.json'),
-      db.read('lab_bookings.json'),
-      db.read('maintenance.json'),
-      db.read('classroom_maintenance.json'),
-      db.read('event_requests.json'),
-      db.read('blackouts.json'),
-    ]);
-
-    const now = new Date();
-    const today = localDateKey(now);
-    const queryDate = typeof req.query.date === 'string' && req.query.date.trim() ? req.query.date.trim() : today;
-    if (!isValidDateKey(queryDate)) {
-      return res.status(400).json({ message: 'Invalid date format (expected YYYY-MM-DD).' });
+    const snapshot = await computeFloorStatusSnapshot({
+      date: req.query.date,
+      startTime: req.query.startTime,
+      endTime: req.query.endTime,
+      building: req.query.building,
+      floor: req.query.floor,
+      localDateKey,
+    });
+    if (snapshot.errorStatus) {
+      return res.status(snapshot.errorStatus).json({ message: snapshot.errorMessage });
     }
-
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    const defaultStart = currentHhMm(now);
-    const qStart = typeof req.query.startTime === 'string' ? req.query.startTime.trim() : '';
-    const qEnd = typeof req.query.endTime === 'string' ? req.query.endTime.trim() : '';
-    const isCustomWindow = Boolean(qStart && qEnd);
-
-    let winStartMin = nowMin;
-    let winEndMin = Math.min(24 * 60, nowMin + 1);
-    let winStart = defaultStart;
-    let winEnd = currentHhMm(new Date(now.getTime() + 60 * 60000));
-
-    if (isCustomWindow) {
-      const sMin = minuteOfDay(qStart);
-      const eMin = minuteOfDay(qEnd);
-      if (sMin === null || eMin === null || eMin <= sMin) {
-        return res.status(400).json({ message: 'Provide valid startTime and endTime with endTime after startTime.' });
-      }
-      winStartMin = sMin;
-      winEndMin = eMin;
-      winStart = qStart;
-      winEnd = qEnd;
-    }
-
-    const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${queryDate}T00:00:00.000Z`));
-    const filterBuilding = typeof req.query.building === 'string' ? req.query.building.trim().toLowerCase() : '';
-    const filterFloor = typeof req.query.floor === 'string' ? req.query.floor.trim() : '';
-    const activeBlackout = findActiveBlackoutForDate(queryDate, blackouts);
-    const pauseClasses = Boolean(activeBlackout?.pauseRegularClasses);
-    const mergedReservations = [
-      ...(Array.isArray(reservations) ? reservations : []),
-      ...expandApprovedEventsToReservations(eventRequests),
-    ];
-
-    const activeRooms = (classrooms || []).filter((c) => c && c.active !== false);
-    const activeLabs = (labs || []).filter((l) => l && l.active !== false);
-
-    const mappedClassrooms = activeRooms.map((room) => {
-      const bld = String(room.building || 'Campus').trim() || 'Campus';
-      const floor = normalizeFloorKey(room.floor ?? room.floorNumber);
-      const maintList = [
-        ...(Array.isArray(maintenance) ? maintenance.filter((m) => m && m.type === 'classroom' && m.classroomId === room.id) : []),
-        ...(Array.isArray(classroomMaintenance) ? classroomMaintenance.filter((m) => m && m.classroomId === room.id) : []),
-      ].filter((m) => {
-        if (!m || m.active === false) return false;
-        const st = getMaintenanceStatus(m, now);
-        if (st === 'cancelled' || st === 'completed') return false;
-        if (m.date && m.date !== queryDate) return false;
-        const ms = minuteOfDay(m.startTime);
-        const me = minuteOfDay(m.endTime);
-        return ms === null || me === null || intervalsOverlap(winStartMin, winEndMin, ms, me);
-      });
-
-      const classHit = pauseClasses ? null : (timetable || []).find((e) => {
-        if (!e || e.active === false || e.classroomId !== room.id) return false;
-        if (String(e.day || '').toLowerCase() !== weekday.toLowerCase()) return false;
-        const cs = minuteOfDay(e.startTime);
-        const ce = minuteOfDay(e.endTime);
-        return cs !== null && ce !== null && intervalsOverlap(winStartMin, winEndMin, cs, ce);
-      });
-
-      const resHit = mergedReservations.find((r) => {
-        if (!r || r.active === false || r.classroomId !== room.id || r.date !== queryDate) return false;
-        if (['cancelled', 'rejected', 'released'].includes(String(r.status || '').toLowerCase())) return false;
-        const rs = minuteOfDay(r.startTime);
-        const re = minuteOfDay(r.endTime);
-        return rs !== null && re !== null && intervalsOverlap(winStartMin, winEndMin, rs, re);
-      });
-
-      let status = 'free';
-      let detail = isCustomWindow ? `Free during ${winStart}–${winEnd}` : 'Free right now';
-      if (maintList.length) {
-        status = 'maintenance';
-        detail = `Maintenance${maintList[0].reason ? `: ${maintList[0].reason}` : ''}`;
-      } else if (classHit) {
-        status = 'in_class';
-        detail = `${classHit.subjectName || 'Class'} (${classHit.startTime}–${classHit.endTime})`;
-      } else if (resHit) {
-        status = 'reserved';
-        detail = resHit.isEvent
-          ? `Event: ${resHit.title} (${resHit.startTime}–${resHit.endTime})`
-          : `Reserved (${resHit.startTime}–${resHit.endTime})`;
-      }
-
-      return {
-        id: room.id,
-        kind: 'classroom',
-        name: room.name || room.roomNumber || 'Classroom',
-        roomNumber: room.roomNumber || room.classroomNumber || room.name || '',
-        building: bld,
-        floor,
-        floorLabel: formatFloorLabel(floor),
-        capacity: room.capacity ?? room.seatingCapacity ?? 0,
-        roomType: room.roomType || 'Classroom',
-        facilities: Array.isArray(room.facilities) ? room.facilities : (room.resources || []),
-        status,
-        detail,
-      };
-    });
-
-    const mappedLabs = activeLabs.map((lab) => {
-      const bld = String(lab.building || 'Campus').trim() || 'Campus';
-      const floor = normalizeFloorKey(lab.floor ?? lab.floorNumber);
-      const maintHit = (maintenance || []).find((m) => {
-        if (!m || m.type !== 'lab' || m.labId !== lab.id || m.active === false || m.computerId) return false;
-        const st = getMaintenanceStatus(m, now);
-        if (st === 'cancelled' || st === 'completed') return false;
-        if (m.date !== queryDate) return false;
-        const ms = minuteOfDay(m.startTime);
-        const me = minuteOfDay(m.endTime);
-        return ms === null || me === null || intervalsOverlap(winStartMin, winEndMin, ms, me);
-      });
-
-      const activePcCount = (Array.isArray(lab.computers) ? lab.computers : []).filter((p) => p && p.active !== false).length;
-      const busyBookings = (labBookings || []).filter((b) => {
-        if (!b || b.active === false || b.labId !== lab.id || b.date !== queryDate) return false;
-        if (!['confirmed', 'approved'].includes(String(b.status || '').toLowerCase())) return false;
-        const bs = minuteOfDay(b.startTime);
-        const be = minuteOfDay(b.endTime);
-        return bs !== null && be !== null && intervalsOverlap(winStartMin, winEndMin, bs, be);
-      });
-
-      let status = 'free';
-      let detail = `${activePcCount} workstation(s) · Open`;
-      if (maintHit) {
-        status = 'maintenance';
-        detail = `Lab maintenance (${maintHit.startTime}–${maintHit.endTime})`;
-      } else if (activePcCount > 0 && busyBookings.length >= activePcCount) {
-        status = 'reserved';
-        detail = `All ${activePcCount} workstations reserved`;
-      } else if (busyBookings.length > 0) {
-        detail = `${activePcCount - busyBookings.length} of ${activePcCount} PCs free`;
-      }
-
-      return {
-        id: lab.id,
-        kind: 'lab',
-        category: lab.category || lab.type || 'LPC',
-        name: lab.name || 'Laboratory',
-        roomNumber: lab.room || lab.name || '',
-        building: bld,
-        floor,
-        floorLabel: formatFloorLabel(floor),
-        capacity: lab.capacity ?? activePcCount,
-        roomType: `${lab.category || lab.type || 'LPC'} Laboratory`,
-        facilities: Array.isArray(lab.equipment) ? lab.equipment : (lab.resources || []),
-        status,
-        detail,
-      };
-    });
-
-    const allSpaces = [...mappedClassrooms, ...mappedLabs].sort((a, b) =>
-      a.building.localeCompare(b.building) ||
-      a.floor.localeCompare(b.floor, undefined, { numeric: true }) ||
-      String(a.roomNumber || a.name).localeCompare(String(b.roomNumber || b.name), undefined, { numeric: true })
-    );
-
-    const buildingsSummaryMap = new Map();
-    allSpaces.forEach((space) => {
-      if (!buildingsSummaryMap.has(space.building)) {
-        buildingsSummaryMap.set(space.building, { building: space.building, floors: new Set(), total: 0, free: 0 });
-      }
-      const entry = buildingsSummaryMap.get(space.building);
-      entry.floors.add(space.floor);
-      entry.total += 1;
-      if (space.status === 'free') entry.free += 1;
-    });
-    const buildings = [...buildingsSummaryMap.values()].map((b) => ({
-      building: b.building,
-      floors: [...b.floors].sort((x, y) => Number(x) - Number(y)).map((f) => ({ floor: f, label: formatFloorLabel(f) })),
-      total: b.total,
-      free: b.free,
-    }));
-
-    const filteredSpaces = allSpaces.filter((space) => {
-      if (filterBuilding && space.building.toLowerCase() !== filterBuilding) return false;
-      if (filterFloor !== '' && space.floor !== filterFloor) return false;
-      return true;
-    });
-
-    const summary = {
-      total: filteredSpaces.length,
-      free: filteredSpaces.filter((s) => s.status === 'free').length,
-      inClass: filteredSpaces.filter((s) => s.status === 'in_class').length,
-      reserved: filteredSpaces.filter((s) => s.status === 'reserved').length,
-      maintenance: filteredSpaces.filter((s) => s.status === 'maintenance').length,
-    };
-
-    res.json({
-      date: queryDate,
-      weekday,
-      startTime: winStart,
-      endTime: winEnd,
-      isCustomWindow,
-      blackout: activeBlackout ? { title: activeBlackout.title, kind: activeBlackout.kind } : null,
-      buildings,
-      summary,
-      rooms: filteredSpaces,
-    });
+    res.json(snapshot);
   }));
 
   return router;

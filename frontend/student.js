@@ -163,10 +163,17 @@
       <span class="date-pill"><span aria-hidden="true">◷</span>${escapeHtml(formatDate(new Date()))}</span>
     </div>
     <section class="search-hero" aria-label="Search campus resources">
-      <div class="search-copy"><h2>What are you looking for?</h2><p>Search teachers, classrooms, and computer labs in one place.</p>
-        <form class="search-control" id="global-search-form"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Try a teacher, subject, or room" aria-label="What are you looking for?" value="${escapeHtml(searchTerm)}" /><button type="submit">Search</button></form>
+      <div class="search-copy"><h2>What are you looking for?</h2><p>Ask naturally in plain English — search free rooms, labs, equipment, or faculty schedules in one place.</p>
+        <form class="search-control" id="global-search-form"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Try: free AC room for 60 today 2pm to 4pm, Prof name, or HPC lab" aria-label="What are you looking for?" value="${escapeHtml(searchTerm)}" /><button type="submit">Smart Ask</button></form>
+        <div class="smart-ask-suggestions" aria-label="Example smart queries">
+          <button type="button" class="smart-ask-example" data-smart-prompt="Free classroom right now">Free classroom right now</button>
+          <button type="button" class="smart-ask-example" data-smart-prompt="Free AC room for 60 today 2pm to 4pm">AC room for 60 today 2pm–4pm</button>
+          <button type="button" class="smart-ask-example" data-smart-prompt="Find HPC lab">Find HPC lab</button>
+          <button type="button" class="smart-ask-example" data-smart-prompt="Open live campus floor map">Live floor map</button>
+        </div>
       </div><div class="search-illustration" aria-hidden="true">⌕</div>
     </section>
+    <div id="student-smart-ask-results" class="smart-ask-results" hidden></div>
     <div class="section-title-row"><h2>Quick links</h2></div>
     <section class="quick-grid" aria-label="Quick links">
       <button class="quick-card" data-go="teachers"><span class="quick-icon quick-icon--violet">♙</span><span class="quick-card-copy"><strong>Find a Teacher</strong><small>Browse faculty profiles and contact details</small></span><span class="quick-arrow">›</span></button>
@@ -415,12 +422,52 @@
       ? `<section class="panel" style="margin-bottom:20px;"><div class="section-title-row"><h2>Upcoming Campus Holidays / Blackout Dates</h2></div>${upcomingBlackouts.map((b) => `<div class="timetable-item"><div><strong>${escapeHtml(b.title)} (${escapeHtml(b.kind || 'holiday')})</strong><small>${escapeHtml(b.startDate)} to ${escapeHtml(b.endDate)}${b.blockStudentBookings ? ' · Student bookings blocked' : ''}</small></div></div>`).join('')}</section>`
       : '';
 
-    return `${pageHeading('My Bookings & Requests', 'Manage classroom reservations, labs, consultations, waitlists, events, and issue reports.')}
+    const lpcLabs = (data.labs || []).filter((l) => String(l.category || l.type || 'LPC').toUpperCase() === 'LPC');
+    const lpcLabOpts = lpcLabs.map((l) => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)} (${escapeHtml(l.building || '')})</option>`).join('');
+    const seriesRows = (data.recurringSeries || []).map((s) => {
+      const st = String(s.status || 'active').toLowerCase();
+      return `<div class="timetable-item">
+        <div>
+          <strong>${escapeHtml(s.title)} · ${escapeHtml(s.resourceLabel)} (${escapeHtml(s.frequency)})</strong>
+          <small>${escapeHtml(s.activeCount)} active / ${escapeHtml((s.bookedDates || []).length)} booked · ${escapeHtml(s.startTime)}–${escapeHtml(s.endTime)} starting ${escapeHtml(s.startDate)}</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="status ${st === 'cancelled' ? 'status--busy' : ''}">${escapeHtml(s.status || 'active')}</span>
+          ${st === 'active' ? `<button type="button" class="text-button" data-cancel-series="${escapeHtml(s.id)}">Cancel Series</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    return `${pageHeading('My Bookings & Requests', 'Manage classroom reservations, labs, recurring series, consultations, waitlists, events, and issue reports.')}
       ${blackoutBanner}
       <div class="section-title-row"><h2>Classroom reservations</h2><a class="text-button" href="find-classroom.html">Reserve another room</a></div>
       <section class="panel" style="margin-bottom:20px;">${roomRows || emptyState('No classroom reservations yet', 'Use Find Free Classroom to search and reserve an available room.')}</section>
       <div class="section-title-row"><h2>Computer lab bookings &amp; requests</h2><a class="text-button" href="computer-labs.html#my-requests">Open lab portal</a></div>
       <section class="panel" style="margin-bottom:20px;">${rows || emptyState('No lab bookings or requests yet', 'Reserve an LPC PC or request an HPC session in Computer Labs.')}</section>
+      <section class="panel" style="margin-bottom:20px;">
+        <div class="section-title-row"><div><h2>Recurring Weekly Study / Club Series</h2><p class="panel-subtitle">Preview conflicts across every week and book an entire weekly or bi-weekly series at once.</p></div></div>
+        <form id="student-recurring-form" class="request-form" style="margin-bottom:14px;">
+          <label>Resource Type<select class="input" name="resourceKind"><option value="classroom">Classroom / Hall</option><option value="lab" ${lpcLabs.length ? '' : 'disabled'}>LPC Lab Workstation</option></select></label>
+          <label data-recurring-room-group>Classroom / Hall<select class="input" name="classroomId">${roomSelectOpts}</select></label>
+          <label data-recurring-lab-group hidden>LPC Laboratory<select class="input" name="labId">${lpcLabOpts}</select></label>
+          <label data-recurring-lab-group hidden>Workstation<select class="input" name="computerId"></select></label>
+          <label>Series Title<input class="input" type="text" name="title" maxlength="120" placeholder="e.g. Coding Club Weekly Meetup" required /></label>
+          <label>Frequency<select class="input" name="frequency"><option value="weekly">Weekly (every 7 days)</option><option value="biweekly">Bi-Weekly (every 14 days)</option></select></label>
+          <label>Start Date<input class="input" type="date" name="startDate" min="${escapeHtml(todayKey)}" value="${escapeHtml(todayKey)}" required /></label>
+          <label>Weeks / Occurrences<input class="input" type="number" name="occurrences" min="2" max="12" value="4" required /></label>
+          <label>Start Time<input class="input" type="time" name="startTime" value="15:00" required /></label>
+          <label>End Time<input class="input" type="time" name="endTime" value="16:00" required /></label>
+          <label class="form-wide" style="display:flex;align-items:center;gap:8px;grid-auto-flow:column;justify-content:start;">
+            <input type="checkbox" name="skipConflicts" style="width:auto;" /> Skip conflicting dates and book remaining free dates automatically
+          </label>
+          <div class="form-wide" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" id="student-recurring-preview-btn" class="button button--quiet">Preview All Dates</button>
+            <button type="submit" class="button button--primary">Book Recurring Series</button>
+          </div>
+        </form>
+        <div id="student-recurring-preview-root" style="margin-bottom:12px;"></div>
+        ${seriesRows || ''}
+      </section>
       <div class="section-title-row"><h2>Faculty office-hour appointments</h2><a class="text-button" href="find-teacher.html">Book with faculty</a></div>
       <section class="panel" style="margin-bottom:20px;">${apptRows || emptyState('No faculty appointments yet', 'Open Find a Teacher to view published office hours and request a meeting.')}</section>
       <div class="section-title-row"><h2>Resource Waitlist</h2></div>
@@ -530,10 +577,55 @@
         showFullPageLink: true,
       });
     }
+    if (activeView === 'requests') {
+      syncRecurringResourceFields();
+    }
     if (activeView === 'developer' && typeof window.renderDeveloperProfile === 'function') {
       window.renderDeveloperProfile(document.getElementById('student-developer-root'), {
         portal: 'student',
+        userName: data.profile.fullName || '',
+        userEmail: data.profile.email || '',
         onCopy: showToast,
+      });
+    }
+  }
+
+  function syncRecurringResourceFields() {
+    const form = document.getElementById('student-recurring-form');
+    if (!form) return;
+    const kind = form.elements.resourceKind?.value || 'classroom';
+    const roomGroup = form.querySelector('[data-recurring-room-group]');
+    const labGroups = form.querySelectorAll('[data-recurring-lab-group]');
+    if (roomGroup) roomGroup.hidden = kind !== 'classroom';
+    labGroups.forEach((g) => { g.hidden = kind !== 'lab'; });
+
+    if (kind === 'lab' && form.elements.labId && form.elements.computerId) {
+      const lab = (data.labs || []).find((l) => l.id === form.elements.labId.value);
+      const pcs = (Array.isArray(lab?.computers) ? lab.computers : []).filter((p) => p && p.active !== false);
+      form.elements.computerId.innerHTML = pcs.length
+        ? pcs.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name || p.label || p.id)}</option>`).join('')
+        : '<option value="">No active PCs</option>';
+    }
+  }
+
+  function getRecurringPayload(form) {
+    const raw = Object.fromEntries(new FormData(form));
+    return {
+      ...raw,
+      occurrences: Number(raw.occurrences),
+      skipConflicts: Boolean(form.elements.skipConflicts?.checked),
+    };
+  }
+
+  function runStudentSmartAsk(query) {
+    const resultsEl = document.getElementById('student-smart-ask-results');
+    if (window.CampusSmartAsk?.run) {
+      window.CampusSmartAsk.run(query, resultsEl, {
+        portal: 'student',
+        onSelectTeacher: (tid) => openTeacher(tid),
+        onNavigate: (view) => setView(view),
+        onBooked: async () => { await loadDashboard(); },
+        showToast,
       });
     }
   }
@@ -731,6 +823,58 @@
       } catch (err) {
         showToast(err.message || 'Could not cancel event.');
         cancelEventBtn.disabled = false;
+      }
+      return;
+    }
+
+    const smartChip = event.target.closest('.smart-ask-example[data-smart-prompt]');
+    if (smartChip) {
+      const prompt = smartChip.dataset.smartPrompt || '';
+      const input = document.getElementById('global-search');
+      if (input) input.value = prompt;
+      searchTerm = prompt;
+      runStudentSmartAsk(prompt);
+      return;
+    }
+
+    const previewRecBtn = event.target.closest('#student-recurring-preview-btn');
+    if (previewRecBtn) {
+      const form = document.getElementById('student-recurring-form');
+      const root = document.getElementById('student-recurring-preview-root');
+      if (!form || !root) return;
+      previewRecBtn.disabled = true;
+      root.innerHTML = '<p class="muted">Checking every week against timetables, blackouts, maintenance, and reservations…</p>';
+      try {
+        const res = await requestJson('/api/student/recurring-bookings/preview', {
+          method: 'POST',
+          body: JSON.stringify(getRecurringPayload(form)),
+        });
+        root.innerHTML = `
+          <p style="margin:0 0 6px;font-weight:700;">Preview for ${escapeHtml(res.target?.resourceLabel)}: ${res.availableCount} free, ${res.conflictCount} conflict(s)</p>
+          <div class="recurring-preview-grid">${(res.schedule || []).map((item) => `
+            <div class="recurring-preview-item ${item.status === 'available' ? 'is-ok' : 'is-conflict'}">
+              <strong>${item.status === 'available' ? '✓' : '✕'} ${escapeHtml(item.date)} (${escapeHtml(item.weekday)})</strong>
+              <span>${escapeHtml(item.reason)}</span>
+            </div>`).join('')}</div>`;
+      } catch (err) {
+        root.innerHTML = `<p class="message--error">${escapeHtml(err.message || 'Could not preview recurring schedule.')}</p>`;
+      } finally {
+        previewRecBtn.disabled = false;
+      }
+      return;
+    }
+
+    const cancelSeriesBtn = event.target.closest('[data-cancel-series]');
+    if (cancelSeriesBtn) {
+      if (!window.confirm('Cancel all upcoming occurrences in this recurring series?')) return;
+      cancelSeriesBtn.disabled = true;
+      try {
+        const res = await requestJson(`/api/student/recurring-bookings/${encodeURIComponent(cancelSeriesBtn.dataset.cancelSeries)}`, { method: 'DELETE' });
+        showToast(res.message || 'Recurring series cancelled.');
+        await loadDashboard();
+      } catch (err) {
+        showToast(err.message || 'Could not cancel recurring series.');
+        cancelSeriesBtn.disabled = false;
       }
       return;
     }
@@ -945,13 +1089,36 @@
     }
   });
 
+  page.addEventListener('change', (event) => {
+    if (event.target.closest('#student-recurring-form') && ['resourceKind', 'labId'].includes(event.target.name)) {
+      syncRecurringResourceFields();
+    }
+  });
+
   page.addEventListener('submit', async (event) => {
     if (event.target.id === 'global-search-form') {
       event.preventDefault();
       searchTerm = document.getElementById('global-search').value.trim();
-      activeView = 'teachers';
-      selectedTeacherId = null;
-      render();
+      if (!searchTerm) return;
+      runStudentSmartAsk(searchTerm);
+      return;
+    }
+    if (event.target.id === 'student-recurring-form') {
+      event.preventDefault();
+      const form = event.target;
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const res = await requestJson('/api/student/recurring-bookings', {
+          method: 'POST',
+          body: JSON.stringify(getRecurringPayload(form)),
+        });
+        showToast(res.message || 'Recurring booking series confirmed!');
+        await loadDashboard();
+      } catch (err) {
+        showToast(err.message || 'Could not book recurring series.');
+        submit.disabled = false;
+      }
       return;
     }
     if (event.target.id === 'lab-request-form') {

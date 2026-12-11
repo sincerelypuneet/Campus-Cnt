@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e9f2fc" />
+  <title>Live Campus Display | CampusSpace</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
+  <script src="kiosk.js" defer></script>
+</head>
+<body class="kiosk-page">
+  <div class="kiosk-shell">
+    <header class="kiosk-header">
+      <div class="kiosk-brand-wrap">
+        <a class="kiosk-home-link" href="index.html" title="Back to CampusSpace Home">
+          <img class="kiosk-logo" src="campusspace-logo.jpg" alt="CampusSpace logo" />
+        </a>
+        <div>
+          <span class="kiosk-eyebrow">LIVE DIGITAL SIGNAGE · CORRIDOR DISPLAY</span>
+          <h1 id="kiosk-campus-name">CampusSpace Live Building Board</h1>
+        </div>
+      </div>
+
+      <div class="kiosk-controls">
+        <div class="kiosk-clock" aria-live="polite">
+          <strong id="kiosk-clock-time">--:--:--</strong>
+          <small id="kiosk-clock-date">Loading date…</small>
+        </div>
+        <button type="button" class="kiosk-btn" id="kiosk-rotate-btn" aria-pressed="false">↻ Auto-Cycle: Off</button>
+        <button type="button" class="kiosk-btn" id="kiosk-fullscreen-btn">⛶ Fullscreen</button>
+        <a class="kiosk-btn" href="campus-map.html">🗺 Map</a>
+        <a class="kiosk-btn" href="index.html">⌂ Home</a>
+      </div>
+    </header>
+
+    <section class="kiosk-filters" aria-label="Building and floor filter">
+      <div class="kiosk-pill-group" id="kiosk-building-pills" role="group" aria-label="Buildings"></div>
+      <div class="kiosk-pill-group" id="kiosk-floor-pills" role="group" aria-label="Floors"></div>
+    </section>
+
+    <div class="kiosk-blackout-banner" id="kiosk-blackout-banner" hidden></div>
+
+    <section class="kiosk-kpis" id="kiosk-kpis" aria-label="Live occupancy summary">
+      <div class="kiosk-kpi kiosk-kpi--free"><span id="kpi-free">0</span><small>Free Now</small></div>
+      <div class="kiosk-kpi kiosk-kpi--class"><span id="kpi-in-class">0</span><small>In Class</small></div>
+      <div class="kiosk-kpi kiosk-kpi--reserved"><span id="kpi-reserved">0</span><small>Reserved</small></div>
+      <div class="kiosk-kpi kiosk-kpi--maint"><span id="kpi-maint">0</span><small>Maintenance</small></div>
+      <div class="kiosk-kpi kiosk-kpi--total"><span id="kpi-total">0</span><small>Total Spaces</small></div>
+    </section>
+
+    <main class="kiosk-room-grid" id="kiosk-room-grid" aria-live="polite">
+      <div class="kiosk-empty">Loading live campus space availability…</div>
+    </main>
+
+    <footer class="kiosk-ticker" aria-label="Campus announcements">
+      <span class="kiosk-ticker-badge">NOTICE BOARD</span>
+      <div class="kiosk-ticker-track" id="kiosk-announcements">Loading campus notices…</div>
+      <span class="kiosk-updated-at" id="kiosk-updated-at"></span>
+    </footer>
+  </div>
+</body>
+</html>

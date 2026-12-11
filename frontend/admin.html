@@ -56,6 +56,7 @@
       <!-- Dashboard Section -->
       <section class="dashboard" id="dashboard-section">
         <h1 class="section-title">Dashboard Overview</h1>
+        <div id="admin-storage-health-banner"></div>
         <div class="stats-grid" id="stats-grid" aria-live="polite" aria-busy="true">
           <p class="dashboard-state" role="status">Loading campus statistics…</p>
         </div>
@@ -237,19 +238,30 @@
             </div>
           </section>
           <section class="management-card">
-            <h2>Timetable view</h2>
-            <p>Switch between the full schedule and today's classes.</p>
-            <label class="management-field" for="view-mode">View
-              <select id="view-mode">
-                <option value="weekly">Weekly View</option>
-                <option value="daily">Today</option>
-              </select>
-            </label>
+            <h2>Timetable view &amp; grid filters</h2>
+            <p>Switch between list, visual weekly grid, and campus utilization heatmap.</p>
+            <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
+              <label class="management-field" for="view-mode">View Mode
+                <select id="view-mode">
+                  <option value="weekly">List (Weekly)</option>
+                  <option value="daily">List (Today)</option>
+                  <option value="grid">Visual Weekly Grid</option>
+                  <option value="heatmap">Utilization Heatmap</option>
+                </select>
+              </label>
+              <label class="management-field" for="timetable-grid-teacher">Filter Teacher
+                <select id="timetable-grid-teacher"><option value="">All Teachers</option></select>
+              </label>
+              <label class="management-field" for="timetable-grid-room">Filter Room
+                <select id="timetable-grid-room"><option value="">All Classrooms</option></select>
+              </label>
+            </div>
           </section>
         </div>
         <section class="management-card management-table-card">
           <h2>Class schedule</h2>
-          <div class="table-scroll">
+          <div id="timetable-visual-root" hidden></div>
+          <div class="table-scroll" id="timetable-list-wrap">
             <table class="timetable-grid" id="timetable-container">
               <thead>
                 <tr>
@@ -365,6 +377,7 @@
         <div class="admin-lab-actions" style="margin-bottom:1rem;">
           <button id="refresh-reports-btn" type="button" class="action-btn">Refresh Reports</button>
           <button id="export-reports-csv" type="button" class="button button--quiet">Download Classroom CSV</button>
+          <button id="print-reports-btn" type="button" class="button button--quiet">Print / Save PDF</button>
         </div>
         <div class="stats-grid" id="reports-stats-grid"></div>
         <div class="report-charts-grid">
@@ -375,6 +388,10 @@
           <div class="report-chart-card">
             <h3>Hourly Campus Demand (08:00–20:00)</h3>
             <div id="reports-hourly-chart"></div>
+          </div>
+          <div class="report-chart-card">
+            <h3>Booking &amp; Request Breakdown</h3>
+            <div id="reports-breakdown-chart"></div>
           </div>
         </div>
         <section class="management-card management-table-card" style="margin-bottom:1rem;">
@@ -521,6 +538,14 @@
             <p id="admin-password-status" role="status" aria-live="polite" style="margin-top:8px;"></p>
             <h2 style="margin-top:1.5rem;">Environment Diagnostics</h2>
             <div id="admin-diagnostics" style="display:grid;gap:10px;"></div>
+            <h2 style="margin-top:1.5rem;">Database Backup &amp; Restore</h2>
+            <p class="admin-lab-muted">Export a snapshot before redeploys or restore a saved JSON backup across all campus collections.</p>
+            <div class="admin-lab-actions" style="flex-wrap:wrap;margin-top:8px;">
+              <button type="button" id="admin-backup-export-btn" class="action-btn">Download JSON Backup</button>
+              <input type="file" id="admin-backup-restore-input" accept=".json,application/json" aria-label="Select backup JSON file" />
+              <button type="button" id="admin-backup-restore-btn" class="button button--quiet">Restore Selected Backup</button>
+            </div>
+            <p id="admin-backup-status" role="status" aria-live="polite" style="margin-top:8px;"></p>
           </section>
         </div>
       </section>
@@ -599,6 +624,13 @@
         <h1 class="section-title">Meet the Developer</h1>
         <p class="management-intro">Learn about the creator &amp; lead architect behind CampusSpace.</p>
         <div id="admin-developer-root"></div>
+        <section class="admin-lab-panel" style="margin-top:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <h2 style="margin:0;">Developer Feedback Inbox</h2>
+            <button type="button" id="admin-feedback-refresh-btn" class="button button--quiet">Refresh Inbox</button>
+          </div>
+          <div id="admin-feedback-inbox-root" style="display:grid;gap:10px;"></div>
+        </section>
       </section>
 
       <section class="placeholder" id="placeholder-section" hidden>
@@ -790,6 +822,7 @@
   <script src="admin-quick-create.js"></script>
   <script src="admin.js"></script>
   <script src="teachers.js"></script>
+  <script src="timetable-grid.js"></script>
   <script src="timetable.js"></script>
   <script src="classrooms-admin.js"></script>
   <script src="admin-extra.js"></script>

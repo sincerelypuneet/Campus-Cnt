@@ -254,6 +254,8 @@
     const reportsStatsGrid = document.getElementById('reports-stats-grid');
     const reportsBuildingChart = document.getElementById('reports-building-chart');
     const reportsHourlyChart = document.getElementById('reports-hourly-chart');
+    const reportsBreakdownChart = document.getElementById('reports-breakdown-chart');
+    const printReportsBtn = document.getElementById('print-reports-btn');
     const reportsTeacherBody = document.querySelector('#reports-teacher-table tbody');
     const reportsClassroomBody = document.querySelector('#reports-classroom-table tbody');
     const reportsLabBody = document.querySelector('#reports-lab-table tbody');
@@ -365,6 +367,25 @@
         emptyText: 'No hourly demand data available.',
       });
 
+      if (reportsBreakdownChart) {
+        const items = report.bookingStatusBreakdown || [];
+        const totalItems = Math.max(1, items.reduce((sum, i) => sum + Number(i.count || 0), 0));
+        reportsBreakdownChart.innerHTML = items.length
+          ? `<div style="display:grid;gap:10px;padding-top:4px;">${items.map((item) => {
+              const pct = Math.round((Number(item.count || 0) / totalItems) * 100);
+              return `<div style="display:grid;gap:4px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+                  <span>${escapeHtml(item.label)}</span>
+                  <span>${escapeHtml(item.count)} (${pct}%)</span>
+                </div>
+                <div style="height:8px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;">
+                  <div style="width:${pct}%;height:100%;border-radius:999px;background:${escapeHtml(item.color || '#1769aa')};"></div>
+                </div>
+              </div>`;
+            }).join('')}</div>`
+          : '<p class="admin-lab-muted">No booking activity recorded yet.</p>';
+      }
+
       if (reportsTeacherBody) {
         const list = report.teacherSummary || [];
         reportsTeacherBody.innerHTML = list.length
@@ -419,6 +440,7 @@
     }
 
     if (refreshReportsBtn) refreshReportsBtn.addEventListener('click', loadReports);
+    if (printReportsBtn) printReportsBtn.addEventListener('click', () => window.print());
     if (exportReportsBtn) {
       exportReportsBtn.addEventListener('click', () => {
         if (!lastReportData) return;
@@ -612,6 +634,26 @@
           settingsForm.elements.noShowGraceMinutes.value = s.reservations?.noShowGraceMinutes || 15;
         }
 
+        const storageWarningEl = document.getElementById('admin-storage-health-banner');
+        if (storageWarningEl && res.diagnostics?.storage) {
+          const st = res.diagnostics.storage;
+          if (!st.persistent) {
+            storageWarningEl.innerHTML = `
+              <div class="storage-warning-banner" role="alert">
+                <div>
+                  <strong>⚠ Ephemeral Storage Active (${escapeHtml(st.label || st.mode)})</strong>
+                  <div>Bookings and edits made on serverless /tmp will reset on cold starts unless <code>SUPABASE_URL</code> &amp; <code>SUPABASE_SERVICE_ROLE_KEY</code> are configured.</div>
+                </div>
+                <button type="button" class="action-btn" id="admin-jump-settings-btn">Open Storage Settings</button>
+              </div>`;
+            document.getElementById('admin-jump-settings-btn')?.addEventListener('click', () => {
+              document.querySelector('.nav-link[data-section="settings"]')?.click();
+            });
+          } else {
+            storageWarningEl.innerHTML = '';
+          }
+        }
+
         if (diagnosticsEl && res.diagnostics) {
           const d = res.diagnostics;
           diagnosticsEl.innerHTML = `
@@ -710,6 +752,57 @@
     document.getElementById('admin-enable-push-btn')?.addEventListener('click', async () => {
       const res = await window.CampusLive?.enableBrowserNotifications();
       setMessage(adminPasswordStatus, res?.granted ? 'Desktop alerts enabled!' : `Notification permission: ${res?.status || 'unavailable'}`, !res?.granted);
+    });
+
+    // Database JSON Backup Export & Restore
+    const backupExportBtn = document.getElementById('admin-backup-export-btn');
+    const backupRestoreInput = document.getElementById('admin-backup-restore-input');
+    const backupRestoreBtn = document.getElementById('admin-backup-restore-btn');
+    const backupStatusEl = document.getElementById('admin-backup-status');
+
+    backupExportBtn?.addEventListener('click', async () => {
+      backupExportBtn.disabled = true;
+      try {
+        const snapshot = await fetchJSON('/api/admin/backup/export');
+        const json = JSON.stringify(snapshot, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `campusspace-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        setMessage(backupStatusEl, 'Full database JSON backup downloaded.');
+      } catch (err) {
+        setMessage(backupStatusEl, err.message || 'Could not export backup.', true);
+      } finally {
+        backupExportBtn.disabled = false;
+      }
+    });
+
+    backupRestoreBtn?.addEventListener('click', async () => {
+      const file = backupRestoreInput?.files?.[0];
+      if (!file) {
+        setMessage(backupStatusEl, 'Select a saved CampusSpace backup .json file first.', true);
+        return;
+      }
+      if (!window.confirm(`Restore database collections from "${file.name}"? Existing data in included collections will be replaced.`)) return;
+      backupRestoreBtn.disabled = true;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const collections = parsed?.collections && typeof parsed.collections === 'object' ? parsed.collections : parsed;
+        const res = await fetchJSON('/api/admin/backup/restore', {
+          method: 'POST',
+          body: JSON.stringify({ collections }),
+        });
+        setMessage(backupStatusEl, res.message || 'Backup restored cleanly.');
+        window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'backup' } }));
+      } catch (err) {
+        setMessage(backupStatusEl, err.message || 'Could not restore JSON backup.', true);
+      } finally {
+        backupRestoreBtn.disabled = false;
+      }
     });
 
     // ---------- 5. Shared Parameterized Bulk CSV Import (Timetable, Teachers, Students) ----------
@@ -1116,11 +1209,71 @@
       downloadCsvRows(rows, 'campusspace-audit-logs.csv');
     });
 
+    const feedbackInboxRoot = document.getElementById('admin-feedback-inbox-root');
+    const feedbackRefreshBtn = document.getElementById('admin-feedback-refresh-btn');
+
+    async function loadAdminFeedbackInbox() {
+      if (!feedbackInboxRoot) return;
+      try {
+        const res = await fetchJSON('/api/admin/feedback');
+        const items = res.feedback || [];
+        feedbackInboxRoot.innerHTML = items.length
+          ? items.map((fb) => `
+            <article class="admin-maintenance-card">
+              <div class="admin-maintenance-info">
+                <strong>[${escapeHtml(String(fb.category || 'feature').toUpperCase())}] ${escapeHtml(fb.subject || 'Feedback')} · ${escapeHtml(fb.name || 'User')}</strong>
+                <small>${escapeHtml(fb.email || 'no email')} · ${escapeHtml(fb.role || 'visitor')} · ${escapeHtml(fb.createdAt ? new Date(fb.createdAt).toLocaleString() : '')}</small>
+                <p style="margin:6px 0 0;font-size:13px;">${escapeHtml(fb.message || '')}</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="status-badge ${fb.status === 'resolved' ? 'status-active' : fb.status === 'reviewed' ? 'status-scheduled' : 'status-cancelled'}">${escapeHtml(fb.status || 'new')}</span>
+                ${fb.status !== 'resolved' ? `<button type="button" class="action-btn" data-fb-status="resolved" data-fb-id="${escapeHtml(fb.id)}">Resolve</button>` : ''}
+                <button type="button" class="button button--quiet" data-fb-del="${escapeHtml(fb.id)}">Delete</button>
+              </div>
+            </article>`).join('')
+          : '<p class="admin-lab-muted">No developer feedback messages yet. Submissions from any portal appear here.</p>';
+      } catch (err) {
+        console.warn('Unable to load developer feedback inbox:', err);
+      }
+    }
+
+    feedbackRefreshBtn?.addEventListener('click', loadAdminFeedbackInbox);
+    feedbackInboxRoot?.addEventListener('click', async (event) => {
+      const statusBtn = event.target.closest('[data-fb-status]');
+      const delBtn = event.target.closest('[data-fb-del]');
+      if (statusBtn) {
+        statusBtn.disabled = true;
+        try {
+          await fetchJSON(`/api/admin/feedback/${encodeURIComponent(statusBtn.dataset.fbId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: statusBtn.dataset.fbStatus }),
+          });
+          await loadAdminFeedbackInbox();
+        } catch (_) {
+          statusBtn.disabled = false;
+        }
+        return;
+      }
+      if (delBtn) {
+        delBtn.disabled = true;
+        try {
+          await fetchJSON(`/api/admin/feedback/${encodeURIComponent(delBtn.dataset.fbDel)}`, { method: 'DELETE' });
+          await loadAdminFeedbackInbox();
+        } catch (_) {
+          delBtn.disabled = false;
+        }
+      }
+    });
+
     function renderAdminDeveloper() {
       const root = document.getElementById('admin-developer-root');
       if (root && typeof window.renderDeveloperProfile === 'function') {
-        window.renderDeveloperProfile(root, { portal: 'admin' });
+        window.renderDeveloperProfile(root, {
+          portal: 'admin',
+          onFeedbackSubmitted: loadAdminFeedbackInbox,
+        });
       }
+      loadAdminFeedbackInbox();
     }
 
     // Initial load & live sync
