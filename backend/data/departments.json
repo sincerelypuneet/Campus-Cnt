@@ -23,5 +23,12 @@
     "id": "654d51b2-978a-4fbd-96fc-aa66d7ae8910",
     "name": "Electronics",
     "code": "EL"
+  },
+  {
+    "id": "eab995e6-2744-45c8-a3ec-d6711547b0f4",
+    "name": "Swap Dept 1796965337523",
+    "code": "SW7523",
+    "active": true,
+    "createdAt": "2026-12-11T05:02:17.525Z"
   }
 ]
