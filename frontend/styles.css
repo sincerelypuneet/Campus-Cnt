@@ -19,9 +19,9 @@ body {
   line-height: 1.5;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 1.5rem 1rem;
+  padding: 3.75rem 1.25rem 2rem;
   position: relative;
   overflow-x: hidden;
 }
@@ -95,8 +95,9 @@ body {
   z-index: 1;
   max-width: 980px;
   width: 100%;
+  margin: auto;
   text-align: center;
-  padding: 2.6rem 2.2rem 2rem;
+  padding: 2.35rem 2.2rem 1.9rem;
   border-radius: 28px;
   border: 1px solid rgba(255, 255, 255, 0.85);
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(246, 250, 255, 0.66) 100%);
@@ -108,13 +109,21 @@ body {
   -webkit-backdrop-filter: blur(26px) saturate(180%);
 }
 
+.landing-page .hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
 /* Hero badge & logo lockup */
 .hero-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   padding: 0.42rem 0.95rem;
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.15rem;
   border-radius: 999px;
   border: 1px solid rgba(23, 105, 170, 0.22);
   background: rgba(255, 255, 255, 0.72);
@@ -208,17 +217,19 @@ body {
   font-size: 0.99rem;
   line-height: 1.62;
   max-width: 640px;
-  margin: 0 auto 1.6rem;
+  margin: 0 auto 1.45rem;
   color: #4b617a;
 }
 
 /* Campus highlights strip */
 .landing-metrics {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
+  width: 100%;
   gap: 0.75rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.8rem;
 }
 
 .metric-pill {
@@ -248,13 +259,16 @@ body {
 .role-selection {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 1.35rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.65rem;
 }
 
 .landing-page .role-card {
   position: relative;
   overflow: hidden;
+  width: 100%;
+  height: 100%;
   padding: 1.65rem 1.6rem 1.5rem;
   border-radius: 22px;
   border: 1px solid rgba(255, 255, 255, 0.88);
@@ -264,8 +278,8 @@ body {
     0 12px 30px rgba(18, 43, 73, 0.08);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: stretch;
+  justify-content: flex-start;
   text-align: left;
   text-decoration: none;
   min-height: 255px;
@@ -373,6 +387,7 @@ body {
 }
 
 .landing-page .role-card p {
+  flex: 1 1 auto;
   font-size: 0.91rem;
   line-height: 1.55;
   color: #50667f;
@@ -383,6 +398,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
+  margin-top: auto;
   margin-bottom: 1.15rem;
 }
 
@@ -429,12 +445,19 @@ body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: 0.65rem 1.4rem;
   padding-top: 1.15rem;
   border-top: 1px solid rgba(142, 174, 207, 0.3);
   color: #4f657e;
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+.landing-features span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 /* Dark theme adjustments */
@@ -527,11 +550,11 @@ body[data-theme="dark"].landing-page .landing-features {
 
 @media (max-width: 740px) {
   body.landing-page {
-    padding-top: 3.5rem;
+    padding: 3.6rem 1rem 1.5rem;
   }
 
   .landing-page .landing-container {
-    padding: 2rem 1.25rem 1.5rem;
+    padding: 1.85rem 1.25rem 1.45rem;
     border-radius: 22px;
   }
 
@@ -540,7 +563,7 @@ body[data-theme="dark"].landing-page .landing-features {
   }
 
   .landing-page .role-card {
-    min-height: 220px;
+    min-height: 0;
   }
 }
 

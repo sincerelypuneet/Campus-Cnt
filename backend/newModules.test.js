@@ -93,8 +93,24 @@ test('Settings API validates operating hours, diagnostics, and enforces student 
   });
   assert.equal(badRes.status, 400);
 
-  // Create classroom for booking tests
+  // Create an isolated student and classroom so quota assertions are independent of existing bookings
   const ts = Date.now();
+  const policyStudentEmail = `policy.student.${ts}@campusspace.local`;
+  const stuRes = await fetch(`${baseUrl}/api/admin/students`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({ fullName: 'Policy Student', email: policyStudentEmail, password: 'PolicyPass@1' }),
+  });
+  assert.equal(stuRes.status, 201);
+
+  const stuLogin = await fetch(`${baseUrl}/api/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: policyStudentEmail, password: 'PolicyPass@1' }),
+  });
+  assert.equal(stuLogin.status, 200);
+  const policyCookie = stuLogin.headers.get('set-cookie');
+
   const roomRes = await fetch(`${baseUrl}/api/admin/classrooms`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
@@ -103,48 +119,42 @@ test('Settings API validates operating hours, diagnostics, and enforces student 
   assert.equal(roomRes.status, 201);
   const room = await roomRes.json();
 
-  // Enable operating hours 09:00-17:00 and quota max 1
-  const saveRes = await fetch(`${baseUrl}/api/admin/settings`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
-    body: JSON.stringify({
-      operatingHours: { startTime: '09:00', endTime: '17:00', enforceOperatingHours: true },
-      reservations: { allowStudentClassrooms: true, allowStudentLabs: true, enforceBookingQuota: true, maxActiveBookingsPerStudent: 1 },
-    }),
-  });
-  assert.equal(saveRes.status, 200);
+  try {
+    // Enable operating hours 09:00-17:00 and quota max 1
+    const saveRes = await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        operatingHours: { startTime: '09:00', endTime: '17:00', enforceOperatingHours: true },
+        reservations: { allowStudentClassrooms: true, allowStudentLabs: true, enforceBookingQuota: true, maxActiveBookingsPerStudent: 1 },
+      }),
+    });
+    assert.equal(saveRes.status, 200);
 
-  const date = nextFutureDate(6);
-  const outsideHours = await fetch(`${baseUrl}/api/student/classroom-reservations`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
-    body: JSON.stringify({ classroomId: room.id, date, startTime: '07:00', endTime: '08:00' }),
-  });
-  assert.equal(outsideHours.status, 400);
+    const date = nextFutureDate(6);
+    const outsideHours = await fetch(`${baseUrl}/api/student/classroom-reservations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: policyCookie },
+      body: JSON.stringify({ classroomId: room.id, date, startTime: '07:00', endTime: '08:00' }),
+    });
+    assert.equal(outsideHours.status, 400);
 
-  const validBooking = await fetch(`${baseUrl}/api/student/classroom-reservations`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
-    body: JSON.stringify({ classroomId: room.id, date, startTime: '10:00', endTime: '11:00' }),
-  });
-  assert.equal(validBooking.status, 201);
+    const validBooking = await fetch(`${baseUrl}/api/student/classroom-reservations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: policyCookie },
+      body: JSON.stringify({ classroomId: room.id, date, startTime: '10:00', endTime: '11:00' }),
+    });
+    assert.equal(validBooking.status, 201);
 
-  const secondBooking = await fetch(`${baseUrl}/api/student/classroom-reservations`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
-    body: JSON.stringify({ classroomId: room.id, date, startTime: '12:00', endTime: '13:00' }),
-  });
-  assert.equal(secondBooking.status, 409);
-
-  // Reset policies for downstream tests
-  await fetch(`${baseUrl}/api/admin/settings`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
-    body: JSON.stringify({
-      operatingHours: { startTime: '08:00', endTime: '20:00', enforceOperatingHours: false },
-      reservations: { allowStudentClassrooms: true, allowStudentLabs: true, enforceBookingQuota: false, maxActiveBookingsPerStudent: 5 },
-    }),
-  });
+    const secondBooking = await fetch(`${baseUrl}/api/student/classroom-reservations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: policyCookie },
+      body: JSON.stringify({ classroomId: room.id, date, startTime: '12:00', endTime: '13:00' }),
+    });
+    assert.equal(secondBooking.status, 409);
+  } finally {
+    await db.write('settings.json', originalSettings);
+  }
 });
 
 test('Faculty Portal manages confirmed availability slots, timetable view, and notifications', async () => {

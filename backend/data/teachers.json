@@ -1,17 +1,1 @@
-[
-  {
-    "id": "1cc827df-b857-4eac-860f-401b8f1eb4f4",
-    "fullName": "Dr. Jane Quantum",
-    "email": "faculty.test.1796958654413@campusspace.local",
-    "contactNumber": "555-0199",
-    "departmentId": "dept-1",
-    "designation": "Associate Professor",
-    "subjectsTaught": [
-      "Quantum Physics"
-    ],
-    "assignedClassrooms": [],
-    "profileImage": null,
-    "active": true,
-    "createdAt": "2026-12-11T03:10:54.416Z"
-  }
-]
+[]

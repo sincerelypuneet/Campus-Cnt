@@ -91,6 +91,18 @@ test.after(async () => {
   if (testReservationId) await db.delete('classroom_reservations.json', testReservationId);
   if (testLpcBookingId) await db.delete('lab_bookings.json', testLpcBookingId);
   if (testHpcRequestId) await db.delete('lab_bookings.json', testHpcRequestId);
+  await db.mutate('lab_bookings.json', (records) => {
+    const kept = records.filter((b) => b && b.labId !== testLpcLabId && b.labId !== testHpcLabId);
+    if (kept.length === records.length) return { changed: false, value: 0 };
+    records.splice(0, records.length, ...kept);
+    return { changed: true, value: 1 };
+  });
+  await db.mutate('classroom_reservations.json', (records) => {
+    const kept = records.filter((r) => r && r.classroomId !== testClassroomId);
+    if (kept.length === records.length) return { changed: false, value: 0 };
+    records.splice(0, records.length, ...kept);
+    return { changed: true, value: 1 };
+  });
   if (testMaintenanceId) await db.delete('maintenance.json', testMaintenanceId);
 
   // Clean any timetable entry created for this teacher
