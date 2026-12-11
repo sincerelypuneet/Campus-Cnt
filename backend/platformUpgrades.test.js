@@ -387,3 +387,19 @@ test('Frontend upgrade modules (timetable-grid.js, smart-ask.js, developer-card.
     }
   }
 });
+
+test('icons.js defines SVG paths for every FontAwesome class used across frontend HTML pages', async () => {
+  const iconsSrc = await fs.readFile(path.join(__dirname, '..', 'frontend', 'icons.js'), 'utf8');
+  const htmlFiles = (await fs.readdir(path.join(__dirname, '..', 'frontend'))).filter((f) => f.endsWith('.html'));
+  const missing = [];
+  for (const file of htmlFiles) {
+    const html = await fs.readFile(path.join(__dirname, '..', 'frontend', file), 'utf8');
+    const matches = html.match(/fa-[a-z0-9-]+/g) || [];
+    for (const cls of matches) {
+      if (!iconsSrc.includes(`'${cls}'`) && !iconsSrc.includes(`"${cls}"`)) {
+        missing.push(`${file}:${cls}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});

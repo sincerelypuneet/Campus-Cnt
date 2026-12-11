@@ -1,5 +1,5 @@
 // frontend/sw.js — Lightweight PWA shell service worker
-const CACHE_NAME = 'campusspace-shell-v1';
+const CACHE_NAME = 'campusspace-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
