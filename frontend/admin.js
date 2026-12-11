@@ -242,4 +242,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadStats();
   window.addEventListener('campusspace:data-changed', loadStats);
+  if (typeof window.scheduleLiveClassCheck === 'function') {
+    window.scheduleLiveClassCheck(loadStats);
+  } else {
+    window.setInterval(() => {
+      if (!document.hidden) loadStats();
+    }, 5 * 60 * 1000);
+  }
 });

@@ -149,5 +149,19 @@
     "code": "BT",
     "active": true,
     "createdAt": "2026-12-11T09:33:53.265Z"
+  },
+  {
+    "id": "a55ac917-b912-4a53-96e0-c54ab833c6eb",
+    "name": "Swap Dept 1797001341522",
+    "code": "SW1522",
+    "active": true,
+    "createdAt": "2026-12-11T15:02:21.524Z"
+  },
+  {
+    "id": "eebb8d01-9309-4f4e-b490-e18dacca1c20",
+    "name": "Swap Dept 1797002371615",
+    "code": "SW1615",
+    "active": true,
+    "createdAt": "2026-12-11T15:19:31.618Z"
   }
 ]

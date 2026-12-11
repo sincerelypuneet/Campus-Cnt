@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "38b0d446-bbed-4bef-a0e4-30abffcf7a49",
+    "teacherId": "a8b0d817-5f1b-4449-b9f4-f533ed4a41c8",
+    "date": "2026-12-18",
+    "day": "Friday",
+    "startTime": "14:00",
+    "endTime": "15:00",
+    "status": "available",
+    "confirmed": true,
+    "location": "Cabin 12",
+    "note": "",
+    "active": false,
+    "createdAt": "2026-12-11T15:19:48.730Z",
+    "deletedAt": "2026-12-11T15:19:48.750Z"
+  }
+]

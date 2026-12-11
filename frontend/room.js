@@ -57,7 +57,7 @@
       const badge = badgeMeta(payload.currentStatus);
       badgeEl.className = badge.cls;
       badgeEl.textContent = badge.text;
-      detailEl.textContent = `${payload.currentDetail || ''} · Checked at ${payload.checkedAt || ''}`;
+      detailEl.textContent = `${payload.currentDetail || ''} · Checked at ${payload.checkedAt || ''} · Auto-checks every 5 min`;
 
       const chips = [
         r.roomNumber ? `Room: ${r.roomNumber}` : '',
@@ -182,4 +182,16 @@
   });
 
   loadRoomStatus();
+  if (window.CampusLive?.subscribe) {
+    window.CampusLive.subscribe('floor-status', () => {
+      if (!document.hidden) loadRoomStatus();
+    });
+  }
+  if (typeof window.scheduleLiveClassCheck === 'function') {
+    window.scheduleLiveClassCheck(loadRoomStatus);
+  } else {
+    setInterval(() => {
+      if (!document.hidden) loadRoomStatus();
+    }, 5 * 60 * 1000);
+  }
 })();

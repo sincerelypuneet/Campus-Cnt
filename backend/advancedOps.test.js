@@ -211,9 +211,21 @@ test('Real-time SSE /api/events requires auth and delivers live notification fra
 });
 
 test('Facility Issue Ticketing creates issues and schedules maintenance directly from ticket', async () => {
-  const classrooms = await db.read('classrooms.json');
-  const room = classrooms.find((c) => c && c.active !== false);
-  assert.ok(room);
+  const roomRes = await fetch(`${baseUrl}/api/admin/classrooms`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({
+      roomNumber: `ISS-${Date.now()}`,
+      building: 'Main Building',
+      floorNumber: 1,
+      seatingCapacity: 60,
+      roomType: 'Classroom',
+      facilities: ['Projector'],
+    }),
+  });
+  assert.equal(roomRes.status, 201);
+  const room = await roomRes.json();
+  assert.ok(room?.id);
 
   const issueRes = await fetch(`${baseUrl}/api/issues`, {
     method: 'POST',

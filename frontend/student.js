@@ -24,6 +24,7 @@
   let searchTerm = '';
   let toastTimer;
   let otpLogin = null;
+  let lastLiveCheckAt = '';
   const masterTimetableState = { classFilter: '', teacherId: '', classroomId: '', mode: 'grid' };
   const teacherSlotsState = { teacherId: '', loading: false, slots: [], error: '' };
 
@@ -570,7 +571,9 @@
     );
 
     const listBody = sortedList.length
-      ? sortedList.map((e) => `<div class="timetable-item">
+      ? sortedList.map((e) => {
+          const live = typeof window.getLiveClassSlotStatus === 'function' ? window.getLiveClassSlotStatus(e) : null;
+          return `<div class="timetable-item">
           <div>
             <strong>${escapeHtml(e.day)} · ${escapeHtml(e.subjectName || 'Class')}${e.subjectCode && e.subjectCode !== e.subjectName ? ` (${escapeHtml(e.subjectCode)})` : ''}</strong>
             <small>${escapeHtml([
@@ -579,13 +582,17 @@
               [e.building, e.classroomNumber].filter(Boolean).join(' · '),
             ].filter(Boolean).join(' · '))}</small>
           </div>
-          <span class="timetable-time">${escapeHtml(e.startTime)}–${escapeHtml(e.endTime)}</span>
-        </div>`).join('')
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${live?.status === 'in_class' ? '<span class="status status--busy">In Class Now</span>' : ''}
+            <span class="timetable-time">${escapeHtml(e.startTime)}–${escapeHtml(e.endTime)}</span>
+          </div>
+        </div>`;
+        }).join('')
       : emptyState('No matching classes', 'Try clearing one of the filters to see more scheduled slots.');
 
     return `${pageHeading(
       'Master Timetable',
-      'Centre for Artificial Intelligence · Session: July–Dec. 2026 (W.E.F 28.07.2026)',
+      `Centre for Artificial Intelligence · Session: July–Dec. 2026 (W.E.F 28.07.2026)${lastLiveCheckAt ? ` · Live check at ${lastLiveCheckAt} (every 5 min)` : ' · Live status checked every 5 min'}`,
       filtered.length ? '<button type="button" class="button button--quiet" data-export-master-tt>Export .ics</button>' : ''
     )}
       <section class="panel" style="margin-bottom:20px;">
@@ -806,6 +813,7 @@
   async function loadDashboard() {
     try {
       data = await requestJson('/api/student/dashboard');
+      lastLiveCheckAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       loginScreen.hidden = true;
       appShell.hidden = false;
       render();
@@ -817,6 +825,19 @@
         console.error('Unable to load student dashboard:', error);
       }
     }
+  }
+
+  async function refreshStudentLiveStatus() {
+    if (!data || appShell.hidden) return;
+    try {
+      const fresh = await requestJson('/api/student/dashboard');
+      data = fresh;
+      lastLiveCheckAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const editingControl = document.activeElement?.closest('#page-content input, #page-content select, #page-content textarea');
+      if (!editingControl && ['dashboard', 'classrooms', 'availability', 'timetable'].includes(activeView)) {
+        render();
+      }
+    } catch (_) {}
   }
 
   async function completeStudentLogin(result) {
@@ -1404,4 +1425,13 @@
   document.getElementById('backdrop').addEventListener('click', closeMenu);
 
   loadDashboard();
+  if (typeof window.scheduleLiveClassCheck === 'function') {
+    window.scheduleLiveClassCheck(refreshStudentLiveStatus, {
+      shouldRun: () => Boolean(data) && !appShell.hidden,
+    });
+  } else {
+    window.setInterval(() => {
+      if (!document.hidden && data && !appShell.hidden) refreshStudentLiveStatus();
+    }, 5 * 60 * 1000);
+  }
 })();

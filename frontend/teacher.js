@@ -101,12 +101,17 @@
       .filter(Boolean)
       .join(' · ');
     const locateHref = mapHref(entry.building, entry.floor, roomLabel, entry.classroomId);
+    const live = typeof window.getLiveClassSlotStatus === 'function' ? window.getLiveClassSlotStatus(entry) : null;
+    const statusBadge = live
+      ? `<span class="status ${live.status === 'in_class' ? 'status--busy' : live.status === 'upcoming' ? '' : 'status--neutral'}">${escapeHtml(live.label)}</span>`
+      : '';
     return `<div class="timetable-item">
       <div>
         <strong>${escapeHtml(entry.subjectName || 'Class')}${entry.subjectCode ? ` (${escapeHtml(entry.subjectCode)})` : ''}</strong>
         <small>${escapeHtml(meta)}</small>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        ${statusBadge}
         <span class="timetable-time">${escapeHtml(entry.startTime)}–${escapeHtml(entry.endTime)}</span>
         ${entry.classroomId ? `<a class="text-button" href="room.html?id=${encodeURIComponent(entry.classroomId)}">Room status</a>` : ''}
         <a class="text-button" href="${escapeHtml(locateHref)}">Map</a>
@@ -717,5 +722,25 @@
     }
   });
 
+  async function refreshTeacherLiveStatus() {
+    if (!data) return;
+    try {
+      data = await requestJson('/api/teacher/dashboard');
+      const editingControl = document.activeElement?.closest('#page-content input, #page-content select, #page-content textarea');
+      if (!editingControl && ['dashboard', 'timetable'].includes(activeView)) {
+        render();
+      }
+    } catch (_) {}
+  }
+
   loadDashboard();
+  if (typeof window.scheduleLiveClassCheck === 'function') {
+    window.scheduleLiveClassCheck(refreshTeacherLiveStatus, {
+      shouldRun: () => Boolean(data),
+    });
+  } else {
+    window.setInterval(() => {
+      if (!document.hidden && data) refreshTeacherLiveStatus();
+    }, 5 * 60 * 1000);
+  }
 })();
