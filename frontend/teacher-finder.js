@@ -110,6 +110,40 @@
     profileSection.hidden = false;
     profileSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     document.getElementById('availability-result').innerHTML = '';
+    loadTeacherSlots(teacher.id);
+  }
+
+  async function loadTeacherSlots(teacherId) {
+    const slotsWrap = document.getElementById('published-slots-list');
+    const feedbackEl = document.getElementById('appointment-feedback');
+    const apptForm = document.getElementById('book-appointment-form');
+    if (feedbackEl) {
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'message';
+    }
+    if (!slotsWrap) return;
+    slotsWrap.innerHTML = '<span class="muted">Loading published office hours...</span>';
+    try {
+      const payload = await requestJson(`/api/student/faculty/${encodeURIComponent(teacherId)}/slots`);
+      const slots = Array.isArray(payload.slots) ? payload.slots : [];
+      if (!slots.length) {
+        slotsWrap.innerHTML = '<div class="empty-state"><strong>No office hours published yet</strong>Ask the faculty member to publish consultation slots before booking.</div>';
+        return;
+      }
+      slotsWrap.innerHTML = slots.map((s) => `
+        <button type="button" class="free-period" data-slot-id="${escapeHtml(s.id)}" data-slot-date="${escapeHtml(s.date)}" data-slot-start="${escapeHtml(s.startTime)}" data-slot-end="${escapeHtml(s.endTime)}" style="cursor:pointer;">
+          ✓ ${escapeHtml(s.date)} · ${escapeHtml(s.startTime)}–${escapeHtml(s.endTime)}${s.location ? ` · ${escapeHtml(s.location)}` : ''} (Click to fill)
+        </button>`).join('');
+      const first = slots[0];
+      if (apptForm && first) {
+        apptForm.elements.availabilityId.value = first.id;
+        apptForm.elements.date.value = first.date;
+        apptForm.elements.startTime.value = first.startTime;
+        apptForm.elements.endTime.value = first.endTime;
+      }
+    } catch (error) {
+      slotsWrap.innerHTML = `<span class="message--error">${escapeHtml(error.message || 'Sign in as a student to view office-hour booking slots.')}</span>`;
+    }
   }
 
   async function loadOptions() {
@@ -213,6 +247,65 @@
     } finally {
       button.disabled = false;
     }
+  });
+
+  const apptForm = document.getElementById('book-appointment-form');
+  const slotsContainer = document.getElementById('published-slots-list');
+  const apptFeedback = document.getElementById('appointment-feedback');
+
+  slotsContainer?.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-slot-id]');
+    if (!btn || !apptForm) return;
+    apptForm.elements.availabilityId.value = btn.dataset.slotId || '';
+    apptForm.elements.date.value = btn.dataset.slotDate || '';
+    apptForm.elements.startTime.value = btn.dataset.slotStart || '';
+    apptForm.elements.endTime.value = btn.dataset.slotEnd || '';
+    apptForm.elements.purpose.focus();
+  });
+
+  apptForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!selectedTeacher) return;
+    const submitBtn = apptForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    if (apptFeedback) {
+      apptFeedback.textContent = '';
+      apptFeedback.className = 'message';
+    }
+    try {
+      const values = Object.fromEntries(new FormData(apptForm));
+      values.teacherId = selectedTeacher.teacher.id;
+      const res = await requestJson('/api/student/appointments', {
+        method: 'POST',
+        body: JSON.stringify(values),
+      });
+      apptForm.elements.purpose.value = '';
+      if (apptFeedback) {
+        apptFeedback.textContent = res.message || 'Consultation request submitted!';
+        apptFeedback.className = 'message is-success';
+      }
+    } catch (error) {
+      if (apptFeedback) {
+        apptFeedback.textContent = error.message || 'Could not request appointment.';
+        apptFeedback.className = 'message message--error';
+      }
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('export-teacher-timetable')?.addEventListener('click', () => {
+    if (!selectedTeacher || !Array.isArray(selectedTeacher.weeklyTimetable) || !selectedTeacher.weeklyTimetable.length) {
+      return;
+    }
+    const entries = selectedTeacher.weeklyTimetable.map((e) => ({
+      ...e,
+      teacherName: selectedTeacher.teacher.fullName,
+    }));
+    window.CampusCalendar?.downloadWeeklyTimetable(
+      entries,
+      `${(selectedTeacher.teacher.fullName || 'faculty').toLowerCase().replace(/\s+/g, '-')}-timetable.ics`
+    );
   });
 
   (async () => {

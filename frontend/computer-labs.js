@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <strong>${escapeHtml(item.labName || 'Computer laboratory')} · ${escapeHtml(item.category || 'Lab')}</strong>
         <small>${escapeHtml(item.date)} · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}${item.computerName ? ` · ${escapeHtml(item.computerName)}` : ''}</small>
         ${item.purpose ? `<p>${escapeHtml(item.purpose)}</p>` : ''}
-      </div><div style="display:flex;gap:8px;align-items:center;"><span class="state ${statusClass}">${escapeHtml(label)}</span>${canCancel ? `<button type="button" class="button button--quiet" data-cancel-booking="${escapeHtml(item.id)}">Cancel</button>` : ''}</div></article>`;
+      </div><div style="display:flex;gap:8px;align-items:center;"><span class="state ${statusClass}">${escapeHtml(label)}</span>${status !== 'cancelled' && status !== 'rejected' ? `<button type="button" class="text-button" data-ics-lab-booking="${escapeHtml(item.id)}" data-ics-title="${escapeHtml(item.labName || 'Computer Lab')}" data-ics-location="${escapeHtml([item.labName, item.computerName].filter(Boolean).join(' · '))}" data-ics-date="${escapeHtml(item.date)}" data-ics-start="${escapeHtml(item.startTime)}" data-ics-end="${escapeHtml(item.endTime)}">.ics</button>` : ''}${canCancel ? `<button type="button" class="button button--quiet" data-cancel-booking="${escapeHtml(item.id)}">Cancel</button>` : ''}</div></article>`;
     }).join('') || '<div class="empty-state">You have no bookings or requests yet.</div>';
   }
 
@@ -203,6 +203,18 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   requestList.addEventListener('click', async (event) => {
+    const icsBtn = event.target.closest('[data-ics-lab-booking]');
+    if (icsBtn) {
+      window.CampusCalendar?.downloadEvent({
+        uid: `lab-${icsBtn.dataset.icsLabBooking}@campusspace`,
+        title: `Lab Slot: ${icsBtn.dataset.icsTitle || 'Computer Lab'}`,
+        location: icsBtn.dataset.icsLocation || '',
+        date: icsBtn.dataset.icsDate || '',
+        startTime: icsBtn.dataset.icsStart || '',
+        endTime: icsBtn.dataset.icsEnd || '',
+      }, `lab-${icsBtn.dataset.icsDate || 'slot'}.ics`);
+      return;
+    }
     const cancelBtn = event.target.closest('[data-cancel-booking]');
     if (!cancelBtn) return;
     if (!window.confirm('Cancel this computer lab booking/request?')) return;

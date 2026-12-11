@@ -28,12 +28,48 @@
       el.textContent = text;
     }
 
-    // ---------- 1. Add Student Modal ----------
+    // ---------- 1. Student Management Directory & Add/Edit Modal ----------
     const addStudentBtn = document.getElementById('add-student');
+    const openAddStudentBtn = document.getElementById('open-add-student-btn');
     const studentModal = document.getElementById('student-modal');
+    const studentModalTitle = document.getElementById('student-modal-title');
     const studentModalClose = document.getElementById('student-modal-close');
     const studentForm = document.getElementById('student-form');
+    const studentPasswordLabel = document.getElementById('student-password-label');
     const studentModalMsg = document.getElementById('student-modal-message');
+
+    const studentTableBody = document.querySelector('#student-table tbody');
+    const studentCountBadge = document.getElementById('student-count-badge');
+    const studentSearchInput = document.getElementById('student-search-input');
+    const studentStatusFilter = document.getElementById('student-status-filter');
+    const studentSearchBtn = document.getElementById('student-search-btn');
+    const studentDirectoryStatus = document.getElementById('student-directory-status');
+    let studentsList = [];
+
+    function openStudentModal(existingStudent = null) {
+      if (!studentModal || !studentForm) return;
+      studentForm.reset();
+      if (studentModalMsg) {
+        studentModalMsg.className = 'inline-add-error admin-lab-wide';
+        studentModalMsg.textContent = '';
+      }
+      const isEdit = Boolean(existingStudent?.id);
+      if (studentModalTitle) studentModalTitle.textContent = isEdit ? 'Edit Student' : 'Add Student';
+      studentForm.elements.id.value = existingStudent?.id || '';
+      studentForm.elements.fullName.value = existingStudent?.fullName || '';
+      studentForm.elements.email.value = existingStudent?.email || '';
+      studentForm.elements.studentId.value = existingStudent?.studentId || '';
+      studentForm.elements.department.value = existingStudent?.department || '';
+      studentForm.elements.program.value = existingStudent?.program || '';
+      studentForm.elements.semester.value = existingStudent?.semester || '';
+      studentForm.elements.section.value = existingStudent?.section || '';
+      if (studentForm.elements.phone) studentForm.elements.phone.value = existingStudent?.phone || '';
+      if (studentPasswordLabel) studentPasswordLabel.hidden = isEdit;
+      studentForm.elements.password.disabled = isEdit;
+
+      studentModal.style.display = 'flex';
+      studentModal.setAttribute('aria-hidden', 'false');
+    }
 
     function closeStudentModal() {
       if (!studentModal) return;
@@ -41,18 +77,65 @@
       studentModal.setAttribute('aria-hidden', 'true');
     }
 
-    if (addStudentBtn && studentModal && studentForm) {
-      addStudentBtn.addEventListener('click', () => {
-        studentForm.reset();
-        if (studentModalMsg) {
-          studentModalMsg.className = 'inline-add-error admin-lab-wide';
-          studentModalMsg.textContent = '';
+    function renderStudentsDirectory() {
+      if (!studentTableBody) return;
+      const query = String(studentSearchInput?.value || '').trim().toLowerCase();
+      const statusMode = studentStatusFilter?.value || 'active';
+
+      const filtered = studentsList.filter((s) => {
+        const isActive = s.active !== false;
+        if (statusMode === 'active' && !isActive) return false;
+        if (statusMode === 'inactive' && isActive) return false;
+        if (query) {
+          const hay = [s.fullName, s.email, s.studentId, s.department, s.program, s.semester]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(query)) return false;
         }
-        studentModal.style.display = 'flex';
-        studentModal.setAttribute('aria-hidden', 'false');
+        return true;
       });
 
-      if (studentModalClose) studentModalClose.addEventListener('click', closeStudentModal);
+      if (studentCountBadge) {
+        studentCountBadge.textContent = `${filtered.length} student${filtered.length === 1 ? '' : 's'}`;
+      }
+
+      studentTableBody.innerHTML = filtered.length
+        ? filtered.map((s) => {
+            const isActive = s.active !== false;
+            const programLabel = [s.program, s.semester, s.section ? `Sec ${s.section}` : ''].filter(Boolean).join(' · ');
+            return `<tr>
+              <td>${escapeHtml(s.fullName || 'Student')}</td>
+              <td>${escapeHtml(s.email || '—')}</td>
+              <td>${escapeHtml(s.studentId || '—')}</td>
+              <td>${escapeHtml(s.department || '—')}</td>
+              <td>${escapeHtml(programLabel || '—')}</td>
+              <td><span class="status ${isActive ? 'status-active' : 'status-inactive'}">${isActive ? 'Active' : 'Inactive'}</span></td>
+              <td class="classroom-actions">
+                <button type="button" class="edit-btn" data-edit-student="${escapeHtml(s.id)}">Edit</button>
+                ${isActive
+                  ? `<button type="button" class="delete-btn" data-deactivate-student="${escapeHtml(s.id)}">Deactivate</button>`
+                  : `<button type="button" class="edit-btn" data-restore-student="${escapeHtml(s.id)}">Restore</button>`}
+              </td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="7">No students match the current filter.</td></tr>';
+    }
+
+    async function loadStudentsDirectory() {
+      if (!studentTableBody) return;
+      try {
+        const rows = await fetchJSON('/api/admin/students');
+        studentsList = Array.isArray(rows) ? rows : [];
+        renderStudentsDirectory();
+      } catch (err) {
+        if (studentDirectoryStatus) setMessage(studentDirectoryStatus, err.message || 'Could not load students.', true);
+      }
+    }
+
+    if (studentModal && studentForm) {
+      addStudentBtn?.addEventListener('click', () => openStudentModal(null));
+      openAddStudentBtn?.addEventListener('click', () => openStudentModal(null));
+      studentModalClose?.addEventListener('click', closeStudentModal);
       studentModal.addEventListener('click', (event) => {
         if (event.target === studentModal) closeStudentModal();
       });
@@ -61,23 +144,31 @@
         event.preventDefault();
         const submit = studentForm.querySelector('button[type="submit"]');
         const values = Object.fromEntries(new FormData(studentForm));
+        const editingId = String(values.id || '').trim();
+        delete values.id;
+        if (editingId) delete values.password;
+
         submit.disabled = true;
         if (studentModalMsg) studentModalMsg.textContent = '';
         try {
-          const created = await fetchJSON('/api/admin/students', {
-            method: 'POST',
+          const url = editingId ? `/api/admin/students/${encodeURIComponent(editingId)}` : '/api/admin/students';
+          const method = editingId ? 'PUT' : 'POST';
+          const result = await fetchJSON(url, {
+            method,
             body: JSON.stringify(values),
           });
           closeStudentModal();
-          const dashboardList = document.getElementById('dashboard-feedback');
-          if (dashboardList) {
-            setMessage(dashboardList, `Student "${created.student?.fullName || values.fullName}" added.`);
-          }
-          window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'student', record: created.student } }));
+          const msgText = editingId
+            ? `Student "${result.student?.fullName || values.fullName}" updated.`
+            : `Student "${result.student?.fullName || values.fullName}" added.`;
+          setMessage(document.getElementById('dashboard-feedback'), msgText);
+          setMessage(studentDirectoryStatus, msgText);
+          await loadStudentsDirectory();
+          window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'student', record: result.student } }));
         } catch (err) {
           if (studentModalMsg) {
             studentModalMsg.className = 'inline-add-error admin-lab-wide';
-            studentModalMsg.textContent = err.message || 'Could not add student.';
+            studentModalMsg.textContent = err.message || 'Could not save student.';
           }
         } finally {
           submit.disabled = false;
@@ -85,14 +176,116 @@
       });
     }
 
+    studentSearchBtn?.addEventListener('click', renderStudentsDirectory);
+    studentSearchInput?.addEventListener('input', renderStudentsDirectory);
+    studentStatusFilter?.addEventListener('change', renderStudentsDirectory);
+
+    studentTableBody?.addEventListener('click', async (event) => {
+      const editBtn = event.target.closest('[data-edit-student]');
+      if (editBtn) {
+        const stu = studentsList.find((s) => s.id === editBtn.dataset.editStudent);
+        if (stu) openStudentModal(stu);
+        return;
+      }
+
+      const deactBtn = event.target.closest('[data-deactivate-student]');
+      if (deactBtn) {
+        if (!window.confirm('Deactivate this student account?')) return;
+        deactBtn.disabled = true;
+        try {
+          await fetchJSON(`/api/admin/students/${encodeURIComponent(deactBtn.dataset.deactivateStudent)}`, { method: 'DELETE' });
+          setMessage(studentDirectoryStatus, 'Student account deactivated.');
+          await loadStudentsDirectory();
+          window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'student' } }));
+        } catch (err) {
+          setMessage(studentDirectoryStatus, err.message || 'Could not deactivate student.', true);
+          deactBtn.disabled = false;
+        }
+        return;
+      }
+
+      const restoreBtn = event.target.closest('[data-restore-student]');
+      if (restoreBtn) {
+        restoreBtn.disabled = true;
+        try {
+          await fetchJSON(`/api/admin/students/${encodeURIComponent(restoreBtn.dataset.restoreStudent)}`, {
+            method: 'PUT',
+            body: JSON.stringify({ active: true }),
+          });
+          setMessage(studentDirectoryStatus, 'Student account restored.');
+          await loadStudentsDirectory();
+          window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'student' } }));
+        } catch (err) {
+          setMessage(studentDirectoryStatus, err.message || 'Could not restore student.', true);
+          restoreBtn.disabled = false;
+        }
+      }
+    });
+
     // ---------- 2. Reports & Utilization ----------
     const reportsStatsGrid = document.getElementById('reports-stats-grid');
+    const reportsBuildingChart = document.getElementById('reports-building-chart');
+    const reportsHourlyChart = document.getElementById('reports-hourly-chart');
     const reportsTeacherBody = document.querySelector('#reports-teacher-table tbody');
     const reportsClassroomBody = document.querySelector('#reports-classroom-table tbody');
     const reportsLabBody = document.querySelector('#reports-lab-table tbody');
     const exportReportsBtn = document.getElementById('export-reports-csv');
     const refreshReportsBtn = document.getElementById('refresh-reports-btn');
     let lastReportData = null;
+
+    function renderStackedColumnSvg(container, rows, { labelKey, series, emptyText = 'No chart data available.' }) {
+      if (!container) return;
+      if (!Array.isArray(rows) || !rows.length) {
+        container.innerHTML = `<p class="admin-lab-muted">${escapeHtml(emptyText)}</p>`;
+        return;
+      }
+      const width = 560;
+      const height = 210;
+      const padLeft = 34;
+      const padRight = 14;
+      const padTop = 22;
+      const padBottom = 40;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const totals = rows.map((row) => series.reduce((sum, s) => sum + Number(row[s.key] || 0), 0));
+      const maxVal = Math.max(1, ...totals);
+      const slotW = plotW / rows.length;
+      const barW = Math.min(34, Math.max(12, slotW * 0.56));
+
+      const barsSvg = rows.map((row, idx) => {
+        const total = totals[idx];
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        let currentBottomY = padTop + plotH;
+        const segments = series.map((s) => {
+          const val = Number(row[s.key] || 0);
+          const segH = (val / maxVal) * plotH;
+          const y = currentBottomY - segH;
+          currentBottomY = y;
+          return segH > 0
+            ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${segH.toFixed(1)}" rx="3" fill="${s.color}"><title>${escapeHtml(row[labelKey])}: ${s.label} = ${val}</title></rect>`
+            : '';
+        }).join('');
+
+        const rawLabel = String(row[labelKey] || '');
+        const shortLabel = rawLabel.length > 10 ? `${rawLabel.slice(0, 9)}…` : rawLabel;
+        const labelX = padLeft + idx * slotW + slotW / 2;
+        return `${segments}
+          <text x="${labelX.toFixed(1)}" y="${Math.max(12, currentBottomY - 5).toFixed(1)}" text-anchor="middle" class="report-svg-value">${total}</text>
+          <text x="${labelX.toFixed(1)}" y="${height - 14}" text-anchor="middle" class="report-svg-label">${escapeHtml(shortLabel)}</text>`;
+      }).join('');
+
+      const legend = series.map((s) =>
+        `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;"><span style="width:10px;height:10px;border-radius:2px;background:${s.color};display:inline-block;"></span>${escapeHtml(s.label)}</span>`
+      ).join('');
+
+      container.innerHTML = `
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px;">${legend}</div>
+        <svg class="report-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Analytics bar chart">
+          <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="currentColor" stroke-opacity="0.18" />
+          ${barsSvg}
+        </svg>`;
+    }
 
     function renderReports(report) {
       lastReportData = report;
@@ -104,6 +297,8 @@
           ['Pending HPC Requests', report.totals.pendingHpcRequests],
           ['Scheduled Classes', report.totals.scheduledClasses],
           ['Active Maintenance', report.totals.activeMaintenance],
+          ['Active Students', report.totals.activeStudents],
+          ['Office Appointments', report.totals.totalAppointments],
         ];
         reportsStatsGrid.replaceChildren(...cards.map(([label, val]) => {
           const card = document.createElement('div');
@@ -118,6 +313,29 @@
           return card;
         }));
       }
+
+      const buildingRows = (report.buildingUtilization || []).map((b) => ({
+        building: b.building,
+        scheduledClasses: b.scheduledClasses || 0,
+        bookings: (b.reservations || 0) + (b.labBookings || 0),
+      }));
+      renderStackedColumnSvg(reportsBuildingChart, buildingRows, {
+        labelKey: 'building',
+        series: [
+          { key: 'scheduledClasses', label: 'Classes', color: '#1769aa' },
+          { key: 'bookings', label: 'Bookings', color: '#0d9488' },
+        ],
+        emptyText: 'No building activity recorded yet.',
+      });
+
+      renderStackedColumnSvg(reportsHourlyChart, report.hourlyDemand || [], {
+        labelKey: 'label',
+        series: [
+          { key: 'scheduledClasses', label: 'Classes', color: '#2563eb' },
+          { key: 'bookings', label: 'Bookings', color: '#f59e0b' },
+        ],
+        emptyText: 'No hourly demand data available.',
+      });
 
       if (reportsTeacherBody) {
         const list = report.teacherSummary || [];
@@ -449,9 +667,13 @@
       });
     }
 
-    // ---------- 5. Bulk Timetable CSV Import ----------
-    const importOpenBtn = document.getElementById('timetable-import-btn');
+    // ---------- 5. Shared Parameterized Bulk CSV Import (Timetable, Teachers, Students) ----------
+    const timetableImportBtn = document.getElementById('timetable-import-btn');
+    const teacherImportBtn = document.getElementById('teacher-import-btn');
+    const studentImportBtn = document.getElementById('student-import-btn');
     const importModal = document.getElementById('timetable-import-modal');
+    const importTitleEl = document.getElementById('timetable-import-title');
+    const importHintEl = document.getElementById('timetable-import-hint');
     const importCloseBtn = document.getElementById('timetable-import-close');
     const importFile = document.getElementById('timetable-csv-file');
     const importTextarea = document.getElementById('timetable-csv-text');
@@ -461,20 +683,78 @@
     const importSummaryEl = document.getElementById('timetable-import-summary');
     const importResultsEl = document.getElementById('timetable-import-results');
 
+    const CSV_IMPORT_CONFIGS = {
+      timetable: {
+        title: 'Bulk Import Timetable CSV',
+        hint: 'Columns: teacherEmail,subjectName,subjectCode,department,classOrSemester,section,day,startTime,endTime,building,floor,roomNumber. Preview checks teacher and classroom conflicts.',
+        placeholder: 'teacherEmail,subjectName,subjectCode,department,classOrSemester,section,day,startTime,endTime,building,floor,roomNumber',
+        endpoint: '/api/admin/timetable/import',
+        sampleName: 'timetable-sample.csv',
+        sampleRows: [
+          'teacherEmail,subjectName,subjectCode,department,classOrSemester,section,day,startTime,endTime,building,floor,roomNumber',
+          'teacher@college.edu,Data Structures,CS201,Computer Science,Semester 3,A,Monday,09:00,10:00,Main Building,1,J107',
+        ].join('\n'),
+        eventType: 'timetable',
+        entityLabel: 'timetable entry(ies)',
+      },
+      teachers: {
+        title: 'Bulk Import Teachers CSV',
+        hint: 'Columns: fullName,email,department,employeeId,designation,phone,subjectsTaught,officeLocation,password (use ; between subjects).',
+        placeholder: 'fullName,email,department,employeeId,designation,phone,subjectsTaught,officeLocation,password',
+        endpoint: '/api/admin/teachers/import',
+        sampleName: 'teachers-sample.csv',
+        sampleRows: [
+          'fullName,email,department,employeeId,designation,phone,subjectsTaught,officeLocation,password',
+          'Dr. Ananya Sharma,ananya@mitsgwalior.in,Computer Science,FAC101,Associate Professor,9876543210,Algorithms;Data Structures,Cabin 204,Teacher@123',
+        ].join('\n'),
+        eventType: 'teacher',
+        entityLabel: 'teacher account(s)',
+      },
+      students: {
+        title: 'Bulk Import Students CSV',
+        hint: 'Columns: fullName,email,studentId,department,program,semester,section,phone,password.',
+        placeholder: 'fullName,email,studentId,department,program,semester,section,phone,password',
+        endpoint: '/api/admin/students/import',
+        sampleName: 'students-sample.csv',
+        sampleRows: [
+          'fullName,email,studentId,department,program,semester,section,phone,password',
+          'Rohan Verma,rohan.verma@mitsgwalior.in,0901CS231001,Computer Science,B.Tech,5th Semester,A,9893001122,Student@123',
+        ].join('\n'),
+        eventType: 'student',
+        entityLabel: 'student account(s)',
+      },
+    };
+
+    let activeImportKind = 'timetable';
+
+    function openImportModal(kind = 'timetable') {
+      if (!importModal) return;
+      activeImportKind = CSV_IMPORT_CONFIGS[kind] ? kind : 'timetable';
+      const cfg = CSV_IMPORT_CONFIGS[activeImportKind];
+      if (importTitleEl) importTitleEl.textContent = cfg.title;
+      if (importHintEl) importHintEl.textContent = cfg.hint;
+      if (importTextarea) {
+        importTextarea.placeholder = cfg.placeholder;
+        importTextarea.value = '';
+      }
+      if (importFile) importFile.value = '';
+      if (importSummaryEl) importSummaryEl.textContent = '';
+      if (importResultsEl) importResultsEl.innerHTML = '';
+      if (importCommitBtn) importCommitBtn.disabled = true;
+      importModal.style.display = 'flex';
+      importModal.setAttribute('aria-hidden', 'false');
+    }
+
     function closeImportModal() {
       if (!importModal) return;
       importModal.style.display = 'none';
       importModal.setAttribute('aria-hidden', 'true');
     }
 
-    if (importOpenBtn && importModal) {
-      importOpenBtn.addEventListener('click', () => {
-        if (importSummaryEl) importSummaryEl.textContent = '';
-        if (importResultsEl) importResultsEl.innerHTML = '';
-        if (importCommitBtn) importCommitBtn.disabled = true;
-        importModal.style.display = 'flex';
-        importModal.setAttribute('aria-hidden', 'false');
-      });
+    if (importModal) {
+      timetableImportBtn?.addEventListener('click', () => openImportModal('timetable'));
+      teacherImportBtn?.addEventListener('click', () => openImportModal('teachers'));
+      studentImportBtn?.addEventListener('click', () => openImportModal('students'));
       if (importCloseBtn) importCloseBtn.addEventListener('click', closeImportModal);
       importModal.addEventListener('click', (event) => {
         if (event.target === importModal) closeImportModal();
@@ -491,21 +771,19 @@
 
     if (sampleCsvBtn) {
       sampleCsvBtn.addEventListener('click', () => {
-        const sample = [
-          'teacherEmail,subjectName,subjectCode,department,classOrSemester,section,day,startTime,endTime,building,floor,roomNumber',
-          'teacher@college.edu,Data Structures,CS201,Computer Science,Semester 3,A,Monday,09:00,10:00,Main Building,1,J107',
-        ].join('\n');
-        const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+        const cfg = CSV_IMPORT_CONFIGS[activeImportKind];
+        const blob = new Blob([cfg.sampleRows], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'timetable-sample.csv';
+        link.download = cfg.sampleName;
         link.click();
         URL.revokeObjectURL(url);
       });
     }
 
     async function runCsvImport(dryRun) {
+      const cfg = CSV_IMPORT_CONFIGS[activeImportKind];
       const csvText = String(importTextarea?.value || '').trim();
       if (!csvText) {
         setMessage(importSummaryEl, 'Paste CSV text or select a CSV file first.', true);
@@ -514,7 +792,7 @@
       if (importPreviewBtn) importPreviewBtn.disabled = true;
       if (importCommitBtn) importCommitBtn.disabled = true;
       try {
-        const res = await fetchJSON('/api/admin/timetable/import', {
+        const res = await fetchJSON(cfg.endpoint, {
           method: 'POST',
           body: JSON.stringify({ csvText, dryRun }),
         });
@@ -528,9 +806,11 @@
         } else {
           setMessage(
             importSummaryEl,
-            `Imported ${res.importedCount} timetable entry(ies). (${res.conflictCount} conflicts, ${res.errorCount} errors skipped.)`
+            `Imported ${res.importedCount} ${cfg.entityLabel}. (${res.conflictCount} conflicts, ${res.errorCount} errors skipped.)`
           );
-          window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: 'timetable' } }));
+          if (activeImportKind === 'students') await loadStudentsDirectory();
+          if (activeImportKind === 'teachers') document.getElementById('search-btn')?.click();
+          window.dispatchEvent(new CustomEvent('campusspace:data-changed', { detail: { type: cfg.eventType } }));
         }
         if (importResultsEl) {
           importResultsEl.innerHTML = (res.results || []).map((r) => `
@@ -552,17 +832,20 @@
     if (importCommitBtn) importCommitBtn.addEventListener('click', () => runCsvImport(false));
 
     // Initial load & live sync
+    loadStudentsDirectory();
     loadReports();
     loadAdminNotificationsAndAnnouncements();
     loadSettings();
 
     window.addEventListener('campusspace:data-changed', () => {
+      loadStudentsDirectory();
       loadReports();
       loadAdminNotificationsAndAnnouncements();
     });
 
     window.addEventListener('campusspace:section-changed', (event) => {
       const section = event.detail?.section;
+      if (section === 'students') loadStudentsDirectory();
       if (section === 'reports') loadReports();
       if (section === 'notifications') loadAdminNotificationsAndAnnouncements();
       if (section === 'settings') loadSettings();

@@ -108,6 +108,7 @@
           <div class="room-time"><span aria-hidden="true">◷</span><strong>${escapeHtml(item.date)} · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}</strong></div>
           <div class="room-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             ${canCancel ? `<button class="button button--quiet" type="button" data-cancel-reservation="${escapeHtml(item.id)}">Cancel reservation</button>` : ''}
+            ${status !== 'cancelled' ? `<button class="text-button" type="button" data-ics-reservation="${escapeHtml(item.id)}" data-ics-title="${escapeHtml(item.roomName || item.roomNumber || 'Classroom')}" data-ics-location="${escapeHtml([item.building, item.roomName || item.roomNumber].filter(Boolean).join(' · '))}" data-ics-date="${escapeHtml(item.date)}" data-ics-start="${escapeHtml(item.startTime)}" data-ics-end="${escapeHtml(item.endTime)}">Export .ics</button>` : ''}
             <a class="text-button" href="${escapeHtml(mapHref)}">Locate on map</a>
           </div>
         </article>`;
@@ -137,6 +138,18 @@
 
   if (myReservationsList) {
     myReservationsList.addEventListener('click', async (event) => {
+      const icsBtn = event.target.closest('[data-ics-reservation]');
+      if (icsBtn) {
+        window.CampusCalendar?.downloadEvent({
+          uid: `room-${icsBtn.dataset.icsReservation}@campusspace`,
+          title: `Classroom Reservation: ${icsBtn.dataset.icsTitle || 'Room'}`,
+          location: icsBtn.dataset.icsLocation || '',
+          date: icsBtn.dataset.icsDate || '',
+          startTime: icsBtn.dataset.icsStart || '',
+          endTime: icsBtn.dataset.icsEnd || '',
+        }, `classroom-${icsBtn.dataset.icsDate || 'slot'}.ics`);
+        return;
+      }
       const cancelBtn = event.target.closest('[data-cancel-reservation]');
       if (!cancelBtn) return;
       if (!window.confirm('Cancel this classroom reservation?')) return;

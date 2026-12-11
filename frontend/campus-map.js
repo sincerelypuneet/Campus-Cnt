@@ -174,6 +174,326 @@
     copyWrap.append(badgeRow, heading, subtitle, desc, actions, note);
     heroCard.append(previewWrap, copyWrap);
 
+    // Interactive Floor-by-Floor Live Availability Map
+    const floorSection = createEl('section', 'panel floor-map-panel');
+    floorSection.setAttribute('aria-label', 'Interactive Indoor Floor-by-Floor Live Availability');
+
+    const floorHeader = createEl('div', 'section-title-row floor-map-header');
+    const floorTitleWrap = createEl('div');
+    floorTitleWrap.append(
+      createEl('h2', '', 'Interactive Floor-by-Floor Live Availability Map'),
+      createEl('p', 'panel-subtitle', 'Switch buildings and floors to inspect real-time room, lab, class, and maintenance status.')
+    );
+
+    const floorLegend = createEl('div', 'floor-legend');
+    [
+      ['free', 'Free'],
+      ['in_class', 'In Class'],
+      ['reserved', 'Reserved'],
+      ['maintenance', 'Maintenance'],
+    ].forEach(([key, label]) => {
+      const chip = createEl('span', `floor-legend-chip floor-status--${key}`);
+      const dot = createEl('span', 'floor-legend-dot');
+      chip.append(dot, document.createTextNode(label));
+      floorLegend.append(chip);
+    });
+    floorHeader.append(floorTitleWrap, floorLegend);
+
+    const floorControls = createEl('form', 'floor-controls-bar');
+    floorControls.addEventListener('submit', (e) => e.preventDefault());
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const dateInput = document.createElement('input');
+    dateInput.type = 'date';
+    dateInput.className = 'filter-input floor-control-date';
+    dateInput.value = todayKey;
+    dateInput.setAttribute('aria-label', 'Date');
+
+    const startInput = document.createElement('input');
+    startInput.type = 'time';
+    startInput.className = 'filter-input floor-control-time';
+    startInput.setAttribute('aria-label', 'Start time');
+
+    const endInput = document.createElement('input');
+    endInput.type = 'time';
+    endInput.className = 'filter-input floor-control-time';
+    endInput.setAttribute('aria-label', 'End time');
+
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.className = 'filter-input floor-control-search';
+    searchInput.placeholder = 'Search room, lab, capacity, or equipment...';
+    searchInput.setAttribute('aria-label', 'Search rooms and labs');
+
+    const statusSelect = document.createElement('select');
+    statusSelect.className = 'filter-input floor-control-select';
+    statusSelect.setAttribute('aria-label', 'Filter status');
+    [
+      ['all', 'All statuses'],
+      ['free', 'Free only'],
+      ['occupied', 'Occupied (Class / Reserved)'],
+      ['maintenance', 'Under maintenance'],
+    ].forEach(([val, text]) => {
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = text;
+      statusSelect.append(opt);
+    });
+
+    const liveNowBtn = createEl('button', secondaryBtnClass, 'Live Now');
+    liveNowBtn.type = 'button';
+
+    floorControls.append(dateInput, startInput, endInput, statusSelect, searchInput, liveNowBtn);
+
+    const buildingTabsEl = createEl('div', 'floor-tabs-row');
+    const floorTabsEl = createEl('div', 'floor-tabs-row floor-tabs-sub');
+    const summaryStripEl = createEl('div', 'floor-summary-strip');
+    const gridWrapEl = createEl('div', 'floor-room-grid-wrap');
+    const inspectorEl = createEl('div', 'floor-inspector');
+    inspectorEl.hidden = true;
+
+    floorSection.append(
+      floorHeader,
+      floorControls,
+      buildingTabsEl,
+      floorTabsEl,
+      summaryStripEl,
+      inspectorEl,
+      gridWrapEl
+    );
+
+    const floorState = {
+      selectedBuilding: queryFocus?.building || '',
+      selectedFloor: queryFocus?.floor !== undefined && queryFocus?.floor !== '' ? String(queryFocus.floor) : '',
+      selectedRoomId: queryFocus?.roomId || '',
+      payload: null,
+    };
+
+    const STATUS_LABELS = {
+      free: 'Free',
+      in_class: 'In Class',
+      reserved: 'Reserved',
+      maintenance: 'Maintenance',
+    };
+
+    function renderInspector(room) {
+      if (!room) {
+        inspectorEl.hidden = true;
+        inspectorEl.replaceChildren();
+        return;
+      }
+      inspectorEl.hidden = false;
+      const top = createEl('div', 'floor-inspector-head');
+      const titleBox = createEl('div');
+      titleBox.append(
+        createEl('strong', 'floor-inspector-title', `${room.name}${room.roomNumber && room.roomNumber !== room.name ? ` (${room.roomNumber})` : ''}`),
+        createEl('p', 'panel-subtitle', `${room.building} · ${room.floorLabel} · ${room.roomType} · Capacity ${room.capacity || 'N/A'}`)
+      );
+      const badge = createEl('span', `floor-status-pill floor-status--${room.status}`, STATUS_LABELS[room.status] || room.status);
+      top.append(titleBox, badge);
+
+      const detail = createEl('p', 'floor-inspector-detail', room.detail);
+      const facilities = (Array.isArray(room.facilities) ? room.facilities : []).filter(Boolean);
+      const tagsRow = createEl('div', 'chip-row');
+      facilities.forEach((f) => tagsRow.append(createEl('span', 'chip chip--muted', String(f))));
+
+      const actionRow = createEl('div', 'floor-inspector-actions');
+      const liveLink = createEl('a', secondaryBtnClass, 'Live Room Status');
+      liveLink.href = `room.html?id=${encodeURIComponent(room.id)}`;
+      actionRow.append(liveLink);
+
+      const uniBtn = createExternalLink(
+        CAMPUS_MAP_CONFIG.unimapUrl,
+        secondaryBtnClass,
+        `Open ${resolveUniMapFloorCode(room.building, room.floor)} ↗`
+      );
+      actionRow.append(uniBtn);
+
+      if (portal === 'student' || !portal) {
+        const bookLink = createEl('a', primaryBtnClass, room.kind === 'lab' ? 'Book Workstation / Lab' : 'Reserve Classroom');
+        bookLink.href = room.kind === 'lab' ? 'computer-labs.html' : 'find-classroom.html';
+        actionRow.append(bookLink);
+      }
+
+      const closeBtn = createEl('button', secondaryBtnClass, 'Close');
+      closeBtn.type = 'button';
+      closeBtn.addEventListener('click', () => {
+        floorState.selectedRoomId = '';
+        renderInspector(null);
+        renderFloorGrid();
+      });
+      actionRow.append(closeBtn);
+
+      inspectorEl.replaceChildren(top, detail, ...(facilities.length ? [tagsRow] : []), actionRow);
+    }
+
+    function renderFloorGrid() {
+      const data = floorState.payload;
+      if (!data) return;
+
+      const buildings = Array.isArray(data.buildings) ? data.buildings : [];
+      if (!floorState.selectedBuilding || !buildings.some((b) => b.building === floorState.selectedBuilding)) {
+        floorState.selectedBuilding = buildings[0]?.building || '';
+      }
+
+      buildingTabsEl.replaceChildren(
+        ...buildings.map((b) => {
+          const btn = createEl(
+            'button',
+            `floor-tab${b.building === floorState.selectedBuilding ? ' is-active' : ''}`,
+            `${b.building} (${b.free}/${b.total} free)`
+          );
+          btn.type = 'button';
+          btn.addEventListener('click', () => {
+            floorState.selectedBuilding = b.building;
+            floorState.selectedFloor = b.floors[0]?.floor ?? '';
+            renderFloorGrid();
+          });
+          return btn;
+        })
+      );
+
+      const activeBuildingObj = buildings.find((b) => b.building === floorState.selectedBuilding);
+      const floors = activeBuildingObj?.floors || [];
+      if (floorState.selectedFloor !== 'all' && !floors.some((f) => f.floor === floorState.selectedFloor)) {
+        floorState.selectedFloor = floors[0]?.floor ?? 'all';
+      }
+
+      const allFloorsBtn = createEl('button', `floor-tab floor-tab--sm${floorState.selectedFloor === 'all' ? ' is-active' : ''}`, 'All Floors');
+      allFloorsBtn.type = 'button';
+      allFloorsBtn.addEventListener('click', () => {
+        floorState.selectedFloor = 'all';
+        renderFloorGrid();
+      });
+
+      floorTabsEl.replaceChildren(
+        ...floors.map((f) => {
+          const btn = createEl(
+            'button',
+            `floor-tab floor-tab--sm${floorState.selectedFloor === f.floor ? ' is-active' : ''}`,
+            f.label
+          );
+          btn.type = 'button';
+          btn.addEventListener('click', () => {
+            floorState.selectedFloor = f.floor;
+            renderFloorGrid();
+          });
+          return btn;
+        }),
+        allFloorsBtn
+      );
+
+      const q = searchInput.value.trim().toLowerCase();
+      const statusFilter = statusSelect.value;
+
+      const scopedRooms = (data.rooms || []).filter((room) => {
+        if (floorState.selectedBuilding && room.building !== floorState.selectedBuilding) return false;
+        if (floorState.selectedFloor !== 'all' && floorState.selectedFloor !== '' && room.floor !== floorState.selectedFloor) return false;
+        if (statusFilter === 'free' && room.status !== 'free') return false;
+        if (statusFilter === 'occupied' && !['in_class', 'reserved'].includes(room.status)) return false;
+        if (statusFilter === 'maintenance' && room.status !== 'maintenance') return false;
+        if (q) {
+          const hay = [room.name, room.roomNumber, room.roomType, room.detail, String(room.capacity || ''), ...(room.facilities || [])]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const freeCount = scopedRooms.filter((r) => r.status === 'free').length;
+      const busyCount = scopedRooms.filter((r) => ['in_class', 'reserved'].includes(r.status)).length;
+      const maintCount = scopedRooms.filter((r) => r.status === 'maintenance').length;
+      const windowLabel = data.isCustomWindow
+        ? `${data.date} · ${data.startTime}–${data.endTime}`
+        : `Live snapshot · ${data.date} (${data.weekday})`;
+
+      summaryStripEl.replaceChildren(
+        createEl('span', 'floor-summary-meta', windowLabel),
+        createEl('span', 'floor-summary-meta', `${scopedRooms.length} shown · ${freeCount} free · ${busyCount} occupied · ${maintCount} maintenance`)
+      );
+
+      if (!scopedRooms.length) {
+        gridWrapEl.replaceChildren(createEl('div', 'empty-state', 'No classrooms or labs match these floor and filter settings.'));
+        return;
+      }
+
+      const cards = scopedRooms.map((room) => {
+        const card = createEl(
+          'button',
+          `floor-room-tile floor-tile--${room.status}${floorState.selectedRoomId === room.id ? ' is-selected' : ''}`
+        );
+        card.type = 'button';
+        const head = createEl('div', 'floor-tile-head');
+        head.append(
+          createEl('span', 'floor-tile-code', room.roomNumber || room.name),
+          createEl('span', `floor-status-pill floor-status--${room.status}`, STATUS_LABELS[room.status] || room.status)
+        );
+        const nameEl = createEl('strong', 'floor-tile-name', room.name);
+        const metaEl = createEl('span', 'floor-tile-meta', `${room.kind === 'lab' ? 'Lab' : 'Room'} · Cap ${room.capacity || '—'} · ${room.floorLabel}`);
+        const detailEl = createEl('span', 'floor-tile-detail', room.detail);
+        card.append(head, nameEl, metaEl, detailEl);
+
+        card.addEventListener('click', () => {
+          floorState.selectedRoomId = room.id;
+          renderInspector(room);
+          renderFloorGrid();
+        });
+        return card;
+      });
+
+      const grid = createEl('div', 'floor-room-grid');
+      grid.append(...cards);
+      gridWrapEl.replaceChildren(grid);
+
+      if (floorState.selectedRoomId) {
+        const match = (data.rooms || []).find((r) => r.id === floorState.selectedRoomId);
+        if (match) renderInspector(match);
+      }
+    }
+
+    async function loadFloorStatus() {
+      const params = new URLSearchParams();
+      if (dateInput.value) params.set('date', dateInput.value);
+      if (startInput.value && endInput.value && endInput.value > startInput.value) {
+        params.set('startTime', startInput.value);
+        params.set('endTime', endInput.value);
+      }
+      gridWrapEl.replaceChildren(createEl('p', 'dashboard-state', 'Loading live floor availability...'));
+      try {
+        const response = await fetch(`/api/campus-map/floor-status?${params.toString()}`, { credentials: 'same-origin' });
+        if (response.status === 401 || response.status === 403) {
+          summaryStripEl.replaceChildren();
+          buildingTabsEl.replaceChildren();
+          floorTabsEl.replaceChildren();
+          gridWrapEl.replaceChildren(
+            createEl('div', 'empty-state', 'Sign in as a student, teacher, or admin to view real-time room occupancy on the indoor floor map.')
+          );
+          return;
+        }
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Unable to load floor availability.');
+        floorState.payload = data;
+        renderFloorGrid();
+      } catch (err) {
+        gridWrapEl.replaceChildren(createEl('div', 'empty-state', err.message || 'Could not load live floor map.'));
+      }
+    }
+
+    liveNowBtn.addEventListener('click', () => {
+      dateInput.value = todayKey;
+      startInput.value = '';
+      endInput.value = '';
+      statusSelect.value = 'all';
+      searchInput.value = '';
+      loadFloorStatus();
+    });
+    [dateInput, startInput, endInput].forEach((input) => input.addEventListener('change', loadFloorStatus));
+    statusSelect.addEventListener('change', renderFloorGrid);
+    searchInput.addEventListener('input', renderFloorGrid);
+
+    loadFloorStatus();
+
     // 2. Embedded Live Campus Location Map (Google Maps + OpenStreetMap switcher)
     const embedPanel = createEl('section', 'panel campus-map-embed-panel');
     embedPanel.setAttribute('aria-label', 'MITS Gwalior Campus Location Map');
@@ -228,7 +548,7 @@
     });
 
     embedPanel.append(headerRow, frameWrap, footerRow);
-    stack.append(heroCard, embedPanel);
+    stack.append(floorSection, heroCard, embedPanel);
 
     container.replaceChildren(stack);
     return stack;

@@ -1,5 +1,6 @@
 import db from '../db.js';
 import { minuteOfDay } from './classroomAvailability.js';
+import { createMailTransporter, getSmtpConfig, normalizeEmail } from './emailOtpAuth.js';
 
 export const DEFAULT_CAMPUS_SETTINGS = Object.freeze({
   operatingHours: {
@@ -285,4 +286,56 @@ export async function deleteNotificationForActor(id, actor) {
     item.deletedBy = [...deletedBy];
     return { changed: true, value: true };
   });
+}
+
+export async function sendEmailAlertIfConfigured({ to, subject, text, html }, env = process.env) {
+  const cleanTo = normalizeEmail(to);
+  if (!cleanTo || !getSmtpConfig(env).configured) {
+    return { sent: false, skipped: true };
+  }
+  const transporter = createMailTransporter(env);
+  if (!transporter) return { sent: false, skipped: true };
+  const config = getSmtpConfig(env);
+  try {
+    await transporter.sendMail({
+      from: config.from,
+      to: cleanTo,
+      subject: String(subject || 'CampusSpace Notification'),
+      text: String(text || ''),
+      html: html || undefined,
+    });
+    return { sent: true };
+  } catch (err) {
+    return { sent: false, error: err?.message || 'Email delivery failed' };
+  }
+}
+
+export async function sendActorEmailAlert({ email, userId, teacherId, studentId, subject, text }) {
+  if (!getSmtpConfig().configured) return { sent: false, skipped: true };
+  let recipient = normalizeEmail(email);
+  if (!recipient) {
+    const [users, teachers, students] = await Promise.all([
+      db.read('users.json'),
+      teacherId ? db.read('teachers.json') : Promise.resolve([]),
+      studentId ? db.read('students.json') : Promise.resolve([]),
+    ]);
+    const userMatch = (users || []).find((u) =>
+      u && u.active !== false && (
+        (userId && u.id === userId) ||
+        (teacherId && u.teacherId === teacherId) ||
+        (studentId && u.studentId === studentId)
+      )
+    );
+    recipient = normalizeEmail(userMatch?.email);
+    if (!recipient && teacherId) {
+      const tMatch = (teachers || []).find((t) => t && t.id === teacherId);
+      recipient = normalizeEmail(tMatch?.email);
+    }
+    if (!recipient && studentId) {
+      const sMatch = (students || []).find((s) => s && s.id === studentId);
+      recipient = normalizeEmail(sMatch?.email);
+    }
+  }
+  if (!recipient) return { sent: false, skipped: true };
+  return sendEmailAlertIfConfigured({ to: recipient, subject, text });
 }

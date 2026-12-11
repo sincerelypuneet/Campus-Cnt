@@ -1,6 +1,7 @@
 // backend/services/emailOtpAuth.js
 
 import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
 import db from '../db.js';
 
@@ -91,25 +92,41 @@ export async function defaultSendOtpMail({ to, code, portal, expiresMinutes = 10
   const config = getSmtpConfig(env);
   const transporter = createMailTransporter(env);
   if (!transporter) {
-    const error = new Error('Email login is not configured on the server yet. Please configure SMTP settings or sign in with your password.');
+    const error = new Error(
+      portal === 'reset'
+        ? 'Email delivery is not configured on the server yet. Ask an administrator to configure SMTP or reset your password later.'
+        : 'Email login is not configured on the server yet. Please configure SMTP settings or sign in with your password.'
+    );
     error.statusCode = 503;
     throw error;
   }
 
-  const portalLabel = portal === 'admin' ? 'Admin / Teacher Portal' : 'Student Portal';
-  const subject = `Your CampusSpace sign-in code: ${code}`;
+  const isReset = portal === 'reset';
+  const portalLabel = isReset
+    ? 'Password Reset'
+    : portal === 'admin'
+      ? 'Admin / Teacher Portal'
+      : 'Student Portal';
+  const subject = isReset
+    ? `Reset your CampusSpace password: ${code}`
+    : `Your CampusSpace sign-in code: ${code}`;
+  const heading = isReset ? 'Password reset verification code' : 'Your sign-in verification code';
+  const intro = isReset
+    ? 'Enter the 6-digit code below to set a new password for your CampusSpace account:'
+    : 'Enter the 6-digit code below to sign in without a password:';
+
   const text = [
-    `Your CampusSpace verification code for the ${portalLabel} is: ${code}`,
+    `${heading} (${portalLabel}): ${code}`,
     '',
     `This code expires in ${expiresMinutes} minutes.`,
-    'If you did not request this sign-in code, you can safely ignore this email.',
+    'If you did not request this code, you can safely ignore this email.',
   ].join('\n');
 
   const html = `
     <div style="font-family:Segoe UI,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;border:1px solid #dce7f1;border-radius:14px;background:#f7fbff;color:#162a45;">
       <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:1.2px;color:#1769aa;text-transform:uppercase;">CampusSpace · ${portalLabel}</p>
-      <h2 style="margin:0 0 12px;font-size:20px;">Your sign-in verification code</h2>
-      <p style="margin:0 0 18px;font-size:14px;line-height:1.5;color:#485d75;">Enter the 6-digit code below to sign in without a password:</p>
+      <h2 style="margin:0 0 12px;font-size:20px;">${heading}</h2>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.5;color:#485d75;">${intro}</p>
       <div style="margin:0 0 18px;padding:14px 18px;border-radius:10px;background:#ffffff;border:1px solid #cfe0f2;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#1769aa;">
         ${code}
       </div>
@@ -248,25 +265,18 @@ async function findOrCreateStudentUser(cleanEmail) {
   return { user: userOutcome.user, created: userOutcome.created };
 }
 
-export async function requestEmailOtp(
-  { email, portal },
-  { sendMail = defaultSendOtpMail, now = () => Date.now() } = {}
-) {
-  const cleanEmail = normalizeEmail(email);
-  const cleanPortal = normalizePortal(portal);
-
-  if (!isValidEmail(cleanEmail)) {
-    return { status: 400, body: { message: 'Enter a valid email address.' } };
+async function findActiveAccountForReset(cleanEmail) {
+  const users = await db.read('users.json');
+  if (!Array.isArray(users)) return null;
+  const user = users.find((u) => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail);
+  if (!user || user.active === false) return null;
+  if (user.role === 'student' && (await isStudentRecordDeactivated(user, cleanEmail))) {
+    return null;
   }
-  if (!cleanPortal) {
-    return { status: 400, body: { message: 'Invalid login portal.' } };
-  }
+  return user;
+}
 
-  const eligibility = await validatePortalEligibility(cleanEmail, cleanPortal);
-  if (eligibility.error) {
-    return { status: eligibility.status, body: { message: eligibility.error } };
-  }
-
+async function issueOtpChallenge({ cleanEmail, challengeScope, mailPortal, sendMail, now }) {
   const currentMs = now();
   const existingRecords = await db.read(OTP_FILE);
   if (Array.isArray(existingRecords)) {
@@ -274,7 +284,7 @@ export async function requestEmailOtp(
       (item) =>
         item &&
         item.email === cleanEmail &&
-        item.portal === cleanPortal &&
+        item.portal === challengeScope &&
         Number(item.expiresAt) > currentMs &&
         currentMs - Number(item.createdAt) < RESEND_COOLDOWN_MS
     );
@@ -295,7 +305,7 @@ export async function requestEmailOtp(
     await sendMail({
       to: cleanEmail,
       code,
-      portal: cleanPortal,
+      portal: mailPortal,
       expiresMinutes: Math.round(OTP_TTL_MS / 60000),
     });
   } catch (err) {
@@ -309,14 +319,14 @@ export async function requestEmailOtp(
   await db.mutate(OTP_FILE, (records) => {
     for (let i = records.length - 1; i >= 0; i -= 1) {
       const r = records[i];
-      if (!r || Number(r.expiresAt) <= currentMs || (r.email === cleanEmail && r.portal === cleanPortal)) {
+      if (!r || Number(r.expiresAt) <= currentMs || (r.email === cleanEmail && r.portal === challengeScope)) {
         records.splice(i, 1);
       }
     }
     records.push({
       id: db.generateId(),
       email: cleanEmail,
-      portal: cleanPortal,
+      portal: challengeScope,
       salt,
       codeHash,
       attempts: 0,
@@ -333,6 +343,66 @@ export async function requestEmailOtp(
       expiresInSeconds: Math.round(OTP_TTL_MS / 1000),
     },
   };
+}
+
+async function consumeOtpChallenge({ cleanEmail, challengeScope, cleanCode, now }) {
+  const currentMs = now();
+  return db.mutate(OTP_FILE, (records) => {
+    let changed = false;
+    for (let i = records.length - 1; i >= 0; i -= 1) {
+      if (!records[i] || Number(records[i].expiresAt) <= currentMs) {
+        records.splice(i, 1);
+        changed = true;
+      }
+    }
+    const idx = records.findIndex((r) => r.email === cleanEmail && r.portal === challengeScope);
+    if (idx === -1) {
+      return { changed, value: { ok: false, status: 401, message: 'Verification code is invalid or expired. Please request a new code.' } };
+    }
+    const challenge = records[idx];
+    if (Number(challenge.attempts || 0) >= MAX_VERIFY_ATTEMPTS) {
+      records.splice(idx, 1);
+      return { changed: true, value: { ok: false, status: 429, message: 'Too many incorrect attempts. Please request a new verification code.' } };
+    }
+    if (!verifyOtpHash(cleanCode, challenge.salt, challenge.codeHash)) {
+      challenge.attempts = Number(challenge.attempts || 0) + 1;
+      if (challenge.attempts >= MAX_VERIFY_ATTEMPTS) {
+        records.splice(idx, 1);
+        return { changed: true, value: { ok: false, status: 429, message: 'Too many incorrect attempts. Please request a new verification code.' } };
+      }
+      return { changed: true, value: { ok: false, status: 401, message: 'Invalid verification code.' } };
+    }
+    records.splice(idx, 1);
+    return { changed: true, value: { ok: true } };
+  });
+}
+
+export async function requestEmailOtp(
+  { email, portal },
+  { sendMail = defaultSendOtpMail, now = () => Date.now() } = {}
+) {
+  const cleanEmail = normalizeEmail(email);
+  const cleanPortal = normalizePortal(portal);
+
+  if (!isValidEmail(cleanEmail)) {
+    return { status: 400, body: { message: 'Enter a valid email address.' } };
+  }
+  if (!cleanPortal) {
+    return { status: 400, body: { message: 'Invalid login portal.' } };
+  }
+
+  const eligibility = await validatePortalEligibility(cleanEmail, cleanPortal);
+  if (eligibility.error) {
+    return { status: eligibility.status, body: { message: eligibility.error } };
+  }
+
+  return issueOtpChallenge({
+    cleanEmail,
+    challengeScope: cleanPortal,
+    mailPortal: cleanPortal,
+    sendMail,
+    now,
+  });
 }
 
 export async function verifyEmailOtp(
@@ -353,38 +423,12 @@ export async function verifyEmailOtp(
     return { status: 400, body: { message: 'Enter the 6-digit verification code sent to your email.' } };
   }
 
-  const currentMs = now();
-  const verification = await db.mutate(OTP_FILE, (records) => {
-    let changed = false;
-    // Prune expired records first
-    for (let i = records.length - 1; i >= 0; i -= 1) {
-      if (!records[i] || Number(records[i].expiresAt) <= currentMs) {
-        records.splice(i, 1);
-        changed = true;
-      }
-    }
-    const idx = records.findIndex((r) => r.email === cleanEmail && r.portal === cleanPortal);
-    if (idx === -1) {
-      return { changed, value: { ok: false, status: 401, message: 'Verification code is invalid or expired. Please request a new code.' } };
-    }
-    const challenge = records[idx];
-    if (Number(challenge.attempts || 0) >= MAX_VERIFY_ATTEMPTS) {
-      records.splice(idx, 1);
-      return { changed: true, value: { ok: false, status: 429, message: 'Too many incorrect attempts. Please request a new verification code.' } };
-    }
-    if (!verifyOtpHash(cleanCode, challenge.salt, challenge.codeHash)) {
-      challenge.attempts = Number(challenge.attempts || 0) + 1;
-      if (challenge.attempts >= MAX_VERIFY_ATTEMPTS) {
-        records.splice(idx, 1);
-        return { changed: true, value: { ok: false, status: 429, message: 'Too many incorrect attempts. Please request a new verification code.' } };
-      }
-      return { changed: true, value: { ok: false, status: 401, message: 'Invalid verification code.' } };
-    }
-    // Single-use: consume challenge immediately on match
-    records.splice(idx, 1);
-    return { changed: true, value: { ok: true } };
+  const verification = await consumeOtpChallenge({
+    cleanEmail,
+    challengeScope: cleanPortal,
+    cleanCode,
+    now,
   });
-
   if (!verification.ok) {
     return { status: verification.status, body: { message: verification.message } };
   }
@@ -402,4 +446,97 @@ export async function verifyEmailOtp(
     return { status: studentOutcome.status, body: { message: studentOutcome.error } };
   }
   return { status: 200, user: studentOutcome.user, created: studentOutcome.created };
+}
+
+export async function requestPasswordReset(
+  { email },
+  { sendMail = defaultSendOtpMail, now = () => Date.now() } = {}
+) {
+  const cleanEmail = normalizeEmail(email);
+  if (!isValidEmail(cleanEmail)) {
+    return { status: 400, body: { message: 'Enter a valid email address.' } };
+  }
+  if (sendMail === defaultSendOtpMail && !getSmtpConfig().configured) {
+    return {
+      status: 503,
+      body: {
+        message: 'Email delivery is not configured on the server yet. Ask an administrator to configure SMTP settings.',
+      },
+    };
+  }
+
+  const activeUser = await findActiveAccountForReset(cleanEmail);
+  if (!activeUser) {
+    return {
+      status: 200,
+      body: {
+        message: 'If an active account exists for that email, a 6-digit password reset code has been sent.',
+      },
+    };
+  }
+
+  const outcome = await issueOtpChallenge({
+    cleanEmail,
+    challengeScope: 'reset',
+    mailPortal: 'reset',
+    sendMail,
+    now,
+  });
+  if (outcome.status === 200) {
+    return {
+      status: 200,
+      body: {
+        message: 'If an active account exists for that email, a 6-digit password reset code has been sent.',
+        expiresInSeconds: outcome.body.expiresInSeconds,
+      },
+    };
+  }
+  return outcome;
+}
+
+export async function confirmPasswordReset(
+  { email, code, newPassword },
+  { now = () => Date.now() } = {}
+) {
+  const cleanEmail = normalizeEmail(email);
+  const cleanCode = typeof code === 'string' || typeof code === 'number' ? String(code).trim() : '';
+  if (!isValidEmail(cleanEmail)) {
+    return { status: 400, body: { message: 'Enter a valid email address.' } };
+  }
+  if (!/^\d{6}$/.test(cleanCode)) {
+    return { status: 400, body: { message: 'Enter the 6-digit reset code sent to your email.' } };
+  }
+  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
+    return { status: 400, body: { message: 'New password must be between 8 and 128 characters.' } };
+  }
+
+  const verification = await consumeOtpChallenge({
+    cleanEmail,
+    challengeScope: 'reset',
+    cleanCode,
+    now,
+  });
+  if (!verification.ok) {
+    return { status: verification.status, body: { message: verification.message } };
+  }
+
+  const activeUser = await findActiveAccountForReset(cleanEmail);
+  if (!activeUser) {
+    return { status: 403, body: { message: 'No active account found for that email address.' } };
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  await db.update('users.json', activeUser.id, {
+    passwordHash,
+    passwordUpdatedAt: new Date().toISOString(),
+  });
+
+  return {
+    status: 200,
+    body: {
+      message: 'Password updated successfully. Sign in with your new password.',
+      email: cleanEmail,
+      role: activeUser.role,
+    },
+  };
 }

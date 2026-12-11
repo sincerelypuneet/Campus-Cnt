@@ -5,6 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CampusSpace – Admin Dashboard</title>
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="admin.css" />
   <link rel="stylesheet" href="teachers.css" />
   <link rel="stylesheet" href="timetable.css" />
@@ -18,13 +19,14 @@
   <div class="wrapper">
     <nav class="sidebar" id="sidebar" aria-label="Admin navigation">
       <div class="sidebar-header">
-        <h2>CampusSpace</h2>
+        <h2 style="display:flex;align-items:center;gap:10px;"><img class="brand-logo-img" src="campusspace-logo.jpg" alt="" /> CampusSpace</h2>
       </div>
       <ul class="nav-list">
         <li><a href="#" class="nav-link active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
         
         
         <li><a href="#" class="nav-link" data-section="teachers"><i class="fas fa-chalkboard-teacher"></i> Teacher Management</a></li>
+        <li><a href="#" class="nav-link" data-section="students"><i class="fas fa-users"></i> Student Management</a></li>
         <li><a href="#" class="nav-link" data-section="classrooms"><i class="fas fa-door-open"></i> Classroom Management</a></li>
         
         
@@ -44,7 +46,7 @@
         <button class="toggle-btn" id="toggle-sidebar" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="true"><i class="fas fa-bars" aria-hidden="true"></i></button>
         <div class="profile">
           <span id="user-email">admin@campusspace.local</span>
-          <img src="logo.svg" alt="Profile" class="avatar" />
+          <img src="campusspace-logo.jpg" alt="Profile" class="avatar" />
         </div>
       </header>
 
@@ -73,9 +75,12 @@
         <p class="management-intro">Create and maintain faculty profiles, and find teachers by name or department.</p>
         <div class="management-overview-grid">
           <section class="management-card">
-            <h2>Add a teacher</h2>
-            <p>Create a faculty profile with department, contact, and teaching details.</p>
-            <button id="add-teacher-btn" class="action-btn"><i class="fas fa-plus"></i> Add Teacher</button>
+            <h2>Add or import teachers</h2>
+            <p>Create a faculty profile with department, contact, and teaching details or import a CSV batch.</p>
+            <div class="admin-lab-actions">
+              <button id="add-teacher-btn" class="action-btn"><i class="fas fa-plus"></i> Add Teacher</button>
+              <button id="teacher-import-btn" type="button" class="button button--quiet"><i class="fas fa-upload"></i> Import CSV</button>
+            </div>
           </section>
           <section class="management-card">
             <h2>Find and filter teachers</h2>
@@ -101,6 +106,57 @@
                   <th>Designation</th>
                   <th>Subjects</th>
                   <th>Classrooms</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="dashboard" id="students-section" hidden>
+        <h1 class="section-title">Student Management</h1>
+        <p class="management-intro">Create, edit, search, and bulk-import student directory records and access status.</p>
+        <div class="management-overview-grid">
+          <section class="management-card">
+            <h2>Add or import students</h2>
+            <p>Register a student account individually or import a CSV roster.</p>
+            <div class="admin-lab-actions">
+              <button id="open-add-student-btn" type="button" class="action-btn"><i class="fas fa-plus"></i> Add Student</button>
+              <button id="student-import-btn" type="button" class="button button--quiet"><i class="fas fa-upload"></i> Import CSV</button>
+            </div>
+          </section>
+          <section class="management-card">
+            <h2>Find and filter students</h2>
+            <p>Search by name, email, student ID, or department.</p>
+            <div class="search-bar classroom-search-bar">
+              <input type="text" id="student-search-input" aria-label="Search students" placeholder="Search name, email, ID, department..." />
+              <select id="student-status-filter" aria-label="Filter students by status">
+                <option value="active">Active Only</option>
+                <option value="all">All Students</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+              <button id="student-search-btn" type="button" class="action-btn"><i class="fas fa-search"></i> Search</button>
+            </div>
+          </section>
+        </div>
+        <p id="student-directory-status" role="status" aria-live="polite"></p>
+        <section class="management-card management-table-card">
+          <div class="classroom-directory-header">
+            <h2>Student directory</h2>
+            <span class="classroom-count-badge" id="student-count-badge">0 students</span>
+          </div>
+          <div class="table-scroll">
+            <table class="teacher-table" id="student-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Student ID</th>
+                  <th>Department</th>
+                  <th>Program / Sem</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -308,6 +364,16 @@
           <button id="export-reports-csv" type="button" class="button button--quiet">Download Classroom CSV</button>
         </div>
         <div class="stats-grid" id="reports-stats-grid"></div>
+        <div class="report-charts-grid">
+          <div class="report-chart-card">
+            <h3>Utilization by Building</h3>
+            <div id="reports-building-chart"></div>
+          </div>
+          <div class="report-chart-card">
+            <h3>Hourly Campus Demand (08:00–20:00)</h3>
+            <div id="reports-hourly-chart"></div>
+          </div>
+        </div>
         <section class="management-card management-table-card" style="margin-bottom:1rem;">
           <h2>Most Frequently Used Classrooms</h2>
           <div class="table-scroll">
@@ -576,6 +642,7 @@
           <button type="button" class="close" id="student-modal-close" aria-label="Close">&times;</button>
           <h2 id="student-modal-title">Add Student</h2>
           <form id="student-form">
+            <input type="hidden" name="id" value="" />
             <label>Full Name<input type="text" name="fullName" maxlength="120" required /></label>
             <label>Email<input type="email" name="email" maxlength="254" required /></label>
             <label>Student ID / Roll No.<input type="text" name="studentId" maxlength="60" placeholder="Optional" /></label>
@@ -583,7 +650,8 @@
             <label>Program<input type="text" name="program" maxlength="80" placeholder="e.g. B.Tech" /></label>
             <label>Semester / Year<input type="text" name="semester" maxlength="40" placeholder="e.g. Semester 5" /></label>
             <label>Section<input type="text" name="section" maxlength="20" placeholder="e.g. A" /></label>
-            <label>Initial Password<input type="password" name="password" minlength="6" maxlength="128" placeholder="Default: Student@123" /></label>
+            <label>Phone<input type="tel" name="phone" maxlength="30" placeholder="Optional" /></label>
+            <label id="student-password-label">Initial Password<input type="password" name="password" minlength="6" maxlength="128" placeholder="Default: Student@123" /></label>
             <p class="inline-add-error admin-lab-wide" id="student-modal-message" role="alert"></p>
             <button type="submit" class="action-btn">Save Student</button>
           </form>
@@ -595,7 +663,7 @@
           <button type="button" class="close" id="timetable-import-close" aria-label="Close">&times;</button>
           <h2 id="timetable-import-title">Bulk Import Timetable CSV</h2>
           <div style="display:grid;gap:12px;">
-            <p class="management-intro" style="margin:0;">Upload or paste CSV rows (`teacherEmail,subjectName,subjectCode,department,classOrSemester,section,day,startTime,endTime,building,floor,roomNumber`). Preview checks teacher and classroom clashes first.</p>
+            <p id="timetable-import-hint" class="management-intro" style="margin:0;">Upload or paste CSV rows (`teacherEmail,subjectName,subjectCode,department,classOrSemester,section,day,startTime,endTime,building,floor,roomNumber`). Preview checks teacher and classroom clashes first.</p>
             <div class="admin-lab-actions">
               <input type="file" id="timetable-csv-file" accept=".csv,text/csv" aria-label="Upload timetable CSV file" />
               <button type="button" id="timetable-sample-csv-btn" class="button button--quiet">Download Sample CSV</button>

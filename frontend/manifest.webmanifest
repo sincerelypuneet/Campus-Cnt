@@ -1,0 +1,19 @@
+{
+  "name": "CampusSpace — MITS Gwalior",
+  "short_name": "CampusSpace",
+  "description": "Smart Campus Resource Management, Live Room Availability, Lab Bookings & Faculty Portal",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f2f7fc",
+  "theme_color": "#1769aa",
+  "icons": [
+    {
+      "src": "/campusspace-logo.jpg",
+      "sizes": "1024x682",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

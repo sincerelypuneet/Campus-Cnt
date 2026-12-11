@@ -40,8 +40,8 @@ import {
   searchUnifiedResources,
 } from './services/unifiedSearch.js';
 import { getDashboard, createLabRequest } from './controllers/studentController.js';
-import { requestEmailOtp, verifyEmailOtp } from './services/emailOtpAuth.js';
-import { checkStudentBookingPolicy, pushNotification } from './services/policyAndNotifications.js';
+import { requestEmailOtp, verifyEmailOtp, requestPasswordReset, confirmPasswordReset } from './services/emailOtpAuth.js';
+import { checkStudentBookingPolicy, pushNotification, sendActorEmailAlert } from './services/policyAndNotifications.js';
 import { createExtendedRouter } from './routes/extendedRoutes.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -387,6 +387,17 @@ app.post('/api/auth/email-otp/verify', handleAsync(async (req, res) => {
     email: outcome.user.email,
     created: Boolean(outcome.created),
   });
+}));
+
+/** Email-verified Forgot Password reset endpoints */
+app.post('/api/auth/password-reset/request', otpRateLimiter, handleAsync(async (req, res) => {
+  const outcome = await requestPasswordReset(req.body || {});
+  return res.status(outcome.status).json(outcome.body);
+}));
+
+app.post('/api/auth/password-reset/confirm', handleAsync(async (req, res) => {
+  const outcome = await confirmPasswordReset(req.body || {});
+  return res.status(outcome.status).json(outcome.body);
 }));
 
 /** Current user endpoint */
@@ -1223,6 +1234,12 @@ app.post('/api/admin/computer-lab-requests/:id/decision', authenticate, requireR
       message: `Your request for ${result.request.labName || 'HPC lab'} on ${result.request.date} (${result.request.startTime}–${result.request.endTime}) was rejected.`,
       meta: { requestId: result.request.id, labId: result.request.labId },
     });
+    await sendActorEmailAlert({
+      userId: result.request.userId,
+      studentId: result.request.studentId,
+      subject: 'CampusSpace: HPC lab request rejected',
+      text: `Your request for ${result.request.labName || 'HPC lab'} on ${result.request.date} (${result.request.startTime}–${result.request.endTime}) was rejected.`,
+    });
     return res.json({ request: result.request });
   }
   const timeValidation = validateComputerLabTime(request);
@@ -1275,6 +1292,12 @@ app.post('/api/admin/computer-lab-requests/:id/decision', authenticate, requireR
     title: 'HPC lab request approved',
     message: `Approved for ${result.request.labName || 'HPC lab'} (${result.request.computerName}) on ${result.request.date} (${result.request.startTime}–${result.request.endTime}).`,
     meta: { requestId: result.request.id, labId: result.request.labId },
+  });
+  await sendActorEmailAlert({
+    userId: result.request.userId,
+    studentId: result.request.studentId,
+    subject: 'CampusSpace: HPC lab request approved',
+    text: `Your request for ${result.request.labName || 'HPC lab'} (${result.request.computerName}) on ${result.request.date} (${result.request.startTime}–${result.request.endTime}) has been approved.`,
   });
   res.json({ request: result.request });
 }));
@@ -1771,6 +1794,11 @@ app.post('/api/admin/timetable', authenticate, requireRole('admin'), handleAsync
     message: `${subjectName} (${subjectCode}) added on ${day} ${startTime}–${endTime} in ${classroomNumber || building || 'assigned room'}.`,
     meta: { timetableId: result.record.id },
   });
+  await sendActorEmailAlert({
+    teacherId,
+    subject: `CampusSpace Schedule Update: ${subjectName} (${subjectCode})`,
+    text: `${subjectName} (${subjectCode}) was scheduled on ${day} ${startTime}–${endTime} in ${classroomNumber || building || 'assigned room'}.`,
+  });
   res.status(201).json(result.record);
 }));
 
@@ -1830,6 +1858,11 @@ app.put('/api/admin/timetable/:entryId', authenticate, requireRole('admin'), han
       message: `${u.subjectName || 'Class'} updated to ${u.day} ${u.startTime}–${u.endTime}.`,
       meta: { timetableId: u.id },
     });
+    await sendActorEmailAlert({
+      teacherId: u.teacherId,
+      subject: `CampusSpace Schedule Updated: ${u.subjectName || 'Class'}`,
+      text: `${u.subjectName || 'Class'} was updated to ${u.day} ${u.startTime}–${u.endTime}.`,
+    });
   }
   res.status(outcome.status).json(outcome.body);
 }));
@@ -1845,6 +1878,11 @@ app.delete('/api/admin/timetable/:entryId', authenticate, requireRole('admin'), 
     title: 'Class removed from timetable',
     message: `${existing.subjectName || 'Class'} (${existing.day} ${existing.startTime}–${existing.endTime}) was deactivated.`,
     meta: { timetableId: entryId },
+  });
+  await sendActorEmailAlert({
+    teacherId: existing.teacherId,
+    subject: `CampusSpace Schedule Removed: ${existing.subjectName || 'Class'}`,
+    text: `${existing.subjectName || 'Class'} (${existing.day} ${existing.startTime}–${existing.endTime}) was removed from your weekly timetable.`,
   });
   res.json({ message: 'Entry deactivated' });
 }));

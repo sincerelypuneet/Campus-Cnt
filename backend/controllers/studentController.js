@@ -47,10 +47,10 @@ async function getStudentContext(user) {
     (item.email && item.email.toLowerCase() === user.email.toLowerCase())
   );
   const studentId = student?.id || account?.studentId || user.id;
-  return { student, studentId };
+  return { student, studentId, account };
 }
 
-function publicProfile(student, user) {
+function publicProfile(student, user, account) {
   return {
     fullName: student?.fullName || student?.name || '',
     studentId: student?.studentId || student?.rollNumber || student?.id || '',
@@ -60,11 +60,12 @@ function publicProfile(student, user) {
     department: student?.department || student?.departmentName || '',
     section: student?.section || '',
     phone: student?.phone || student?.contactNumber || '',
+    hasPassword: Boolean(account?.passwordHash),
   };
 }
 
 export async function getDashboard(request, response) {
-  const [teachers, departments, subjects, timetableRecords, classrooms, labs, announcements, bookings, classroomReservations] = await Promise.all([
+  const [teachers, departments, subjects, timetableRecords, classrooms, labs, announcements, bookings, classroomReservations, appointments] = await Promise.all([
     db.read('teachers.json'),
     db.read('departments.json'),
     db.read('subjects.json'),
@@ -74,8 +75,9 @@ export async function getDashboard(request, response) {
     db.read('announcements.json'),
     db.read('lab_bookings.json'),
     db.read('classroom_reservations.json'),
+    db.read('appointments.json'),
   ]);
-  const { student, studentId } = await getStudentContext(request.user);
+  const { student, studentId, account } = await getStudentContext(request.user);
   const departmentById = new Map(departments.map((item) => [item.id, item.name]));
   const subjectById = new Map(subjects.map((item) => [item.id, item.name]));
   const visibleTeachers = teachers.filter(active);
@@ -126,9 +128,20 @@ export async function getDashboard(request, response) {
   const requests = bookings
     .filter((item) => item.userId === request.user.id || item.studentId === studentId)
     .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  const studentAppointments = (Array.isArray(appointments) ? appointments : [])
+    .filter((item) => item && (item.userId === request.user.id || item.studentId === studentId))
+    .map((item) => {
+      const teacher = teacherById.get(item.teacherId);
+      return {
+        ...item,
+        teacherName: teacher?.fullName || item.teacherName || 'Faculty Member',
+        department: teacher?.department || departmentById.get(teacher?.departmentId) || item.department || '',
+      };
+    })
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 
   response.json({
-    profile: publicProfile(student, request.user),
+    profile: publicProfile(student, request.user, account),
     teachers: visibleTeachers.map((teacher) => ({
       ...teacher,
       fullName: teacher.fullName || teacher.name || '',
@@ -144,6 +157,7 @@ export async function getDashboard(request, response) {
     announcements: announcements.filter(active).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))),
     requests,
     classroomReservations: roomBookings,
+    appointments: studentAppointments,
     notifications: relevantNotifications,
     date: localDateKey(now),
   });

@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sections = {
     dashboard: document.getElementById('dashboard-section'),
     teachers: document.getElementById('teachers-section'),
+    students: document.getElementById('students-section'),
     classrooms: document.getElementById('classrooms-section'),
     timetable: document.getElementById('timetable-section'),
     labs: document.getElementById('labs-section'),

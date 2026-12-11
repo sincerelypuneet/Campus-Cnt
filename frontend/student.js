@@ -22,6 +22,7 @@
   let searchTerm = '';
   let toastTimer;
   let otpLogin = null;
+  const teacherSlotsState = { teacherId: '', loading: false, slots: [], error: '' };
 
   const escapeHtml = (value) => String(value == null ? '' : value)
     .replace(/[&<>"']/g, (character) => ({
@@ -190,6 +191,27 @@
         const timetable = entries.length
           ? entries.map((entry) => `<div class="timetable-item"><div><strong>${escapeHtml(entry.day)} · ${escapeHtml(entry.subjectName || entry.activity || 'Scheduled activity')}</strong><small>${escapeHtml([entry.building, entry.classroomNumber && `Room ${entry.classroomNumber}`, entry.classroomName].filter(Boolean).join(' · '))}</small></div><span class="timetable-time">${escapeHtml(entry.startTime)}–${escapeHtml(entry.endTime)}</span></div>`).join('')
           : emptyState('No timetable published', 'The campus has not added timetable entries for this teacher.');
+        const slotsBody = teacherSlotsState.teacherId === teacher.id
+          ? (teacherSlotsState.loading
+            ? '<p class="muted">Loading office hours...</p>'
+            : teacherSlotsState.error
+              ? `<p class="message--error">${escapeHtml(teacherSlotsState.error)}</p>`
+              : teacherSlotsState.slots.length
+                ? `<div class="chip-row" style="margin-bottom:12px;">${teacherSlotsState.slots.map((s) => `
+                    <button type="button" class="button button--quiet" data-pick-slot="${escapeHtml(s.id)}" data-slot-date="${escapeHtml(s.date)}" data-slot-start="${escapeHtml(s.startTime)}" data-slot-end="${escapeHtml(s.endTime)}">
+                      ✓ ${escapeHtml(s.date)} (${escapeHtml(s.startTime)}–${escapeHtml(s.endTime)})${s.location ? ` · ${escapeHtml(s.location)}` : ''}
+                    </button>`).join('')}</div>
+                  <form id="student-appointment-form" class="request-form">
+                    <input type="hidden" name="availabilityId" value="${escapeHtml(teacherSlotsState.slots[0]?.id || '')}" />
+                    <label>Date<input class="input" type="date" name="date" value="${escapeHtml(teacherSlotsState.slots[0]?.date || '')}" required /></label>
+                    <label>Start time<input class="input" type="time" name="startTime" value="${escapeHtml(teacherSlotsState.slots[0]?.startTime || '')}" required /></label>
+                    <label>End time<input class="input" type="time" name="endTime" value="${escapeHtml(teacherSlotsState.slots[0]?.endTime || '')}" required /></label>
+                    <label class="form-wide">Purpose<input class="input" type="text" name="purpose" maxlength="400" placeholder="Reason for consultation" required /></label>
+                    <div class="form-wide"><button type="submit" class="button button--primary">Request consultation appointment</button></div>
+                  </form>`
+                : emptyState('No published office hours', 'This faculty member has not published consultation slots yet.'))
+          : '<p class="muted">Loading office hours...</p>';
+
         return `${pageHeading(teacher.fullName, 'Faculty profile', '<span class="read-only">◉ Read-only profile</span>')}
           <button class="button button--quiet" data-action="back-teachers">← All teachers</button>
           <section class="panel detail-panel"><div class="teacher-card-top"><span class="teacher-avatar">${escapeHtml(initials(teacher.fullName))}</span><div><h3>${escapeHtml(teacher.designation || 'Faculty')}</h3><p>${escapeHtml(teacher.department || 'Department not listed')}</p></div></div>
@@ -198,7 +220,18 @@
               <div class="profile-field"><small>Office / cabin</small><strong>${escapeHtml(teacher.cabin || teacher.office || teacher.officeLocation || 'Not listed')}</strong></div>
               <div class="profile-field"><small>Subjects</small><strong>${escapeHtml(Array.isArray(teacher.subjectsTaught) ? teacher.subjectsTaught.join(', ') : teacher.subjectsTaught || 'Not listed')}</strong></div>
               <div class="profile-field"><small>Specialization</small><strong>${escapeHtml(teacher.specialization || 'Not listed')}</strong></div>
-            </div><div class="section-title-row" style="margin-top:22px"><h2>Timetable</h2><span class="read-only">Read only</span></div>${timetable}</section>`;
+            </div>
+            <div class="section-title-row" style="margin-top:22px">
+              <h2>Timetable</h2>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="read-only">Read only</span>
+                ${entries.length ? `<button type="button" class="text-button" data-export-teacher-tt="${escapeHtml(teacher.id)}">Export .ics</button>` : ''}
+              </div>
+            </div>
+            ${timetable}
+            <div class="section-title-row" style="margin-top:24px"><div><h2>Book Office-Hour Appointment</h2><p class="panel-subtitle">Choose an open slot published by ${escapeHtml(teacher.fullName)}</p></div></div>
+            ${slotsBody}
+          </section>`;
       }
     }
     const matched = data.teachers.filter((teacher) => {
@@ -297,6 +330,7 @@
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="status ${status === 'cancelled' ? 'status--busy' : ''}">${escapeHtml(item.status || 'confirmed')}</span>
+          ${status !== 'cancelled' ? `<button type="button" class="text-button" data-ics-room="${escapeHtml(item.id)}">.ics</button>` : ''}
           ${canCancel ? `<button type="button" class="text-button" data-cancel-room="${escapeHtml(item.id)}">Cancel</button>` : ''}
         </div>
       </div>`;
@@ -312,16 +346,35 @@
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="status ${st === 'rejected' || st === 'cancelled' ? 'status--busy' : 'status--neutral'}">${escapeHtml(item.status || 'Pending')}</span>
+          ${item.startTime && st !== 'cancelled' && st !== 'rejected' ? `<button type="button" class="text-button" data-ics-lab="${escapeHtml(item.id)}">.ics</button>` : ''}
           ${canCancel ? `<button type="button" class="text-button" data-cancel-lab="${escapeHtml(item.id)}">Cancel</button>` : ''}
         </div>
       </div>`;
     }).join('');
 
-    return `${pageHeading('My Bookings & Requests', 'Manage your classroom reservations and computer lab bookings.')}
+    const apptRows = (data.appointments || []).map((item) => {
+      const st = String(item.status || 'pending').toLowerCase();
+      const canCancel = ['pending', 'approved'].includes(st) && item.active !== false;
+      return `<div class="timetable-item">
+        <div>
+          <strong>${escapeHtml(item.teacherName || 'Faculty')} · ${escapeHtml(item.purpose || 'Office-hour meeting')}</strong>
+          <small>${escapeHtml(displayDate(item.date))} · ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}${item.location ? ` · ${escapeHtml(item.location)}` : ''}${item.decisionNote ? ` · Note: ${escapeHtml(item.decisionNote)}` : ''}</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="status ${st === 'rejected' || st === 'cancelled' ? 'status--busy' : st === 'approved' ? '' : 'status--neutral'}">${escapeHtml(item.status || 'pending')}</span>
+          ${st === 'approved' ? `<button type="button" class="text-button" data-ics-appt="${escapeHtml(item.id)}">.ics</button>` : ''}
+          ${canCancel ? `<button type="button" class="text-button" data-cancel-appt="${escapeHtml(item.id)}">Cancel</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    return `${pageHeading('My Bookings & Requests', 'Manage your classroom reservations, computer lab bookings, and faculty appointments.')}
       <div class="section-title-row"><h2>Classroom reservations</h2><a class="text-button" href="find-classroom.html">Reserve another room</a></div>
       <section class="panel" style="margin-bottom:20px;">${roomRows || emptyState('No classroom reservations yet', 'Use Find Free Classroom to search and reserve an available room.')}</section>
       <div class="section-title-row"><h2>Computer lab bookings &amp; requests</h2><a class="text-button" href="computer-labs.html#my-requests">Open lab portal</a></div>
-      <section class="panel">${rows || emptyState('No lab bookings or requests yet', 'Reserve an LPC PC or request an HPC session in Computer Labs.')}</section>`;
+      <section class="panel" style="margin-bottom:20px;">${rows || emptyState('No lab bookings or requests yet', 'Reserve an LPC PC or request an HPC session in Computer Labs.')}</section>
+      <div class="section-title-row"><h2>Faculty office-hour appointments</h2><a class="text-button" href="find-teacher.html">Book with faculty</a></div>
+      <section class="panel">${apptRows || emptyState('No faculty appointments yet', 'Open Find a Teacher to view published office hours and request a meeting.')}</section>`;
   }
 
   function notificationsView() {
@@ -346,14 +399,36 @@
 
   function profileView() {
     const profile = data.profile;
-    const fields = [
-      ['Full name', profile.fullName], ['Student ID', profile.studentId], ['Campus email', profile.email],
-      ['Program', profile.program], ['Year / semester', profile.semester], ['Department', profile.department],
-      ['Section', profile.section], ['Phone', profile.phone]
-    ];
-    return `${pageHeading('My Profile', 'Your student details from your campus account.')}
-      <section class="panel"><div class="section-title-row"><div><h2>Student information</h2><p class="panel-subtitle">Contact the campus office to update your account details.</p></div><span class="read-only">Campus account</span></div>
-      <div class="profile-grid">${fields.map(([label, value]) => `<div class="profile-field"><small>${escapeHtml(label)}</small><strong>${escapeHtml(value || 'Not listed')}</strong></div>`).join('')}</div></section>`;
+    return `${pageHeading('My Profile', 'Update your student profile details or manage your account password.')}
+      <section class="panel" style="margin-bottom:20px;">
+        <div class="section-title-row">
+          <div><h2>Student information</h2><p class="panel-subtitle">Student ID and email stay linked to your campus account.</p></div>
+          <span class="read-only">${escapeHtml(profile.studentId || 'Student')}</span>
+        </div>
+        <div class="profile-grid" style="margin-bottom:18px;">
+          <div class="profile-field"><small>Student ID</small><strong>${escapeHtml(profile.studentId || 'Not assigned')}</strong></div>
+          <div class="profile-field"><small>Campus email</small><strong>${escapeHtml(profile.email || 'Not listed')}</strong></div>
+        </div>
+        <form id="student-profile-form" class="request-form">
+          <label>Full name<input class="input" type="text" name="fullName" maxlength="120" value="${escapeHtml(profile.fullName || '')}" required /></label>
+          <label>Department<input class="input" type="text" name="department" maxlength="80" placeholder="e.g. CSE / AI" value="${escapeHtml(profile.department || '')}" /></label>
+          <label>Program<input class="input" type="text" name="program" maxlength="100" placeholder="e.g. B.Tech" value="${escapeHtml(profile.program || '')}" /></label>
+          <label>Year / semester<input class="input" type="text" name="semester" maxlength="40" placeholder="e.g. 5th Semester" value="${escapeHtml(profile.semester || '')}" /></label>
+          <label>Section<input class="input" type="text" name="section" maxlength="20" placeholder="e.g. A" value="${escapeHtml(profile.section || '')}" /></label>
+          <label>Phone<input class="input" type="tel" name="phone" maxlength="30" placeholder="Optional phone number" value="${escapeHtml(profile.phone || '')}" /></label>
+          <div class="form-wide"><button type="submit" class="button button--primary">Save profile</button></div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="section-title-row">
+          <div><h2>${profile.hasPassword ? 'Change password' : 'Set account password'}</h2><p class="panel-subtitle">${profile.hasPassword ? 'Update your existing password (at least 8 characters).' : 'Your account was created via email code — set a password to sign in with email + password too.'}</p></div>
+        </div>
+        <form id="student-password-form" class="request-form">
+          ${profile.hasPassword ? '<label>Current password<input class="input" type="password" name="currentPassword" required /></label>' : ''}
+          <label>New password<input class="input" type="password" name="newPassword" minlength="8" maxlength="128" required /></label>
+          <div class="form-wide"><button type="submit" class="button button--primary">${profile.hasPassword ? 'Update password' : 'Set password'}</button></div>
+        </form>
+      </section>`;
   }
 
   function render() {
@@ -381,7 +456,7 @@
     }
   }
 
-  function openTeacher(id) {
+  async function openTeacher(id) {
     const teacher = teacherById(id);
     if (!teacher) return;
     selectedTeacherId = id;
@@ -390,9 +465,27 @@
     } catch (error) {
       console.warn('Could not save recently viewed teachers:', error);
     }
+    teacherSlotsState.teacherId = id;
+    teacherSlotsState.loading = true;
+    teacherSlotsState.slots = [];
+    teacherSlotsState.error = '';
     activeView = 'teachers';
     render();
     page.focus();
+    try {
+      const slotRes = await requestJson(`/api/student/faculty/${encodeURIComponent(id)}/slots`);
+      if (teacherSlotsState.teacherId === id) {
+        teacherSlotsState.slots = Array.isArray(slotRes.slots) ? slotRes.slots : [];
+        teacherSlotsState.loading = false;
+        if (selectedTeacherId === id && activeView === 'teachers') render();
+      }
+    } catch (err) {
+      if (teacherSlotsState.teacherId === id) {
+        teacherSlotsState.error = err.message || 'Could not load consultation slots.';
+        teacherSlotsState.loading = false;
+        if (selectedTeacherId === id && activeView === 'teachers') render();
+      }
+    }
   }
 
   function setView(view) {
@@ -492,6 +585,101 @@
     if (event.target.closest('[data-action="back-teachers"]')) {
       selectedTeacherId = null;
       render();
+      return;
+    }
+
+    const pickSlotBtn = event.target.closest('[data-pick-slot]');
+    if (pickSlotBtn) {
+      const form = document.getElementById('student-appointment-form');
+      if (form) {
+        form.elements.availabilityId.value = pickSlotBtn.dataset.pickSlot || '';
+        form.elements.date.value = pickSlotBtn.dataset.slotDate || '';
+        form.elements.startTime.value = pickSlotBtn.dataset.slotStart || '';
+        form.elements.endTime.value = pickSlotBtn.dataset.slotEnd || '';
+        form.elements.purpose?.focus();
+      }
+      return;
+    }
+
+    const exportTtBtn = event.target.closest('[data-export-teacher-tt]');
+    if (exportTtBtn) {
+      const tid = exportTtBtn.dataset.exportTeacherTt;
+      const teacher = teacherById(tid);
+      const entries = (data.timetable || []).filter((e) => e.teacherId === tid).map((e) => ({
+        ...e,
+        teacherName: teacher?.fullName || '',
+      }));
+      if (entries.length) {
+        window.CampusCalendar?.downloadWeeklyTimetable(entries, `${(teacher?.fullName || 'faculty').toLowerCase().replace(/\s+/g, '-')}-timetable.ics`);
+        showToast('Weekly timetable exported (.ics).');
+      }
+      return;
+    }
+
+    const icsRoomBtn = event.target.closest('[data-ics-room]');
+    if (icsRoomBtn) {
+      const item = (data.classroomReservations || []).find((r) => r.id === icsRoomBtn.dataset.icsRoom);
+      if (item) {
+        window.CampusCalendar?.downloadEvent({
+          uid: `room-${item.id}@campusspace`,
+          title: `Classroom Reservation: ${item.roomName || item.roomNumber || 'Room'}`,
+          location: [item.building, item.roomName || item.roomNumber].filter(Boolean).join(' · '),
+          date: item.date,
+          startTime: item.startTime,
+          endTime: item.endTime,
+        }, `classroom-${item.date}.ics`);
+      }
+      return;
+    }
+
+    const icsLabBtn = event.target.closest('[data-ics-lab]');
+    if (icsLabBtn) {
+      const item = (data.requests || []).find((r) => r.id === icsLabBtn.dataset.icsLab);
+      if (item && item.startTime && item.endTime) {
+        window.CampusCalendar?.downloadEvent({
+          uid: `lab-${item.id}@campusspace`,
+          title: `Lab Slot: ${item.labName || 'Computer Lab'}`,
+          description: item.purpose || '',
+          location: [item.labName, item.computerName].filter(Boolean).join(' · '),
+          date: item.date,
+          startTime: item.startTime,
+          endTime: item.endTime,
+        }, `lab-${item.date}.ics`);
+      }
+      return;
+    }
+
+    const icsApptBtn = event.target.closest('[data-ics-appt]');
+    if (icsApptBtn) {
+      const item = (data.appointments || []).find((a) => a.id === icsApptBtn.dataset.icsAppt);
+      if (item) {
+        window.CampusCalendar?.downloadEvent({
+          uid: `appt-${item.id}@campusspace`,
+          title: `Office-Hour Meeting: ${item.teacherName || 'Faculty'}`,
+          description: item.purpose || '',
+          location: item.location || 'Faculty Office',
+          date: item.date,
+          startTime: item.startTime,
+          endTime: item.endTime,
+        }, `appointment-${item.date}.ics`);
+      }
+      return;
+    }
+
+    const cancelApptBtn = event.target.closest('[data-cancel-appt]');
+    if (cancelApptBtn) {
+      if (!window.confirm('Cancel this consultation appointment?')) return;
+      cancelApptBtn.disabled = true;
+      try {
+        await requestJson(`/api/student/appointments/${encodeURIComponent(cancelApptBtn.dataset.cancelAppt)}`, { method: 'DELETE' });
+        const item = (data.appointments || []).find((a) => a.id === cancelApptBtn.dataset.cancelAppt);
+        if (item) { item.status = 'cancelled'; item.active = false; }
+        showToast('Consultation appointment cancelled.');
+        render();
+      } catch (error) {
+        showToast(error.message || 'Could not cancel appointment.');
+        cancelApptBtn.disabled = false;
+      }
       return;
     }
     const cancelRoomBtn = event.target.closest('[data-cancel-room]');
@@ -607,6 +795,69 @@
         setView('requests');
       } catch (error) {
         showToast(error.message || 'Could not send your lab request.');
+        submit.disabled = false;
+      }
+      return;
+    }
+
+    if (event.target.id === 'student-appointment-form') {
+      event.preventDefault();
+      if (!selectedTeacherId) return;
+      const form = event.target;
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      const values = Object.fromEntries(new FormData(form));
+      values.teacherId = selectedTeacherId;
+      try {
+        const created = await requestJson('/api/student/appointments', { method: 'POST', body: JSON.stringify(values) });
+        if (!Array.isArray(data.appointments)) data.appointments = [];
+        if (created.appointment) data.appointments.unshift(created.appointment);
+        showToast(created.message || 'Consultation request sent.');
+        setView('requests');
+      } catch (error) {
+        showToast(error.message || 'Could not submit appointment request.');
+        submit.disabled = false;
+      }
+      return;
+    }
+
+    if (event.target.id === 'student-profile-form') {
+      event.preventDefault();
+      const form = event.target;
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const res = await requestJson('/api/student/profile', {
+          method: 'PATCH',
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        data.profile = { ...data.profile, ...(res.profile || {}) };
+        showToast(res.message || 'Profile saved.');
+        render();
+      } catch (error) {
+        showToast(error.message || 'Could not update profile.');
+      } finally {
+        submit.disabled = false;
+      }
+      return;
+    }
+
+    if (event.target.id === 'student-password-form') {
+      event.preventDefault();
+      const form = event.target;
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const res = await requestJson('/api/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        data.profile.hasPassword = true;
+        form.reset();
+        showToast(res.message || 'Password updated successfully.');
+        render();
+      } catch (error) {
+        showToast(error.message || 'Could not update password.');
         submit.disabled = false;
       }
     }

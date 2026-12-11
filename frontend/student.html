@@ -5,23 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f5f7fb" />
   <title>Student Dashboard | CampusSpace</title>
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="student.css" />
   <link rel="stylesheet" href="theme.css" />
   <script src="theme.js" defer></script>
   <script src="email-otp-login.js" defer></script>
+  <script src="calendar-export.js" defer></script>
   <script src="campus-map.js" defer></script>
   <script src="student.js" defer></script>
 </head>
 <body>
   <section class="login-screen" id="login-screen" aria-labelledby="login-title">
     <div class="login-card">
-      <a class="brand brand--login" href="index.html"><span class="brand-mark">C</span> CampusSpace</a>
+      <a class="brand brand--login" href="index.html"><img class="brand-logo-img" src="campusspace-logo.jpg" alt="" /> CampusSpace</a>
       <p class="eyebrow">YOUR CAMPUS, MADE SIMPLE</p>
       <h1 id="login-title">Welcome to your student space</h1>
       <p class="muted">Sign in with your campus account to find teachers, rooms, and computer labs.</p>
-      <div class="auth-tabs" id="auth-method-tabs" role="tablist" aria-label="Sign-in method">
+      <div class="auth-tabs auth-tabs--three" id="auth-method-tabs" role="tablist" aria-label="Sign-in method">
         <button type="button" class="auth-tab is-active" id="tab-password" role="tab" aria-selected="true" aria-controls="login-form">Password</button>
         <button type="button" class="auth-tab" id="tab-email-otp" role="tab" aria-selected="false" aria-controls="email-otp-form">Email code</button>
+        <button type="button" class="auth-tab" id="tab-reset-password" role="tab" aria-selected="false" aria-controls="password-reset-form">Reset password</button>
       </div>
       <form id="login-form" class="login-form">
         <label for="login-email">Campus email</label>
@@ -29,6 +32,7 @@
         <label for="login-password">Password</label>
         <input id="login-password" name="password" type="password" autocomplete="current-password" required />
         <button class="button button--primary button--wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        <button class="button button--quiet button--wide" id="forgot-password-link" type="button">Forgot password? Reset via email</button>
       </form>
       <form id="email-otp-form" class="login-form" novalidate hidden>
         <div id="otp-step-email" class="otp-step">
@@ -48,6 +52,26 @@
           <button class="button button--quiet button--wide" id="otp-resend-button" type="button">Resend code</button>
         </div>
       </form>
+      <form id="password-reset-form" class="login-form" novalidate hidden>
+        <div id="reset-step-email" class="otp-step">
+          <label for="reset-email">Account email address</label>
+          <input id="reset-email" name="email" type="email" autocomplete="email" required />
+          <p class="otp-hint">Enter your student email to receive a 6-digit reset code and choose a new password.</p>
+          <button class="button button--primary button--wide" id="reset-send-button" type="submit">Send reset code <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="reset-step-confirm" class="otp-step" hidden>
+          <div class="otp-target-row">
+            <span>Reset code sent to <strong id="reset-sent-target"></strong></span>
+            <button type="button" class="text-button" id="reset-change-email">Change email</button>
+          </div>
+          <label for="reset-code">6-digit reset code</label>
+          <input id="reset-code" class="otp-code-input" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" />
+          <label for="reset-new-password">New password (min 8 characters)</label>
+          <input id="reset-new-password" name="newPassword" type="password" minlength="8" autocomplete="new-password" required />
+          <button class="button button--primary button--wide" id="reset-confirm-button" type="submit">Update password <span aria-hidden="true">→</span></button>
+          <button class="button button--quiet button--wide" id="reset-resend-button" type="button">Resend code</button>
+        </div>
+      </form>
       <p class="form-message" id="login-message" role="alert"></p>
       <a class="back-link" href="index.html">← Back to CampusSpace</a>
     </div>
@@ -55,7 +79,7 @@
 
   <div class="app-shell" id="app-shell" hidden>
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="student.html"><span class="brand-mark">C</span> CampusSpace</a>
+      <a class="brand" href="student.html"><img class="brand-logo-img" src="campusspace-logo.jpg" alt="" /> CampusSpace</a>
       <p class="sidebar-label">STUDENT MENU</p>
       <nav class="navigation" aria-label="Student navigation">
         <button class="nav-item is-active" data-view="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>

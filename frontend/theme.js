@@ -43,4 +43,10 @@
   } else {
     initializeThemeControl();
   }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => null);
+    }, { once: true });
+  }
 })();

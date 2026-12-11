@@ -18,6 +18,7 @@ const files = [
   'classroom_reservations.json',
   'classroom_maintenance.json',
   'teacher_availability.json',
+  'appointments.json',
   'laboratories.json',
   'lab_bookings.json',
   'notifications.json',

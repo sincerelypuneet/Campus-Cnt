@@ -114,7 +114,15 @@
 
   function dashboard() {
     const name = data.profile.fullName || 'Faculty';
-    const todayRows = (data.todayClasses || []).map(renderClassRow).join('');
+    const roomCards = (data.todayClasses || []).map(renderClassRow).join('');
+    const pendingAppointments = (data.appointments || []).filter((a) => String(a.status || '').toLowerCase() === 'pending');
+    const pendingApptRows = pendingAppointments.slice(0, 4).map((a) => `
+      <div class="resource-row">
+        <span class="resource-symbol" aria-hidden="true">📅</span>
+        <div class="resource-info"><strong>${escapeHtml(a.studentName || 'Student')} · ${escapeHtml(a.date)} (${escapeHtml(a.startTime)}–${escapeHtml(a.endTime)})</strong><small>${escapeHtml(a.purpose || 'Office-hour request')}</small></div>
+        <button type="button" class="text-button" data-go="availability">Review</button>
+      </div>`).join('');
+    const todayRows = roomCards;
     const availRows = (data.availability || []).slice(0, 4).map((slot) => `
       <div class="resource-row">
         <span class="resource-symbol" aria-hidden="true">✓</span>
@@ -146,6 +154,10 @@
           <div class="resource-list">${availRows || emptyState('No office hours published', 'Add slots in Office Availability so students can find you.')}</div>
         </div>
         <div class="panel">
+          <div class="section-title-row"><div><h2>Pending student appointments (${pendingAppointments.length})</h2><p class="panel-subtitle">Consultation requests awaiting review</p></div><button class="text-button" data-go="availability">Open queue</button></div>
+          <div class="resource-list">${pendingApptRows || emptyState('No pending requests', 'Student office-hour requests will appear here.')}</div>
+        </div>
+        <div class="panel">
           <div class="section-title-row"><div><h2>Important announcements</h2><p class="panel-subtitle">Updates for faculty</p></div><button class="text-button" data-go="notifications">All updates</button></div>
           <div class="announcement-list">${announcements || emptyState('No announcements', 'Campus notices will appear here.')}</div>
         </div>
@@ -158,7 +170,7 @@
     const entries = (timetableFilter === 'today' ? (data.todayClasses || []) : (data.timetable || []))
       .slice()
       .sort((a, b) => dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day) || String(a.startTime).localeCompare(String(b.startTime)));
-    return `${pageHeading('My Timetable', 'Your scheduled lectures and labs (managed by Academic Admin).')}
+    return `${pageHeading('My Timetable', 'Your scheduled lectures and labs (managed by Academic Admin).', '<button type="button" class="button button--primary" data-export-teacher-tt="1">Export Timetable (.ics)</button>')}
       <div class="toolbar">
         <select class="input" id="faculty-tt-filter" style="max-width:220px">
           <option value="weekly" ${timetableFilter === 'weekly' ? 'selected' : ''}>Full Weekly View</option>
@@ -180,7 +192,24 @@
         <button type="button" class="button button--quiet" data-remove-slot="${escapeHtml(slot.id)}">Remove</button>
       </div>`).join('');
 
-    return `${pageHeading('Office Availability', 'Publish confirmed consultation hours. Students only see explicitly published free slots.')}
+    const appts = data.appointments || [];
+    const apptHtml = appts.map((appt) => {
+      const st = String(appt.status || 'pending').toLowerCase();
+      const statusBadge = st === 'approved' ? '' : st === 'rejected' || st === 'cancelled' ? 'status--busy' : 'status--neutral';
+      return `<div class="timetable-item">
+        <div>
+          <strong>${escapeHtml(appt.studentName || 'Student')}${appt.studentCode ? ` (${escapeHtml(appt.studentCode)})` : ''} · ${escapeHtml(appt.date)} (${escapeHtml(appt.startTime)}–${escapeHtml(appt.endTime)})</strong>
+          <small>${escapeHtml(appt.purpose || 'Consultation')}${appt.decisionNote ? ` · Note: ${escapeHtml(appt.decisionNote)}` : ''}</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="status ${statusBadge}">${escapeHtml(appt.status || 'pending')}</span>
+          ${st === 'pending' ? `<button type="button" class="button button--primary" data-appt-approve="${escapeHtml(appt.id)}">Approve</button><button type="button" class="button button--quiet" data-appt-reject="${escapeHtml(appt.id)}">Decline</button>` : ''}
+          ${st === 'approved' ? `<button type="button" class="text-button" data-ics-appt="${escapeHtml(appt.id)}">.ics</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    return `${pageHeading('Office Availability & Appointments', 'Publish consultation hours and manage student office-hour requests.')}
       <section class="panel" style="margin-bottom:18px;">
         <div class="section-title-row"><div><h2>Add availability slot</h2><p class="panel-subtitle">Validated against your scheduled classes automatically.</p></div></div>
         <form id="teacher-availability-form" class="request-form">
@@ -192,9 +221,13 @@
           <div class="form-wide"><button class="button button--primary" type="submit">Publish availability slot</button></div>
         </form>
       </section>
-      <section class="panel">
+      <section class="panel" style="margin-bottom:18px;">
         <div class="section-title-row"><div><h2>Published slots</h2><p class="panel-subtitle">${slots.length} active slot${slots.length === 1 ? '' : 's'}</p></div></div>
         ${listHtml || emptyState('No slots published yet', 'Use the form above to add student consultation hours.')}
+      </section>
+      <section class="panel">
+        <div class="section-title-row"><div><h2>Student consultation appointments</h2><p class="panel-subtitle">${appts.length} appointment${appts.length === 1 ? '' : 's'}</p></div></div>
+        ${apptHtml || emptyState('No consultation requests yet', 'Students can request an appointment during your published slots.')}
       </section>`;
   }
 
@@ -361,6 +394,59 @@
   page.addEventListener('click', async (event) => {
     const goBtn = event.target.closest('[data-go]');
     if (goBtn) return setView(goBtn.dataset.go);
+
+    if (event.target.closest('[data-export-teacher-tt]')) {
+      if (!data.timetable.length) return showToast('No timetable classes to export.');
+      window.CampusCalendar?.downloadWeeklyTimetable(
+        data.timetable.map((e) => ({ ...e, teacherName: data.profile.fullName })),
+        `${(data.profile.fullName || 'faculty').toLowerCase().replace(/\s+/g, '-')}-timetable.ics`
+      );
+      showToast('Weekly timetable exported (.ics).');
+      return;
+    }
+
+    const icsApptBtn = event.target.closest('[data-ics-appt]');
+    if (icsApptBtn) {
+      const appt = (data.appointments || []).find((a) => a.id === icsApptBtn.dataset.icsAppt);
+      if (appt) {
+        window.CampusCalendar?.downloadEvent({
+          uid: `appt-${appt.id}@campusspace`,
+          title: `Consultation: ${appt.studentName || 'Student'}`,
+          description: appt.purpose || 'Faculty consultation',
+          location: appt.location || data.profile.officeLocation || 'Faculty Office',
+          date: appt.date,
+          startTime: appt.startTime,
+          endTime: appt.endTime,
+        }, `consultation-${appt.date}.ics`);
+      }
+      return;
+    }
+
+    const approveBtn = event.target.closest('[data-appt-approve]');
+    const rejectBtn = event.target.closest('[data-appt-reject]');
+    if (approveBtn || rejectBtn) {
+      const btn = approveBtn || rejectBtn;
+      const decision = approveBtn ? 'approved' : 'rejected';
+      const apptId = btn.dataset.apptApprove || btn.dataset.apptReject;
+      const note = decision === 'rejected' ? (window.prompt('Optional note for student:') || '') : '';
+      btn.disabled = true;
+      try {
+        const res = await requestJson(`/api/teacher/appointments/${encodeURIComponent(apptId)}/decision`, {
+          method: 'POST',
+          body: JSON.stringify({ decision, note }),
+        });
+        const idx = (data.appointments || []).findIndex((a) => a.id === apptId);
+        if (idx !== -1 && res.appointment) {
+          data.appointments[idx] = { ...data.appointments[idx], ...res.appointment };
+        }
+        showToast(`Appointment ${decision}.`);
+        render();
+      } catch (err) {
+        showToast(err.message || `Could not mark appointment as ${decision}.`);
+        btn.disabled = false;
+      }
+      return;
+    }
 
     const removeSlot = event.target.closest('[data-remove-slot]');
     if (removeSlot) {
