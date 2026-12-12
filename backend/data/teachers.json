@@ -4059,5 +4059,50 @@
     "profileImage": null,
     "active": true,
     "createdAt": "2026-12-11T09:33:53.265Z"
+  },
+  {
+    "id": "7ccba31e-bbda-458f-992d-087d758e2c69",
+    "fullName": "Dr. R. K. Gupta",
+    "email": "rk.gupta@mitsgwalior.in",
+    "contactNumber": "",
+    "phone": "",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "department": "Computer Science & Engineering",
+    "designation": "Professor",
+    "subjectsTaught": [],
+    "assignedClassrooms": [],
+    "profileImage": null,
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "a023bdb4-f34a-42d1-ba05-12939a752186",
+    "fullName": "Dr. Khushboo Agarwal",
+    "email": "khushboo.agarwal@mitsgwalior.in",
+    "contactNumber": "",
+    "phone": "",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "department": "Computer Science & Engineering",
+    "designation": "Assistant Professor",
+    "subjectsTaught": [],
+    "assignedClassrooms": [],
+    "profileImage": null,
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "5ab955c7-d907-4b29-a00a-203a948d2605",
+    "fullName": "Dr. Mahesh Parmar",
+    "email": "mahesh.parmar@mitsgwalior.in",
+    "contactNumber": "",
+    "phone": "",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "department": "Computer Science & Engineering",
+    "designation": "Assistant Professor",
+    "subjectsTaught": [],
+    "assignedClassrooms": [],
+    "profileImage": null,
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
   }
 ]

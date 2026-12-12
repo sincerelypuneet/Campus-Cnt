@@ -1402,5 +1402,842 @@
     "departmentId": "81250a8a-45ca-4aab-8d23-023b6400cc8f",
     "active": true,
     "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "1af632e2-8680-4e57-bef7-ff7f086e3f70",
+    "name": "Introduction to Information Technology",
+    "code": "16261101",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "249219ff-8739-4466-9554-18c05327ad67",
+    "name": "Computer Programming",
+    "code": "16261102",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "3700c6e8-d631-4ca7-800b-24d8e3b54851",
+    "name": "Digital Logic Design",
+    "code": "16261103",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "de591a6d-d314-425e-ad84-7dc2a6396935",
+    "name": "Discrete Structures",
+    "code": "16261104",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "af01604f-090d-489a-99f9-29b7529f7ce0",
+    "name": "Statistical Techniques",
+    "code": "16261105",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "192a6e11-de41-4dc4-b2fe-a5df56599e74",
+    "name": "Computer Programming Lab",
+    "code": "16261106",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "1e9d2d2a-ec1f-4e83-8ddd-ab28d882ef4b",
+    "name": "IT Workshop",
+    "code": "16261107",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "68192af4-32fe-4ff6-920b-a6cefc335703",
+    "name": "Semester Proficiency",
+    "code": "16261108",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "aab31e39-4b59-4da4-a800-276e4355eef9",
+    "name": "Micro Project-I",
+    "code": "16261109",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "206e9b1e-8d4b-4afc-ae50-c14f2b418a87",
+    "name": "Language Lab",
+    "code": "16261110",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "9cd1a4a0-981b-48b4-851e-2a551501d44c",
+    "name": "Mandatory Induction Programme (MIP)",
+    "code": "16261111",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "c80dcaf8-bd06-431e-b382-926d84d76406",
+    "name": "Novel Engaging Course (NEC)",
+    "code": "IT-NEC",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "82a0a72e-24fd-4af3-bac0-8c7a328267f1",
+    "name": "Mentor Mentee Meeting",
+    "code": "IT-MENTOR",
+    "branch": "IT",
+    "departmentId": "c4b46322-a354-4b62-9d04-3b7b51a0ff2d",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "a3636ff4-2250-4142-bad8-d3e962c788b6",
+    "name": "Emerging Technologies in Computer Science",
+    "code": "15261101",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "8650da0b-d1c4-4c62-aece-c4010c1cffd5",
+    "name": "Computer Programming",
+    "code": "15261102",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "213e4418-a761-499a-8b79-24d1007a2e69",
+    "name": "Digital Electronics",
+    "code": "15261103",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "af4b6bf7-f298-484e-9134-ef1f8adb2bce",
+    "name": "Cyber World and Security Concern",
+    "code": "15261104",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "f5f7ad86-267b-44de-b441-10e044b82053",
+    "name": "Engineering Mathematics-I",
+    "code": "15261105",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "6178a0d7-580b-4ced-b0c3-4c6c37b71cb7",
+    "name": "Computer Programming Lab",
+    "code": "15261106",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "46a06458-68c2-48a9-b6b0-d717a1049055",
+    "name": "CS Foundation Lab (Digital Electronics Lab)",
+    "code": "15261107",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "21d32e58-3611-4e16-b331-365698f29586",
+    "name": "Semester Proficiency",
+    "code": "15261108",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "21e6a67c-2fa6-46ac-adc4-3e8f2149288d",
+    "name": "Micro Project-I",
+    "code": "15261109",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "00283532-ec98-40ef-a06c-a27786f789f7",
+    "name": "Language Lab",
+    "code": "15261110",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "68e36607-e797-4405-bd2f-46df9b9ba3ec",
+    "name": "Mandatory Workshop on Report Writing",
+    "code": "15261111",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "ebe37828-43d0-412e-a420-839d52d8b777",
+    "name": "Induction Programme",
+    "code": "15261112",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "a50853a6-fead-4432-a502-e3603b6ca715",
+    "name": "Engineering Mathematics-II",
+    "code": "15252101",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "6a202c70-ed28-46de-b587-b1f796fc16cf",
+    "name": "Data Structures",
+    "code": "15252102",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "3f19c9a9-c352-4188-8077-000586761818",
+    "name": "Database Management System",
+    "code": "15252103",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "e670b0fb-57e8-40d5-a874-90fe72508b41",
+    "name": "Software Engineering",
+    "code": "15252104",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "1c50fb5d-be02-488d-a962-96890a9037c4",
+    "name": "Computer Networks",
+    "code": "15252105",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "5b79f86d-621a-4d4b-8b0f-f80febde335e",
+    "name": "Data Structures Lab",
+    "code": "15252106",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "c713a1f8-791e-4b99-9b09-4faf578fbcd6",
+    "name": "Database Management System Lab",
+    "code": "15252107",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "e5759f28-0b08-4545-a5b7-ae1748e3ebdd",
+    "name": "Problem Solving through Python Programming",
+    "code": "15252108",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "dd05d002-7d9f-4600-9a37-6da8748b8dca",
+    "name": "Semester Proficiency",
+    "code": "15252109",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "9194f73f-be92-408b-8956-8bbc3df86c7f",
+    "name": "Macro Project-I",
+    "code": "15252110",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "8dd27b65-c369-4885-b93b-9fe6bcb0a387",
+    "name": "Self-learning / Presentation (SWAYAM/NPTEL/MOOC)",
+    "code": "15252111",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "692c8c85-467a-49cb-841f-130b0840eca4",
+    "name": "Cyber Security",
+    "code": "15252112",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "76e5ef56-96e6-4d21-aa84-d7fcd85252be",
+    "name": "Novel Engaging Course (Activity Based Learning)",
+    "code": "NECXXXXX",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "77f2c40d-8368-4cab-b338-5cd9ff452d62",
+    "name": "Compiler Design",
+    "code": "15243101",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "be44e683-58cd-4b80-b130-8bd7063e1c4b",
+    "name": "Optimization Techniques",
+    "code": "15243102",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "2c892c2a-af99-4512-b04f-b0cd3d07203d",
+    "name": "Artificial Intelligence & Machine Learning",
+    "code": "15243103",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "2d10c075-390b-4dd3-8946-7fa325644cfd",
+    "name": "Blockchain Technology & Cryptography",
+    "code": "15243104",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "53b48a2f-1d56-403b-820c-2cd148d03923",
+    "name": "Departmental Elective-I (DE-1)",
+    "code": "15243105",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "632857af-80a0-4e32-81b7-3323083c3eb5",
+    "name": "Blockchain Technology & Cryptography Lab",
+    "code": "15243106",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "726d89b3-6f68-4269-ad37-150d93dff760",
+    "name": "Artificial Intelligence & Machine Learning Lab",
+    "code": "15243107",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "3d6d68a4-4330-44ff-b4fc-6b8c255695de",
+    "name": "Java Programming Lab",
+    "code": "15243108",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "450bc117-e2d9-4c62-95b7-f827e7e66c55",
+    "name": "Semester Proficiency",
+    "code": "15243109",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "32e6a822-75fc-4304-a210-1d7fa72789e7",
+    "name": "Cornerstone Project",
+    "code": "15243110",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "9e54dff8-97ca-4711-a920-871f9decee98",
+    "name": "Supply Chain Management",
+    "code": "15243111",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "8c4bb57c-f884-492d-a32f-cbfa9781cb67",
+    "name": "Mandatory Workshop (IoT / Dept Level)",
+    "code": "15243112",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "0889e562-3a7d-49b1-9de7-19fdde8ed3ee",
+    "name": "Universal Human Values & Professional Ethics (UHVPE)",
+    "code": "1000008",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "d9750b18-546c-47b7-9e91-ebf0b2f49050",
+    "name": "Open Category-2 (OC-2)",
+    "code": "OC-2",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "7b4f7d18-7c05-4b9e-8a4f-a9fba096b312",
+    "name": "Departmental Elective-II Mentoring",
+    "code": "DE-2",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "f86ca80f-d3b6-4df3-84da-95262b148f7f",
+    "name": "Departmental Elective-III Mentoring",
+    "code": "DE-3",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "e17f9228-e3e0-4379-a33b-391f50fe0621",
+    "name": "Departmental Lab",
+    "code": "3150701",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "51a908ad-795f-44d3-b0ce-bf59b8e4d2d3",
+    "name": "Creative Problem Solving",
+    "code": "3150702",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "cb576e94-7859-47b6-9ecf-0da8d5f98292",
+    "name": "Professional Skills & Competencies (PSC)",
+    "code": "3150703",
+    "branch": "CSE",
+    "departmentId": "d59a3fe2-803c-49f6-8ac8-0384ee8aed05",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "8cebc4e1-52c9-4384-8f29-7dd1d18f0679",
+    "name": "Virtual Design & Graphics (ICSD)",
+    "code": "29251101",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "e61de0ba-a4c0-4fee-8acb-20bb22a63155",
+    "name": "Computer Programming",
+    "code": "29251102",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "47199702-2465-4733-bfeb-82041c57034e",
+    "name": "Digital Circuit Design",
+    "code": "29251103",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "309afb87-c336-4c3d-bfc0-64770188ac43",
+    "name": "Cyber World and Security Concern",
+    "code": "29251104",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "22aec00f-54ad-42fd-823d-1684cbad39e5",
+    "name": "Linear Algebra",
+    "code": "29251105",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "fa9be28c-6771-4da5-a76e-08a3b74492dc",
+    "name": "Computer Programming Lab",
+    "code": "29251106",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "f9d2a18a-df02-4447-9d18-f5d2c1cdb99e",
+    "name": "Virtual Design & Graphics Lab",
+    "code": "29251107",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "6aaade17-4878-4008-8be9-59b288f74173",
+    "name": "Semester Proficiency",
+    "code": "29251108",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "39c6be8d-330b-4282-a245-183ae15bdf2a",
+    "name": "Micro Project-I",
+    "code": "29251109",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "bfc00d30-63d4-4c43-b079-0d8fc74df9dc",
+    "name": "Language Lab",
+    "code": "29251110",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "65c0962b-b57c-438f-9a0f-3d183e4380e8",
+    "name": "Probability and Random Process",
+    "code": "29252101",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "e693fe7e-3473-4bd6-9931-a8e4999c375a",
+    "name": "Data Structures",
+    "code": "29252102",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "ecabc24a-fd42-4f32-88b8-ea1d44dedbb6",
+    "name": "Software Engineering",
+    "code": "29252103",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "2939803b-fe4e-4b45-8b35-3f6e4539d0ca",
+    "name": "Web Technologies",
+    "code": "29252104",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "b52683e2-94e7-4f51-b28a-5bfb5b05f15f",
+    "name": "Database Management System",
+    "code": "29252105",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "2c495c47-ce35-4969-b171-698d8d5dd80e",
+    "name": "Data Structures Lab",
+    "code": "29252106",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "8193d0be-ec31-428f-b1e9-37b7379dc0e9",
+    "name": "Database Management System Lab",
+    "code": "29252107",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "427cf6c1-b0fe-44bc-8ed8-ca125cdebe3a",
+    "name": "Problem Solving through Python Programming",
+    "code": "29252108",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "e07cf070-1914-4295-b7de-42cf84e331ea",
+    "name": "Semester Proficiency",
+    "code": "29252109",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "2b3c212d-0372-47a6-a15e-9b109f40a4ba",
+    "name": "Macro Project-I",
+    "code": "29252110",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "90271fd5-f9c0-4196-8a94-1276cdccf765",
+    "name": "Self-learning / Presentation (SWAYAM/NPTEL/MOOC)",
+    "code": "29252112",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "2412d33c-66ed-4137-928a-95abb2609c75",
+    "name": "Cyber Security",
+    "code": "29252113",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "e21631a6-c8ab-4a74-8210-a9ecffeb9ea7",
+    "name": "Compiler Design",
+    "code": "29243101",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "ba928359-244a-44a4-8b6d-e9dc4146b68d",
+    "name": "IoT System Design",
+    "code": "29243102",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "b0bf710c-8ddc-4158-bb0e-c6fd38cf0eee",
+    "name": "Artificial Intelligence & Machine Learning",
+    "code": "29243103",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "85b460ae-6f21-4734-b724-08a1a3d0ff12",
+    "name": "Microprocessor & Interfacing",
+    "code": "29243104",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "b72d0364-492a-4c74-a0c4-1539ab6c05be",
+    "name": "Departmental Elective-I",
+    "code": "29243105",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "8a70a26d-4841-49cf-b5e9-4cfc9235d2f9",
+    "name": "IoT System Design Lab",
+    "code": "29243106",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "4a327a4b-821e-4c3c-bfe2-56898eb0a1b5",
+    "name": "Artificial Intelligence & Machine Learning Lab",
+    "code": "29243107",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "d34a157d-66c1-47e3-a994-9ac694c1ae03",
+    "name": "Java Programming Lab",
+    "code": "29243108",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "0a58fc94-d2d8-45cc-b719-39868f142fa4",
+    "name": "Semester Proficiency",
+    "code": "29243109",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "e923060d-30f7-4b1c-a3b3-dd964b233889",
+    "name": "Cornerstone Project",
+    "code": "29243110",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "a0f01116-7123-4f35-9633-c2ff06be9746",
+    "name": "Supply Chain Management",
+    "code": "29243111",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "cd944c8e-d1db-4d46-830b-052b9a7b6f2c",
+    "name": "Departmental Lab",
+    "code": "3290701",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "4c280ff8-ffc0-4644-bbb0-d1360a77f023",
+    "name": "Creative Problem Solving",
+    "code": "3290702",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "ee58b912-6166-4fb6-bf73-4e350d2624f1",
+    "name": "Professional Skills & Competencies (PSC)",
+    "code": "3290703",
+    "branch": "CSD",
+    "departmentId": "252095d7-6b4b-4f61-9156-818384f89a14",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
   }
 ]

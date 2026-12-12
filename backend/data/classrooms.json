@@ -2079,5 +2079,235 @@
     ],
     "active": true,
     "createdAt": "2026-12-11T14:51:13.462Z"
+  },
+  {
+    "id": "bb00bbe7-04fc-4595-a9eb-1828f2a83f6a",
+    "name": "PL-1 (Programming Lab 1)",
+    "roomNumber": "PL-1",
+    "classroomNumber": "PL-1",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "bf68034a-80c5-4d1b-8097-daa93dcd8729",
+    "name": "PL-2 (Programming Lab 2)",
+    "roomNumber": "PL-2",
+    "classroomNumber": "PL-2",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "2fed7415-e8fd-4da8-a5d3-b2233d5716ea",
+    "name": "PL-3 / J143 (Data Science Lab)",
+    "roomNumber": "PL-3",
+    "classroomNumber": "PL-3",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "ed3090a2-6be8-4f7f-a643-ae774f68dacb",
+    "name": "PL-4 / J142 (ML Lab)",
+    "roomNumber": "PL-4",
+    "classroomNumber": "PL-4",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "4923e138-79d5-4662-a355-27072984adaa",
+    "name": "PL-5 (Programming Lab 5)",
+    "roomNumber": "PL-5",
+    "classroomNumber": "PL-5",
+    "building": "Main Building",
+    "floor": "0",
+    "floorNumber": 0,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "4fc75a0d-c673-4de6-89db-b42e229c9b79",
+    "name": "CC Lab / J140 (Cloud Computing Lab)",
+    "roomNumber": "CC Lab",
+    "classroomNumber": "CC Lab",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "0e9231b2-80eb-49d7-96bd-e3366cb8e3e4",
+    "name": "DCS Lab / J133 (Digital Circuit Lab)",
+    "roomNumber": "DCS Lab",
+    "classroomNumber": "DCS Lab",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "a57ab670-8273-4369-9389-ef5ca8721a27",
+    "name": "IT DS Lab (J146)",
+    "roomNumber": "DS Lab",
+    "classroomNumber": "DS Lab",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "a54e01be-dc3b-498c-abb6-19951d97c36b",
+    "name": "IT CL Lab (J141)",
+    "roomNumber": "CL Lab",
+    "classroomNumber": "CL Lab",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "75341df6-28ab-46c8-9a0e-4e045f80b5f4",
+    "name": "IT PL Lab (J144)",
+    "roomNumber": "PL Lab",
+    "classroomNumber": "PL Lab",
+    "building": "Main Building",
+    "floor": "1",
+    "floorNumber": 1,
+    "capacity": 35,
+    "seatingCapacity": 35,
+    "roomType": "Laboratory",
+    "availabilityStatus": "available",
+    "facilities": [
+      "PCs",
+      "Projector"
+    ],
+    "resources": [
+      "PCs",
+      "Projector"
+    ],
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
   }
 ]

@@ -69,7 +69,7 @@
   }
 
   function sortTimetableClassGroups(list) {
-    const semOrder = { 'III Sem': 1, 'V Sem': 2, 'VII Sem': 3 };
+    const semOrder = { 'I Sem': 0, 'III Sem': 1, 'V Sem': 2, 'VII Sem': 3 };
     return [...new Set((list || []).filter(Boolean))].sort((a, b) => {
       const aSem = Object.keys(semOrder).find((k) => a.includes(k)) || '';
       const bSem = Object.keys(semOrder).find((k) => b.includes(k)) || '';

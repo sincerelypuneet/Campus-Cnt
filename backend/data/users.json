@@ -2238,5 +2238,32 @@
     "studentId": "0f13a151-6c5e-4083-8d69-b054c84cdcda",
     "active": true,
     "createdAt": "2026-12-11T14:54:23.438Z"
+  },
+  {
+    "id": "6731d007-4c92-4e62-8fd3-e2776b6526fb",
+    "email": "rk.gupta@mitsgwalior.in",
+    "passwordHash": "$2b$10$Ktl1oPmt478Gw7vZvjl.3.h2vFmIwAqdtVm0zrAb4rJ157c/qcgqa",
+    "role": "teacher",
+    "teacherId": "7ccba31e-bbda-458f-992d-087d758e2c69",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "8b35ea6b-5b3d-459a-9cfb-2e2214a52060",
+    "email": "khushboo.agarwal@mitsgwalior.in",
+    "passwordHash": "$2b$10$OF1KeuhQ3dYmS.j1zqAms.fc43G0iNq2fuSOUrzO2Td4UQ8WtUcva",
+    "role": "teacher",
+    "teacherId": "a023bdb4-f34a-42d1-ba05-12939a752186",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
+  },
+  {
+    "id": "bf9c28a4-0687-4e89-93a8-dfd8cccc8ff2",
+    "email": "mahesh.parmar@mitsgwalior.in",
+    "passwordHash": "$2b$10$atX7kBYzttk3i0Ew7lJLtuhOk0OapId6gXFReINUmGIUPxTX.EN3e",
+    "role": "teacher",
+    "teacherId": "5ab955c7-d907-4b29-a00a-203a948d2605",
+    "active": true,
+    "createdAt": "2026-12-12T04:04:42.283Z"
   }
 ]
