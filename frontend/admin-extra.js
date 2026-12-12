@@ -723,6 +723,9 @@
         if (settingsForm.elements.noShowGraceMinutes) {
           settingsForm.elements.noShowGraceMinutes.value = s.reservations?.noShowGraceMinutes || 15;
         }
+        if (settingsForm.elements.requirePhysicalQrToken) {
+          settingsForm.elements.requirePhysicalQrToken.checked = Boolean(s.reservations?.requirePhysicalQrToken);
+        }
 
         const storageWarningEl = document.getElementById('admin-storage-health-banner');
         if (storageWarningEl && res.diagnostics) {
@@ -816,6 +819,7 @@
                 maxActiveBookingsPerStudent: Number(settingsForm.elements.maxActiveBookingsPerStudent.value),
                 autoReleaseNoShows: Boolean(settingsForm.elements.autoReleaseNoShows?.checked),
                 noShowGraceMinutes: Number(settingsForm.elements.noShowGraceMinutes?.value || 15),
+                requirePhysicalQrToken: Boolean(settingsForm.elements.requirePhysicalQrToken?.checked),
               },
             }),
           });
@@ -1093,20 +1097,49 @@
     const opsStatusEl = document.getElementById('admin-ops-status');
     const blackoutForm = document.getElementById('admin-blackout-form');
     const blackoutsListEl = document.getElementById('admin-blackouts-list');
+    const overrideForm = document.getElementById('admin-override-form');
+    const overrideRoomSelect = document.getElementById('admin-override-classroom');
+    const overridesListEl = document.getElementById('admin-overrides-list');
     const eventsListEl = document.getElementById('admin-events-list');
     const issuesListEl = document.getElementById('admin-issues-list');
     const issueFilterEl = document.getElementById('issue-status-filter');
     const noShowSweepBtn = document.getElementById('admin-run-noshow-btn');
 
     async function loadOperationsData() {
-      if (!blackoutsListEl && !eventsListEl && !issuesListEl) return;
+      if (!blackoutsListEl && !eventsListEl && !issuesListEl && !overridesListEl) return;
       try {
         const issQuery = issueFilterEl?.value ? `?status=${encodeURIComponent(issueFilterEl.value)}` : '';
-        const [blkRes, evtRes, issRes] = await Promise.all([
+        const [blkRes, evtRes, issRes, ovrRes, roomsRes] = await Promise.all([
           fetchJSON('/api/blackouts'),
           fetchJSON('/api/event-requests'),
           fetchJSON(`/api/admin/issues${issQuery}`),
+          fetchJSON('/api/admin/timetable-overrides').catch(() => ({ overrides: [] })),
+          overrideRoomSelect ? fetchJSON('/api/admin/classrooms').catch(() => []) : Promise.resolve([]),
         ]);
+
+        if (overrideRoomSelect && Array.isArray(roomsRes) && roomsRes.length) {
+          const prevVal = overrideRoomSelect.value;
+          const activeRooms = roomsRes.filter((r) => r && r.active !== false);
+          overrideRoomSelect.innerHTML = `<option value="">-- Select classroom --</option>${activeRooms.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name || r.roomNumber)} (${escapeHtml(r.building || '')})</option>`).join('')}`;
+          if (prevVal) overrideRoomSelect.value = prevVal;
+        }
+
+        if (overridesListEl) {
+          const overrides = ovrRes.overrides || [];
+          overridesListEl.innerHTML = overrides.length
+            ? overrides.map((o) => `
+                <article class="admin-maintenance-card">
+                  <div class="admin-maintenance-info">
+                    <strong>${escapeHtml(o.title)} (${escapeHtml(o.mode)})</strong>
+                    <small>${escapeHtml(o.startDate)}${o.endDate && o.endDate !== o.startDate ? `..${escapeHtml(o.endDate)}` : ''} · ${escapeHtml(o.startTime)}–${escapeHtml(o.endTime)}${o.classroomNumber ? ` · ${escapeHtml(o.classroomNumber)} (${escapeHtml(o.building || '')})` : ''}</small>
+                    ${o.note ? `<p>${escapeHtml(o.note)}</p>` : ''}
+                  </div>
+                  <div class="admin-maintenance-actions">
+                    <button type="button" class="admin-small-button admin-danger-button" data-del-override="${escapeHtml(o.id)}">Remove</button>
+                  </div>
+                </article>`).join('')
+            : '<p class="admin-lab-muted">No temporary timetable overrides active.</p>';
+        }
 
         if (blackoutsListEl) {
           const blackouts = blkRes.blackouts || [];
@@ -1195,6 +1228,34 @@
       }
     });
 
+    overrideForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = overrideForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        await fetchJSON('/api/admin/timetable-overrides', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: overrideForm.elements.title.value.trim(),
+            mode: overrideForm.elements.mode.value,
+            classroomId: overrideForm.elements.classroomId.value,
+            startDate: overrideForm.elements.startDate.value,
+            endDate: overrideForm.elements.endDate.value,
+            startTime: overrideForm.elements.startTime.value,
+            endTime: overrideForm.elements.endTime.value,
+            note: overrideForm.elements.note?.value.trim() || '',
+          }),
+        });
+        overrideForm.reset();
+        setMessage(opsStatusEl, 'Timetable override saved.');
+        await loadOperationsData();
+      } catch (err) {
+        setMessage(opsStatusEl, err.message || 'Could not save timetable override.', true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
     noShowSweepBtn?.addEventListener('click', async () => {
       noShowSweepBtn.disabled = true;
       try {
@@ -1213,6 +1274,20 @@
     issueFilterEl?.addEventListener('change', loadOperationsData);
 
     document.getElementById('operations-section')?.addEventListener('click', async (event) => {
+      const delOverride = event.target.closest('[data-del-override]');
+      if (delOverride) {
+        delOverride.disabled = true;
+        try {
+          await fetchJSON(`/api/admin/timetable-overrides/${encodeURIComponent(delOverride.dataset.delOverride)}`, { method: 'DELETE' });
+          setMessage(opsStatusEl, 'Timetable override removed.');
+          await loadOperationsData();
+        } catch (err) {
+          setMessage(opsStatusEl, err.message || 'Could not remove override.', true);
+          delOverride.disabled = false;
+        }
+        return;
+      }
+
       const delBlackout = event.target.closest('[data-del-blackout]');
       if (delBlackout) {
         delBlackout.disabled = true;

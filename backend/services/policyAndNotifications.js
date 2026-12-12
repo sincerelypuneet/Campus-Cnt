@@ -2,6 +2,7 @@ import db from '../db.js';
 import { isValidDateKey, minuteOfDay } from './classroomAvailability.js';
 import { createMailTransporter, getSmtpConfig, normalizeEmail } from './emailOtpAuth.js';
 import { publishCampusEvent } from './eventBus.js';
+import { sendWebPushForNotification } from './webPushService.js';
 
 export const DEFAULT_CAMPUS_SETTINGS = Object.freeze({
   operatingHours: {
@@ -16,6 +17,7 @@ export const DEFAULT_CAMPUS_SETTINGS = Object.freeze({
     enforceBookingQuota: false,
     autoReleaseNoShows: false,
     noShowGraceMinutes: 15,
+    requirePhysicalQrToken: false,
   },
   campusName: 'MITS Gwalior CampusSpace',
 });
@@ -55,6 +57,7 @@ export function normalizeCampusSettings(raw = {}) {
       enforceBookingQuota: Boolean(rawRes.enforceBookingQuota),
       autoReleaseNoShows: Boolean(rawRes.autoReleaseNoShows),
       noShowGraceMinutes,
+      requirePhysicalQrToken: Boolean(rawRes.requirePhysicalQrToken),
     },
     updatedAt: input.updatedAt || null,
   };
@@ -211,6 +214,7 @@ export async function pushNotification({
       createdAt: new Date().toISOString(),
     });
     publishCampusEvent('notification', { notification: record });
+    sendWebPushForNotification(record).catch(() => {});
     return record;
   } catch (err) {
     console.warn('Unable to store notification:', err.message);

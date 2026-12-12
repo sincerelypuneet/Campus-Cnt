@@ -22,6 +22,7 @@ import {
   expandApprovedEventsToReservations,
   notifyWaitlistForFreedSlot,
 } from './smartCampusOps.js';
+import { applyTimetableOverridesForDate } from './timetableOverrides.js';
 import { publishCampusEvent } from './eventBus.js';
 import { recordAuditLog } from './auditService.js';
 
@@ -163,7 +164,7 @@ export async function previewRecurringBooking(input, { user, studentIdentity, lo
   if (parsed.error) return { status: 400, body: { message: parsed.error } };
   const params = parsed.value;
 
-  const [classrooms, labs, timetable, roomReservations, labBookings, maintenance, classroomMaintenance, eventRequests, blackouts] = await Promise.all([
+  const [classrooms, labs, timetable, roomReservations, labBookings, maintenance, classroomMaintenance, eventRequests, blackouts, timetableOverrides] = await Promise.all([
     db.read('classrooms.json'),
     db.read('laboratories.json'),
     db.read('timetable.json'),
@@ -173,6 +174,7 @@ export async function previewRecurringBooking(input, { user, studentIdentity, lo
     db.read('classroom_maintenance.json'),
     db.read('event_requests.json'),
     db.read('blackouts.json'),
+    db.read('timetable_overrides.json'),
   ]);
 
   let target = null;
@@ -246,9 +248,10 @@ export async function previewRecurringBooking(input, { user, studentIdentity, lo
 
     if (params.resourceKind === 'classroom') {
       const pauseClasses = Boolean(findActiveBlackoutForDate(date, blackouts, { requireClassPause: true }));
+      const effectiveTimetable = pauseClasses ? [] : applyTimetableOverridesForDate(timetable, timetableOverrides, date);
       const freeList = findAvailableClassrooms({
         rooms: [target],
-        timetable: pauseClasses ? [] : timetable,
+        timetable: effectiveTimetable,
         reservations: mergedRoomReservations,
         maintenance: combinedClassroomMaint,
         date,
@@ -259,8 +262,9 @@ export async function previewRecurringBooking(input, { user, studentIdentity, lo
       });
       if (!freeList.some((r) => r.id === target.id)) {
         // Determine exact reason for helpful UX
-        const ttClash = !pauseClasses && (timetable || []).find((e) =>
+        const ttClash = !pauseClasses && (effectiveTimetable || []).find((e) =>
           e && e.active !== false && e.classroomId === target.id &&
+          (!e.date || e.date === date) &&
           String(e.day || '').toLowerCase() === weekday.toLowerCase() &&
           minuteOfDay(e.startTime) < minuteOfDay(params.endTime) &&
           minuteOfDay(e.endTime) > minuteOfDay(params.startTime)

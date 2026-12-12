@@ -16,10 +16,16 @@ import {
 } from '../services/labMaintenance.js';
 import {
   findActiveBlackoutForDate,
+  checkStudentBookingPolicy,
   notificationMatchesActor,
   pushNotification,
   sendActorEmailAlert,
 } from '../services/policyAndNotifications.js';
+import {
+  isComputerLabBooking,
+  reservationConflicts,
+} from '../services/computerLabs.js';
+import { isComputerUnderMaintenance, isLabUnderMaintenance } from '../services/labMaintenance.js';
 import { publishCampusEvent, readEventSyncState, subscribeEventStream } from '../services/eventBus.js';
 import { listAuditLogs, recordAuditLog } from '../services/auditService.js';
 import {
@@ -27,8 +33,15 @@ import {
   enumerateDateRange,
   expandApprovedEventsToReservations,
   intervalsOverlap,
+  markWaitlistEntriesClaimed,
+  notifyWaitlistForFreedSlot,
+  processExpiredWaitlistHolds,
   releaseExpiredNoShows,
 } from '../services/smartCampusOps.js';
+import {
+  applyTimetableOverridesForDate,
+  validateTimetableOverrideInput,
+} from '../services/timetableOverrides.js';
 
 function sanitizeText(value, maxLen = 200) {
   return typeof value === 'string' ? value.trim().slice(0, maxLen) : '';
@@ -63,7 +76,7 @@ export function createOpsRouter({
 
   // ---------- 2. QR Code Check-In & No-Show Auto-Release ----------
   router.post('/bookings/check-in', authenticate, handleAsync(async (req, res) => {
-    const { kind = 'classroom', bookingId } = req.body || {};
+    const { kind = 'classroom', bookingId, qrToken = '' } = req.body || {};
     if (typeof bookingId !== 'string' || !bookingId.trim()) {
       return res.status(400).json({ message: 'Provide a valid bookingId.' });
     }
@@ -75,6 +88,7 @@ export function createOpsRouter({
       kind,
       bookingId: bookingId.trim(),
       actor: { ...actor, email: req.user.email },
+      qrToken: typeof qrToken === 'string' ? qrToken.trim() : '',
     });
     res.status(outcome.status).json(outcome.body);
   }));
@@ -127,6 +141,7 @@ export function createOpsRouter({
 
   // ---------- 3. Resource Waitlist ----------
   router.get('/student/waitlist', authenticate, requireRole('student'), handleAsync(async (req, res) => {
+    await processExpiredWaitlistHolds();
     const actor = await resolveActor(req);
     const rows = await db.read('waitlist.json');
     const items = (Array.isArray(rows) ? rows : [])
@@ -199,6 +214,204 @@ export function createOpsRouter({
     res.status(201).json({ entry: result.record, message: `Added to waitlist for ${resourceName}.` });
   }));
 
+  router.post('/student/waitlist/:id/claim', authenticate, requireRole('student'), handleAsync(async (req, res) => {
+    await processExpiredWaitlistHolds();
+    const actor = await resolveActor(req);
+    const entry = await db.getById('waitlist.json', req.params.id);
+    if (!entry || entry.active === false || !(entry.userId === actor.userId || (actor.studentId && entry.studentId === actor.studentId))) {
+      return res.status(404).json({ message: 'Waitlist entry not found.' });
+    }
+    if (entry.status !== 'notified') {
+      return res.status(409).json({ message: `This waitlist entry is "${entry.status}" and is not currently holding an open slot.` });
+    }
+    if (entry.holdExpiresAt && Date.parse(entry.holdExpiresAt) <= Date.now()) {
+      await processExpiredWaitlistHolds();
+      return res.status(409).json({ message: 'Your 10-minute priority hold has expired and moved to the next student in queue.' });
+    }
+
+    const today = localDateKey(new Date());
+    const policy = await checkStudentBookingPolicy({
+      resourceKind: entry.resourceKind === 'lab' ? 'lab' : 'classroom',
+      date: entry.date,
+      startTime: entry.startTime,
+      endTime: entry.endTime,
+      userId: req.user.id,
+      studentId: actor.studentId,
+      todayKey: today,
+    });
+    if (!policy.allowed) {
+      return res.status(policy.status).json({ message: policy.message });
+    }
+
+    if (entry.resourceKind === 'lab') {
+      const [labs, maintenance] = await Promise.all([
+        db.read('laboratories.json'),
+        db.read('maintenance.json'),
+      ]);
+      const lab = (labs || []).find((l) => l && l.id === entry.resourceId && l.active !== false);
+      if (!lab) return res.status(404).json({ message: 'Laboratory not found.' });
+      const slot = { date: entry.date, startTime: entry.startTime, endTime: entry.endTime };
+      if (isLabUnderMaintenance(lab.id, slot, maintenance)) {
+        return res.status(409).json({ message: 'Laboratory is currently under maintenance for this slot.' });
+      }
+      const pcs = (Array.isArray(lab.computers) ? lab.computers : Array.isArray(lab.pcs) ? lab.pcs : [])
+        .filter((p) => p && p.active !== false);
+      const requestedComputerId = typeof req.body?.computerId === 'string' ? req.body.computerId.trim() : '';
+      const candidatePcs = requestedComputerId ? pcs.filter((p) => p.id === requestedComputerId) : pcs;
+      const allBookings = await db.read('lab_bookings.json');
+      const freePc = candidatePcs.find((pc) =>
+        !isComputerUnderMaintenance(pc.id, lab.id, slot, maintenance) &&
+        !(allBookings || []).some((b) => isComputerLabBooking(b) && reservationConflicts(b, { ...slot, labId: lab.id, computerId: pc.id }))
+      );
+      if (!freePc) {
+        return res.status(409).json({ message: 'No workstation is free in that lab for the waitlisted slot.' });
+      }
+      const newBooking = {
+        labId: lab.id,
+        labName: lab.name || entry.resourceName || 'Computer laboratory',
+        category: lab.category || lab.type || 'LPC',
+        computerId: freePc.id,
+        computerName: freePc.name || freePc.label || 'Computer',
+        userId: req.user.id,
+        studentId: actor.studentId,
+        studentName: req.user.email,
+        date: entry.date,
+        startTime: entry.startTime,
+        endTime: entry.endTime,
+        status: (lab.category || lab.type || 'LPC') === 'HPC' ? 'pending' : 'confirmed',
+        claimedFromWaitlistId: entry.id,
+        createdAt: new Date().toISOString(),
+      };
+      const added = await db.addIf(
+        'lab_bookings.json',
+        newBooking,
+        (existing) => isComputerLabBooking(existing) && reservationConflicts(existing, newBooking)
+      );
+      if (!added.inserted) {
+        return res.status(409).json({ message: 'Workstation was just reserved before your claim completed.' });
+      }
+      await markWaitlistEntriesClaimed({
+        resourceKind: 'lab',
+        resourceId: lab.id,
+        date: entry.date,
+        startTime: entry.startTime,
+        endTime: entry.endTime,
+        userId: req.user.id,
+        studentId: actor.studentId,
+        bookingId: added.record.id,
+      });
+      await pushNotification({
+        userId: req.user.id,
+        studentId: actor.studentId,
+        type: 'lab_booking',
+        title: 'Waitlist slot claimed',
+        message: `Confirmed ${freePc.name || 'PC'} in ${lab.name} on ${entry.date} (${entry.startTime}–${entry.endTime}).`,
+        meta: { bookingId: added.record.id, labId: lab.id },
+      });
+      publishCampusEvent('floor-status', { reason: 'waitlist_claimed', labId: lab.id });
+      return res.status(201).json({ booking: added.record, waitlistId: entry.id, message: 'Priority hold claimed!' });
+    }
+
+    const [rooms, rawTimetable, timetableOverrides, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
+      db.read('classrooms.json'),
+      db.read('timetable.json'),
+      db.read('timetable_overrides.json'),
+      db.read('classroom_maintenance.json'),
+      db.read('maintenance.json'),
+      db.read('event_requests.json'),
+      db.read('blackouts.json'),
+    ]);
+    const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${entry.date}T00:00:00.000Z`));
+    const pauseClasses = Boolean(findActiveBlackoutForDate(entry.date, blackouts, { requireClassPause: true }));
+    const effectiveTimetable = pauseClasses ? [] : applyTimetableOverridesForDate(rawTimetable, timetableOverrides, entry.date);
+    const available = findAvailableClassrooms({
+      rooms,
+      timetable: effectiveTimetable,
+      reservations: expandApprovedEventsToReservations(eventRequests),
+      maintenance: buildCombinedClassroomMaintenance(classroomMaintenance, generalMaintenance),
+      date: entry.date,
+      weekday,
+      startTime: entry.startTime,
+      endTime: entry.endTime,
+      minCapacity: 1,
+    }).some((r) => r.id === entry.resourceId);
+
+    if (!available) {
+      return res.status(409).json({ message: 'This classroom slot is no longer available.' });
+    }
+
+    const reservation = {
+      classroomId: entry.resourceId,
+      studentId: req.user.id,
+      date: entry.date,
+      startTime: entry.startTime,
+      endTime: entry.endTime,
+      status: 'confirmed',
+      claimedFromWaitlistId: entry.id,
+      createdAt: new Date().toISOString(),
+    };
+    const result = await db.addIf(
+      'classroom_reservations.json',
+      reservation,
+      (existing) => reservationOverlaps(existing, { ...reservation, weekday })
+    );
+    if (!result.inserted) {
+      return res.status(409).json({ message: 'Another reservation already holds that classroom slot.' });
+    }
+
+    await markWaitlistEntriesClaimed({
+      resourceKind: 'classroom',
+      resourceId: entry.resourceId,
+      date: entry.date,
+      startTime: entry.startTime,
+      endTime: entry.endTime,
+      userId: req.user.id,
+      studentId: actor.studentId,
+      bookingId: result.record.id,
+    });
+    const room = (rooms || []).find((r) => r.id === entry.resourceId);
+    const roomLabel = room?.name || room?.roomNumber || entry.resourceName || 'Classroom';
+    await pushNotification({
+      userId: req.user.id,
+      studentId: actor.studentId,
+      type: 'classroom_booking',
+      title: 'Waitlist slot claimed',
+      message: `Confirmed ${roomLabel} on ${entry.date} (${entry.startTime}–${entry.endTime}).`,
+      meta: { reservationId: result.record.id, classroomId: entry.resourceId },
+    });
+    publishCampusEvent('floor-status', { reason: 'waitlist_claimed', classroomId: entry.resourceId });
+    return res.status(201).json({ reservation: result.record, waitlistId: entry.id, message: `Claimed ${roomLabel}!` });
+  }));
+
+  router.post('/student/waitlist/:id/decline', authenticate, requireRole('student'), handleAsync(async (req, res) => {
+    const actor = await resolveActor(req);
+    const outcome = await db.mutate('waitlist.json', (records) => {
+      const target = records.find((w) =>
+        w && w.id === req.params.id &&
+        (w.userId === actor.userId || (actor.studentId && w.studentId === actor.studentId))
+      );
+      if (!target || target.active === false) {
+        return { changed: false, value: { status: 404, body: { message: 'Waitlist entry not found.' } } };
+      }
+      const wasHolding = target.status === 'notified';
+      target.active = false;
+      target.status = 'declined';
+      target.declinedAt = new Date().toISOString();
+      return { changed: true, value: { status: 200, wasHolding, entry: { ...target }, body: { message: 'Waitlist priority hold declined.' } } };
+    });
+    if (outcome.status === 200 && outcome.wasHolding) {
+      await notifyWaitlistForFreedSlot({
+        resourceKind: outcome.entry.resourceKind,
+        resourceId: outcome.entry.resourceId,
+        date: outcome.entry.date,
+        startTime: outcome.entry.startTime,
+        endTime: outcome.entry.endTime,
+        resourceLabel: outcome.entry.resourceName || '',
+      });
+    }
+    res.status(outcome.status).json(outcome.body);
+  }));
+
   router.delete('/student/waitlist/:id', authenticate, requireRole('student'), handleAsync(async (req, res) => {
     const actor = await resolveActor(req);
     const outcome = await db.mutate('waitlist.json', (records) => {
@@ -209,11 +422,22 @@ export function createOpsRouter({
       if (!target || target.active === false) {
         return { changed: false, value: { status: 404, body: { message: 'Waitlist entry not found.' } } };
       }
+      const wasHolding = target.status === 'notified';
       target.active = false;
       target.status = 'cancelled';
       target.cancelledAt = new Date().toISOString();
-      return { changed: true, value: { status: 200, body: { message: 'Removed from waitlist.' } } };
+      return { changed: true, value: { status: 200, wasHolding, entry: { ...target }, body: { message: 'Removed from waitlist.' } } };
     });
+    if (outcome.status === 200 && outcome.wasHolding) {
+      await notifyWaitlistForFreedSlot({
+        resourceKind: outcome.entry.resourceKind,
+        resourceId: outcome.entry.resourceId,
+        date: outcome.entry.date,
+        startTime: outcome.entry.startTime,
+        endTime: outcome.entry.endTime,
+        resourceLabel: outcome.entry.resourceName || '',
+      });
+    }
     res.status(outcome.status).json(outcome.body);
   }));
 
@@ -746,9 +970,10 @@ export function createOpsRouter({
     }
     const cap = Math.max(1, Number(minCapacity) || 1);
 
-    const [rooms, timetable, reservations, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
+    const [rooms, rawTimetable, timetableOverrides, reservations, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
       db.read('classrooms.json'),
       db.read('timetable.json'),
+      db.read('timetable_overrides.json'),
       db.read('classroom_reservations.json'),
       db.read('classroom_maintenance.json'),
       db.read('maintenance.json'),
@@ -758,13 +983,14 @@ export function createOpsRouter({
 
     const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00.000Z`));
     const pauseClasses = Boolean(findActiveBlackoutForDate(date, blackouts, { requireClassPause: true }));
+    const effectiveTimetable = pauseClasses ? [] : applyTimetableOverridesForDate(rawTimetable, timetableOverrides, date);
     const mergedReservations = [
       ...(Array.isArray(reservations) ? reservations : []),
       ...expandApprovedEventsToReservations(eventRequests),
     ];
     const available = findAvailableClassrooms({
       rooms,
-      timetable: pauseClasses ? [] : timetable,
+      timetable: effectiveTimetable,
       reservations: mergedReservations,
       maintenance: buildCombinedClassroomMaintenance(classroomMaintenance, generalMaintenance),
       date,
@@ -793,10 +1019,11 @@ export function createOpsRouter({
       return res.status(400).json({ message: 'Enter valid startTime and endTime with endTime after startTime.' });
     }
 
-    const [users, classrooms, timetable, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
+    const [users, classrooms, rawTimetable, timetableOverrides, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
       db.read('users.json'),
       db.read('classrooms.json'),
       db.read('timetable.json'),
+      db.read('timetable_overrides.json'),
       db.read('classroom_maintenance.json'),
       db.read('maintenance.json'),
       db.read('event_requests.json'),
@@ -806,10 +1033,12 @@ export function createOpsRouter({
     const teacherId = account?.teacherId || '';
     const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00.000Z`));
     const pauseClasses = Boolean(findActiveBlackoutForDate(date, blackouts, { requireClassPause: true }));
+    const timetable = pauseClasses ? [] : applyTimetableOverridesForDate(rawTimetable, timetableOverrides, date);
 
     if (!pauseClasses && teacherId) {
       const teacherClash = (timetable || []).find((e) => {
         if (!e || e.active === false || e.teacherId !== teacherId) return false;
+        if (e.date && e.date !== date) return false;
         if (String(e.day || '').toLowerCase() !== weekday.toLowerCase()) return false;
         const ts = minuteOfDay(e.startTime);
         const te = minuteOfDay(e.endTime);
@@ -824,7 +1053,7 @@ export function createOpsRouter({
 
     const freeCheck = findAvailableClassrooms({
       rooms: classrooms,
-      timetable: pauseClasses ? [] : timetable,
+      timetable,
       reservations: expandApprovedEventsToReservations(eventRequests),
       maintenance: buildCombinedClassroomMaintenance(classroomMaintenance, generalMaintenance),
       date,
@@ -902,6 +1131,85 @@ export function createOpsRouter({
       summary: `Revoked active sessions for ${target.email} (token v${nextVersion})`,
     });
     res.json({ message: `All active sessions revoked for ${target.email}.`, tokenVersion: nextVersion });
+  }));
+
+  // ---------- 9. Temporary Timetable Overrides (Exams / Relocations / Cancellations) ----------
+  router.get('/timetable-overrides', authenticate, handleAsync(async (req, res) => {
+    const rows = await db.read('timetable_overrides.json');
+    const items = (Array.isArray(rows) ? rows : [])
+      .filter((o) => o && o.active !== false)
+      .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')) || String(a.startTime || '').localeCompare(String(b.startTime || '')));
+    res.json({ overrides: items });
+  }));
+
+  router.get('/admin/timetable-overrides', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
+    const rows = await db.read('timetable_overrides.json');
+    const items = (Array.isArray(rows) ? rows : [])
+      .filter((o) => o && o.active !== false)
+      .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')) || String(a.startTime || '').localeCompare(String(b.startTime || '')));
+    res.json({ overrides: items });
+  }));
+
+  router.post('/admin/timetable-overrides', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
+    const validation = validateTimetableOverrideInput(req.body || {});
+    if (validation.error) {
+      return res.status(400).json({ message: validation.error });
+    }
+    const payload = validation.value;
+    let roomMeta = {};
+    if (payload.classroomId) {
+      const room = await db.getById('classrooms.json', payload.classroomId);
+      if (!room || room.active === false) {
+        return res.status(404).json({ message: 'Selected classroom not found.' });
+      }
+      roomMeta = {
+        classroomNumber: room.roomNumber || room.classroomNumber || room.name || '',
+        building: room.building || '',
+        floor: room.floor ?? room.floorNumber ?? '',
+      };
+    }
+
+    const created = await db.add('timetable_overrides.json', {
+      ...payload,
+      ...roomMeta,
+      active: true,
+      createdBy: req.user.id,
+      createdAt: new Date().toISOString(),
+    });
+    await recordAuditLog({
+      actorId: req.user.id,
+      actorEmail: req.user.email,
+      actorRole: req.user.role,
+      action: 'timetable_override.created',
+      targetType: 'timetable_override',
+      targetId: created.id,
+      summary: `Created ${created.mode} override "${created.title}" (${created.startDate}..${created.endDate} ${created.startTime}–${created.endTime})`,
+    });
+    publishCampusEvent('floor-status', { reason: 'timetable_override_created', overrideId: created.id });
+    res.status(201).json({ override: created });
+  }));
+
+  router.delete('/admin/timetable-overrides/:id', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
+    const existing = await db.getById('timetable_overrides.json', req.params.id);
+    if (!existing || existing.active === false) {
+      return res.status(404).json({ message: 'Timetable override not found.' });
+    }
+    await db.update('timetable_overrides.json', existing.id, {
+      active: false,
+      deletedAt: new Date().toISOString(),
+      deletedBy: req.user.id,
+    });
+    await recordAuditLog({
+      actorId: req.user.id,
+      actorEmail: req.user.email,
+      actorRole: req.user.role,
+      action: 'timetable_override.deleted',
+      targetType: 'timetable_override',
+      targetId: existing.id,
+      summary: `Removed timetable override "${existing.title}"`,
+    });
+    publishCampusEvent('floor-status', { reason: 'timetable_override_deleted', overrideId: existing.id });
+    res.json({ message: 'Timetable override removed.' });
   }));
 
   return router;

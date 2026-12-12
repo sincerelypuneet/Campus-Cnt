@@ -14,6 +14,8 @@ import { createMailTransporter, getSmtpConfig, isValidEmail } from '../services/
 import { getCampusSettings, pushNotification } from '../services/policyAndNotifications.js';
 import { recordAuditLog } from '../services/auditService.js';
 import { publishCampusEvent } from '../services/eventBus.js';
+import { resolveActor } from '../services/smartCampusOps.js';
+import { getOrCreateVapidKeys, removePushSubscription, savePushSubscription } from '../services/webPushService.js';
 
 const DEVELOPER_EMAIL = process.env.DEVELOPER_EMAIL || 'sincerely.puneet@gmail.com';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,6 +28,7 @@ const BACKUP_COLLECTIONS = [
   'classrooms.json',
   'laboratories.json',
   'timetable.json',
+  'timetable_overrides.json',
   'classroom_reservations.json',
   'lab_bookings.json',
   'maintenance.json',
@@ -131,8 +134,40 @@ export function createUpgradeRouter({
     if (!query || query.length < 2) {
       return res.status(400).json({ message: 'Type what you are looking for (at least 2 characters).' });
     }
-    const result = await executeSmartAsk({ query });
+    const actor = await resolveActor(req).catch(() => null);
+    const result = await executeSmartAsk({ query, actor });
     res.json(result);
+  }));
+
+  // ---------- 3b. Web Push Notification Subscriptions (VAPID) ----------
+  router.get('/notifications/push-config', authenticate, handleAsync(async (req, res) => {
+    const keys = await getOrCreateVapidKeys();
+    res.json({
+      supported: true,
+      configured: Boolean(keys?.publicKey),
+      publicKey: keys?.publicKey || '',
+    });
+  }));
+
+  router.post('/notifications/push-subscribe', authenticate, handleAsync(async (req, res) => {
+    const actor = await resolveActor(req);
+    const result = await savePushSubscription({
+      subscription: req.body?.subscription || req.body,
+      userId: req.user.id,
+      studentId: actor?.studentId || '',
+      teacherId: actor?.teacherId || '',
+      role: req.user.role,
+    });
+    if (result.error) {
+      return res.status(400).json({ message: result.error });
+    }
+    res.status(201).json({ message: 'Web push subscription saved.', id: result.subscription.id });
+  }));
+
+  router.delete('/notifications/push-subscribe', authenticate, handleAsync(async (req, res) => {
+    const endpoint = req.body?.endpoint || req.query?.endpoint;
+    const outcome = await removePushSubscription({ endpoint, userId: req.user.id });
+    res.json({ message: outcome.removed ? 'Web push subscription removed.' : 'Subscription not found.', ...outcome });
   }));
 
   // ---------- 4. Recurring Weekly / Bi-Weekly Student Reservations ----------

@@ -169,17 +169,54 @@ create table if not exists public.campus_audit_logs (
 create index if not exists idx_campus_audit_created_at on public.campus_audit_logs (created_at desc);
 create index if not exists idx_campus_audit_action on public.campus_audit_logs (action);
 
+create table if not exists public.campus_timetable_overrides (
+  id text primary key,
+  classroom_id text,
+  teacher_id text,
+  start_date text,
+  end_date text,
+  mode text,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  data jsonb not null
+);
+create index if not exists idx_campus_tt_overrides_dates on public.campus_timetable_overrides (start_date, end_date, classroom_id);
+
+create table if not exists public.campus_push_subscriptions (
+  id text primary key,
+  user_id text,
+  role text,
+  endpoint text,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  data jsonb not null
+);
+create index if not exists idx_campus_push_user on public.campus_push_subscriptions (user_id, active);
+
+create table if not exists public.campus_rate_limits (
+  bucket_key text primary key,
+  count integer not null default 0,
+  reset_at timestamptz not null,
+  updated_at timestamptz not null default now()
+);
+create index if not exists idx_campus_rate_limits_reset on public.campus_rate_limits (reset_at);
+
 alter table public.campus_users enable row level security;
 alter table public.campus_students enable row level security;
 alter table public.campus_teachers enable row level security;
 alter table public.campus_classrooms enable row level security;
 alter table public.campus_laboratories enable row level security;
 alter table public.campus_timetable enable row level security;
+alter table public.campus_timetable_overrides enable row level security;
 alter table public.campus_classroom_reservations enable row level security;
 alter table public.campus_lab_bookings enable row level security;
 alter table public.campus_maintenance enable row level security;
 alter table public.campus_notifications enable row level security;
+alter table public.campus_push_subscriptions enable row level security;
 alter table public.campus_audit_logs enable row level security;
+alter table public.campus_rate_limits enable row level security;
 
 revoke all on table
   public.campus_users,
@@ -188,11 +225,14 @@ revoke all on table
   public.campus_classrooms,
   public.campus_laboratories,
   public.campus_timetable,
+  public.campus_timetable_overrides,
   public.campus_classroom_reservations,
   public.campus_lab_bookings,
   public.campus_maintenance,
   public.campus_notifications,
-  public.campus_audit_logs
+  public.campus_push_subscriptions,
+  public.campus_audit_logs,
+  public.campus_rate_limits
 from anon, authenticated;
 
 grant select, insert, update, delete on table
@@ -202,9 +242,145 @@ grant select, insert, update, delete on table
   public.campus_classrooms,
   public.campus_laboratories,
   public.campus_timetable,
+  public.campus_timetable_overrides,
   public.campus_classroom_reservations,
   public.campus_lab_bookings,
   public.campus_maintenance,
   public.campus_notifications,
-  public.campus_audit_logs
+  public.campus_push_subscriptions,
+  public.campus_audit_logs,
+  public.campus_rate_limits
 to service_role;
+
+-- 3. Atomic Postgres RPCs for multi-instance / serverless concurrency safety
+create or replace function public.consume_rate_limit(
+  p_bucket_key text,
+  p_window_ms integer,
+  p_max integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_now timestamptz := now();
+  v_reset timestamptz := v_now + (p_window_ms * interval '1 millisecond');
+  v_count integer;
+  v_existing_reset timestamptz;
+begin
+  perform pg_advisory_xact_lock(hashtext('rate:' || p_bucket_key));
+
+  select count, reset_at into v_count, v_existing_reset
+  from public.campus_rate_limits
+  where bucket_key = p_bucket_key;
+
+  if not found or v_now >= v_existing_reset then
+    insert into public.campus_rate_limits (bucket_key, count, reset_at, updated_at)
+    values (p_bucket_key, 1, v_reset, v_now)
+    on conflict (bucket_key) do update
+      set count = 1, reset_at = v_reset, updated_at = v_now;
+    return jsonb_build_object('allowed', true, 'count', 1, 'retry_after_seconds', 0);
+  end if;
+
+  v_count := v_count + 1;
+  update public.campus_rate_limits
+    set count = v_count, updated_at = v_now
+    where bucket_key = p_bucket_key;
+
+  return jsonb_build_object(
+    'allowed', v_count <= p_max,
+    'count', v_count,
+    'retry_after_seconds', greatest(1, ceil(extract(epoch from (v_existing_reset - v_now)))::integer)
+  );
+end;
+$$;
+
+create or replace function public.reserve_classroom_atomic(
+  p_id text,
+  p_classroom_id text,
+  p_student_id text,
+  p_date text,
+  p_start_time text,
+  p_end_time text,
+  p_payload jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_conflict_id text;
+begin
+  perform pg_advisory_xact_lock(hashtext('classroom:' || p_classroom_id || ':' || p_date));
+
+  select id into v_conflict_id
+  from public.campus_classroom_reservations
+  where classroom_id = p_classroom_id
+    and date = p_date
+    and active = true
+    and lower(coalesce(status, 'confirmed')) not in ('cancelled', 'canceled', 'rejected', 'denied', 'expired', 'completed', 'resolved', 'released')
+    and (data->>'startTime') < p_end_time
+    and (data->>'endTime') > p_start_time
+  limit 1;
+
+  if v_conflict_id is not null then
+    return jsonb_build_object('inserted', false, 'conflict_id', v_conflict_id);
+  end if;
+
+  insert into public.campus_classroom_reservations (id, classroom_id, student_id, date, status, active, created_at, updated_at, data)
+  values (p_id, p_classroom_id, p_student_id, p_date, coalesce(p_payload->>'status', 'confirmed'), true, now(), now(), p_payload);
+
+  return jsonb_build_object('inserted', true, 'id', p_id);
+end;
+$$;
+
+create or replace function public.book_lab_computer_atomic(
+  p_id text,
+  p_lab_id text,
+  p_computer_id text,
+  p_user_id text,
+  p_date text,
+  p_start_time text,
+  p_end_time text,
+  p_payload jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_conflict_id text;
+begin
+  perform pg_advisory_xact_lock(hashtext('lab_pc:' || p_lab_id || ':' || p_computer_id || ':' || p_date));
+
+  select id into v_conflict_id
+  from public.campus_lab_bookings
+  where lab_id = p_lab_id
+    and computer_id = p_computer_id
+    and date = p_date
+    and active = true
+    and lower(coalesce(status, '')) in ('confirmed', 'approved')
+    and (data->>'startTime') < p_end_time
+    and (data->>'endTime') > p_start_time
+  limit 1;
+
+  if v_conflict_id is not null then
+    return jsonb_build_object('inserted', false, 'conflict_id', v_conflict_id);
+  end if;
+
+  insert into public.campus_lab_bookings (id, lab_id, computer_id, user_id, date, status, active, created_at, updated_at, data)
+  values (p_id, p_lab_id, p_computer_id, p_user_id, p_date, coalesce(p_payload->>'status', 'confirmed'), true, now(), now(), p_payload);
+
+  return jsonb_build_object('inserted', true, 'id', p_id);
+end;
+$$;
+
+revoke all on function public.consume_rate_limit(text, integer, integer) from public, anon, authenticated;
+revoke all on function public.reserve_classroom_atomic(text, text, text, text, text, text, jsonb) from public, anon, authenticated;
+revoke all on function public.book_lab_computer_atomic(text, text, text, text, text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.consume_rate_limit(text, integer, integer) to service_role;
+grant execute on function public.reserve_classroom_atomic(text, text, text, text, text, text, jsonb) to service_role;
+grant execute on function public.book_lab_computer_atomic(text, text, text, text, text, text, text, jsonb) to service_role;

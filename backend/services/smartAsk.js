@@ -1,10 +1,11 @@
-// backend/services/smartAsk.js — Deterministic natural-language query parser & live CampusSpace advisor
+// backend/services/smartAsk.js — Natural-language query parser, personal gap finder & live CampusSpace advisor
 
 import db from '../db.js';
 import { isValidDateKey, minuteOfDay } from './classroomAvailability.js';
 import { currentAvailability } from './teacherAvailability.js';
 import { findActiveBlackoutForDate } from './policyAndNotifications.js';
 import { expandApprovedEventsToReservations } from './smartCampusOps.js';
+import { applyTimetableOverridesForDate } from './timetableOverrides.js';
 import { searchUnifiedResources, validateUnifiedSearch } from './unifiedSearch.js';
 import { addDaysToDateKey, campusLocalDateKey, getCampusNowParts } from '../utils/campusTime.js';
 
@@ -25,6 +26,12 @@ function nextWeekdayDateKey(now, targetWeekdayIdx) {
   return addDaysKey(now, diff);
 }
 
+function formatMinToHhMm(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
 function to24Hour(hourRaw, minRaw, meridiem) {
   let h = Number(hourRaw);
   const m = Number(minRaw || 0);
@@ -43,15 +50,109 @@ function to24Hour(hourRaw, minRaw, meridiem) {
 function defaultUpcomingWindow(now) {
   const curMin = getCampusNowParts(now).minutesOfDay;
   const roundedStartMin = Math.max(8 * 60, Math.min(19 * 60, Math.ceil((curMin + 5) / 30) * 30));
-  const startH = Math.floor(roundedStartMin / 60);
-  const startM = roundedStartMin % 60;
   const endMin = Math.min(20 * 60, roundedStartMin + 60);
-  const endH = Math.floor(endMin / 60);
-  const endM = endMin % 60;
   return {
-    startTime: `${String(startH).padStart(2, '0')}:${String(startM).padStart(2, '0')}`,
-    endTime: `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`,
+    startTime: formatMinToHhMm(roundedStartMin),
+    endTime: formatMinToHhMm(endMin),
   };
+}
+
+function computeScheduleGapsForDate({ entries = [], date, now, isToday }) {
+  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' })
+    .format(new Date(`${date}T00:00:00.000Z`));
+  const nowMin = isToday ? getCampusNowParts(now).minutesOfDay : 8 * 60;
+  const dayStart = 9 * 60;
+  const dayEnd = 18 * 60;
+
+  const busy = entries
+    .filter((e) => e && e.active !== false && String(e.day || '').toLowerCase() === weekday.toLowerCase())
+    .map((e) => ({ start: minuteOfDay(e.startTime), end: minuteOfDay(e.endTime), label: e.subjectName || e.subjectCode || 'Class' }))
+    .filter((b) => b.start !== null && b.end !== null && b.end > b.start)
+    .sort((a, b) => a.start - b.start);
+
+  const merged = [];
+  for (const item of busy) {
+    const prev = merged[merged.length - 1];
+    if (!prev || item.start > prev.end) merged.push({ ...item });
+    else prev.end = Math.max(prev.end, item.end);
+  }
+
+  const gaps = [];
+  let cursor = Math.max(dayStart, Math.ceil(nowMin / 30) * 30);
+  for (const block of merged) {
+    if (block.end <= cursor) continue;
+    if (block.start > cursor) {
+      const gapEnd = Math.min(block.start, dayEnd);
+      if (gapEnd - cursor >= 30) {
+        gaps.push({ startMin: cursor, endMin: gapEnd, startTime: formatMinToHhMm(cursor), endTime: formatMinToHhMm(gapEnd) });
+      }
+    }
+    cursor = Math.max(cursor, block.end);
+  }
+  if (cursor < dayEnd && dayEnd - cursor >= 30) {
+    gaps.push({ startMin: cursor, endMin: dayEnd, startTime: formatMinToHhMm(cursor), endTime: formatMinToHhMm(dayEnd) });
+  }
+  return { gaps, busyCount: merged.length, weekday };
+}
+
+async function tryLlmIntentRefine(query, { buildings = [], facilities = [], parsed }) {
+  const apiKey = String(process.env.AI_GATEWAY_API_KEY || process.env.OPENAI_API_KEY || '').trim();
+  if (!apiKey) return null;
+  const endpoint = process.env.AI_GATEWAY_API_KEY
+    ? 'https://ai-gateway.vercel.sh/v1/chat/completions'
+    : 'https://api.openai.com/v1/chat/completions';
+  const model = process.env.SMART_ASK_MODEL || (process.env.AI_GATEWAY_API_KEY ? 'openai/gpt-4o-mini' : 'gpt-4o-mini');
+
+  try {
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      signal: AbortSignal.timeout(2500),
+      body: JSON.stringify({
+        model,
+        temperature: 0,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content: `Extract campus room/lab/teacher search parameters as JSON with optional keys: intent ("classroom_search"|"lab_search"|"teacher_search"|"map"|"report_issue"|"recurring"|"schedule_gap"), date (YYYY-MM-DD), startTime (HH:MM), endTime (HH:MM), minCapacity (int), building (one of ${JSON.stringify(buildings)}), facilities (array from ${JSON.stringify(facilities.slice(0, 20))}), roomTypeHint (string). Only emit confident overrides.`,
+          },
+          { role: 'user', content: query },
+        ],
+      }),
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const content = data?.choices?.[0]?.message?.content;
+    if (!content) return null;
+    const extracted = JSON.parse(content);
+    const next = { ...parsed };
+    if (['classroom_search', 'lab_search', 'teacher_search', 'map', 'report_issue', 'recurring', 'schedule_gap'].includes(extracted.intent)) {
+      next.intent = extracted.intent;
+    }
+    if (isValidDateKey(extracted.date)) next.date = extracted.date;
+    if (minuteOfDay(extracted.startTime) !== null && minuteOfDay(extracted.endTime) !== null && minuteOfDay(extracted.startTime) < minuteOfDay(extracted.endTime)) {
+      next.startTime = extracted.startTime;
+      next.endTime = extracted.endTime;
+      next.timeProvided = true;
+    }
+    if (Number.isInteger(extracted.minCapacity) && extracted.minCapacity >= 1 && extracted.minCapacity <= 2000) {
+      next.minCapacity = extracted.minCapacity;
+    }
+    if (typeof extracted.building === 'string' && buildings.includes(extracted.building)) {
+      next.building = extracted.building;
+    }
+    if (typeof extracted.roomTypeHint === 'string' && extracted.roomTypeHint.trim()) {
+      next.roomTypeHint = extracted.roomTypeHint.trim();
+    }
+    next.aiEnhanced = true;
+    return next;
+  } catch {
+    return null;
+  }
 }
 
 export function parseSmartAskQuery(rawQuery, { now = new Date(), buildings = [], facilities = [] } = {}) {
@@ -84,7 +185,6 @@ export function parseSmartAskQuery(rawQuery, { now = new Date(), buildings = [],
   const rangePattern = /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:-|to|–|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i;
   const rangeMatch = rangePattern.exec(lower);
   if (rangeMatch) {
-    // Infer meridiem from second operand if first omits it (e.g. "2 to 4pm")
     const mer1 = rangeMatch[3] || (rangeMatch[6] && Number(rangeMatch[1]) <= Number(rangeMatch[4]) ? rangeMatch[6] : '');
     const mer2 = rangeMatch[6] || rangeMatch[3] || '';
     const s = to24Hour(rangeMatch[1], rangeMatch[2], mer1);
@@ -102,7 +202,7 @@ export function parseSmartAskQuery(rawQuery, { now = new Date(), buildings = [],
         const sMin = minuteOfDay(s);
         const eMin = Math.min(22 * 60, sMin + 60);
         startTime = s;
-        endTime = `${String(Math.floor(eMin / 60)).padStart(2, '0')}:${String(eMin % 60).padStart(2, '0')}`;
+        endTime = formatMinToHhMm(eMin);
       }
     } else if (/\bmorning\b/.test(lower)) {
       startTime = '09:00';
@@ -125,7 +225,7 @@ export function parseSmartAskQuery(rawQuery, { now = new Date(), buildings = [],
 
   // 3. Seating capacity extraction
   let minCapacity = 1;
-  const capMatch = /\b(?:for|capacity|seats?|students?|people)\s*(\d{1,4})\b|\b(\d{1,4})\s*(?:seats?|students?|capacity|\+)\b/i.exec(lower);
+  const capMatch = /\b(?:for|capacity|seats?|students?|people)\s*(\d{1,4})\b|\b(\d{1,4})\s*(?:seats?|students?|people|capacity|\+)\b/i.exec(lower);
   if (capMatch) {
     const parsedCap = Number(capMatch[1] || capMatch[2]);
     if (Number.isInteger(parsedCap) && parsedCap >= 1 && parsedCap <= 2000) {
@@ -151,7 +251,15 @@ export function parseSmartAskQuery(rawQuery, { now = new Date(), buildings = [],
     }
   }
 
-  // 5. Facility / equipment keyword extraction
+  // 5. Room type & quiet-study hints
+  let roomTypeHint = '';
+  if (/\bseminar\b/.test(lower)) roomTypeHint = 'Seminar Hall';
+  else if (/\bauditorium\b|\bconclave\b/.test(lower)) roomTypeHint = 'Auditorium';
+  else if (/\blecture\s*theatre\b|\blt\b/.test(lower)) roomTypeHint = 'Lecture Theatre';
+  else if (/\bdrawing\s*hall\b/.test(lower)) roomTypeHint = 'Drawing Hall';
+  else if (/\bquiet\b|\bstudy\b/.test(lower)) roomTypeHint = 'Quiet Study';
+
+  // 6. Facility / equipment keyword extraction
   const matchedFacilities = [];
   const commonFacilities = ['ac', 'projector', 'whiteboard', 'smart board', 'microphone', 'audio', 'gpu', 'linux', 'printer'];
   const allFacilityTokens = [...new Set([...commonFacilities, ...facilities.map((f) => String(f).toLowerCase())])];
@@ -163,9 +271,12 @@ export function parseSmartAskQuery(rawQuery, { now = new Date(), buildings = [],
     }
   }
 
-  // 6. Intent determination
+  // 7. Intent determination
   let intent = 'classroom_search';
-  if (/\bmap\b|\bdirection|\blocate\b|\bwhere is\b|\bunimap\b|\bfloor\b/.test(lower)) {
+  const asksScheduleGap = /\bbetween\s+(?:my\s+)?classes?\b|\bmy\s+(?:free|open)\s+(?:slot|gap|period|time)\b|\bwhen\s+am\s+i\s+free\b|\bfree\s+between\s+lectures\b/.test(lower);
+  if (asksScheduleGap) {
+    intent = 'schedule_gap';
+  } else if (/\bmap\b|\bdirection|\blocate\b|\bwhere is\b|\bunimap\b|\bfloor\b/.test(lower)) {
     intent = 'map';
   } else if (/\bbroken\b|\bissue\b|\breport\b|\bfix\b|\bmaintenance\b/.test(lower)) {
     intent = 'report_issue';
@@ -175,7 +286,7 @@ export function parseSmartAskQuery(rawQuery, { now = new Date(), buildings = [],
     intent = 'teacher_search';
   } else if (/\bhpc\b|\blpc\b|\bcomputer\b|\bpc\b|\bworkstation|\blab\b/.test(lower) && !/\bclassroom\b|\blecture\b|\bhall\b/.test(lower)) {
     intent = 'lab_search';
-  } else if (!/\broom\b|\bclassroom\b|\bhall\b|\bauditorium\b|\bfree\b|\bavailable\b|\bbook\b|\bseats?\b/.test(lower) && !timeProvided && !building && !matchedFacilities.length && minCapacity === 1) {
+  } else if (!/\broom\b|\bclassroom\b|\bhall\b|\bauditorium\b|\bfree\b|\bavailable\b|\bbook\b|\bseats?\b|\bquiet\b|\bstudy\b/.test(lower) && !timeProvided && !building && !matchedFacilities.length && minCapacity === 1 && !roomTypeHint) {
     intent = 'teacher_search';
   }
 
@@ -199,17 +310,19 @@ export function parseSmartAskQuery(rawQuery, { now = new Date(), buildings = [],
     timeProvided,
     minCapacity,
     building,
+    roomTypeHint,
     facilities: matchedFacilities,
     labCategory,
     resourceType,
   };
 }
 
-export async function executeSmartAsk({ query, now = new Date() }) {
-  const [classrooms, laboratories, timetable, classroomReservations, classroomMaintenance, maintenance, labBookings, eventRequests, blackouts, teachers, departments, subjects] = await Promise.all([
+export async function executeSmartAsk({ query, actor = null, now = new Date() }) {
+  const [classrooms, laboratories, rawTimetable, timetableOverrides, classroomReservations, classroomMaintenance, maintenance, labBookings, eventRequests, blackouts, teachers, departments, subjects, students] = await Promise.all([
     db.read('classrooms.json'),
     db.read('laboratories.json'),
     db.read('timetable.json'),
+    db.read('timetable_overrides.json'),
     db.read('classroom_reservations.json'),
     db.read('classroom_maintenance.json'),
     db.read('maintenance.json'),
@@ -219,6 +332,7 @@ export async function executeSmartAsk({ query, now = new Date() }) {
     db.read('teachers.json'),
     db.read('departments.json'),
     db.read('subjects.json'),
+    db.read('students.json'),
   ]);
 
   const knownBuildings = [...new Set([
@@ -230,8 +344,51 @@ export async function executeSmartAsk({ query, now = new Date() }) {
     ...(laboratories || []).flatMap((l) => l?.equipment || l?.resources || []).filter(Boolean),
   ])];
 
-  const parsed = parseSmartAskQuery(query, { now, buildings: knownBuildings, facilities: knownFacilities });
+  let parsed = parseSmartAskQuery(query, { now, buildings: knownBuildings, facilities: knownFacilities });
+  if (!parsed.timeProvided && !parsed.building && parsed.intent === 'classroom_search') {
+    const refined = await tryLlmIntentRefine(query, { buildings: knownBuildings, facilities: knownFacilities, parsed });
+    if (refined) parsed = refined;
+  }
+
   const activeTeachers = (teachers || []).filter((t) => t && t.active !== false);
+  const effectiveTimetable = applyTimetableOverridesForDate(rawTimetable, timetableOverrides, parsed.date);
+
+  // Personal timetable gap detection for student / teacher queries
+  let gapContext = null;
+  if (parsed.intent === 'schedule_gap') {
+    let myEntries = effectiveTimetable;
+    if (actor?.role === 'teacher' && actor.teacherId) {
+      myEntries = effectiveTimetable.filter((e) =>
+        e && (e.teacherId === actor.teacherId || (Array.isArray(e.coTeacherIds) && e.coTeacherIds.includes(actor.teacherId)))
+      );
+    } else if (actor?.role === 'student') {
+      const stu = (students || []).find((s) =>
+        s && (s.userId === actor.userId || s.id === actor.studentRecordId || s.studentId === actor.studentId)
+      );
+      if (stu?.semester || stu?.department) {
+        const stuSem = String(stu.semester || '').toLowerCase();
+        const stuDept = String(stu.department || '').toLowerCase();
+        const matched = effectiveTimetable.filter((e) => {
+          const cs = String(e.classOrSemester || e.semester || '').toLowerCase();
+          const br = String(e.branch || '').toLowerCase();
+          return (stuSem && cs.includes(stuSem)) || (stuDept && (cs.includes(stuDept) || stuDept.includes(br)));
+        });
+        if (matched.length) myEntries = matched;
+      }
+    }
+    const isToday = parsed.date === localDateKey(now);
+    gapContext = computeScheduleGapsForDate({ entries: myEntries, date: parsed.date, now, isToday });
+    if (!parsed.timeProvided && gapContext.gaps.length > 0) {
+      const nextGap = gapContext.gaps[0];
+      const clampedEndMin = Math.min(nextGap.endMin, nextGap.startMin + 60);
+      parsed = {
+        ...parsed,
+        startTime: nextGap.startTime,
+        endTime: formatMinToHhMm(clampedEndMin),
+        timeProvided: true,
+      };
+    }
+  }
 
   if (parsed.intent === 'map') {
     return {
@@ -269,7 +426,6 @@ export async function executeSmartAsk({ query, now = new Date() }) {
     };
   }
 
-  // Teacher lookup if intent is teacher_search (or if a teacher's name strongly matches)
   const stopWords = /\b(find|teacher|prof|professor|faculty|sir|madam|maam|who|is|free|today|tomorrow|available|office|hours|for|me|the|in|at|on|right|now)\b/gi;
   const cleanSearchWords = query.toLowerCase().replace(stopWords, ' ').replace(/[^\w\s]/g, ' ').trim().split(/\s+/).filter((w) => w.length >= 2);
   const deptById = new Map((departments || []).map((d) => [d.id, d.name]));
@@ -277,7 +433,7 @@ export async function executeSmartAsk({ query, now = new Date() }) {
 
   if (parsed.intent === 'teacher_search') {
     const scored = activeTeachers.map((t) => {
-      const tt = (timetable || []).filter((e) => e && e.active !== false && e.teacherId === t.id);
+      const tt = effectiveTimetable.filter((e) => e && e.active !== false && e.teacherId === t.id);
       const dept = t.department || deptById.get(t.departmentId) || '';
       const subjs = [
         ...(Array.isArray(t.subjectsTaught) ? t.subjectsTaught : [t.subjectsTaught]),
@@ -315,7 +471,6 @@ export async function executeSmartAsk({ query, now = new Date() }) {
     };
   }
 
-  // Unified space search (Classrooms / Computer Labs / Workstations)
   const pauseClasses = Boolean(findActiveBlackoutForDate(parsed.date, blackouts, { requireClassPause: true }));
   const mergedReservations = [
     ...(Array.isArray(classroomReservations) ? classroomReservations : []),
@@ -346,7 +501,7 @@ export async function executeSmartAsk({ query, now = new Date() }) {
   const results = searchUnifiedResources({
     criteria: criteriaValidation.value,
     classrooms,
-    timetable: pauseClasses ? [] : timetable,
+    timetable: pauseClasses ? [] : effectiveTimetable,
     classroomReservations: mergedReservations,
     classroomMaintenance,
     maintenance,
@@ -354,11 +509,22 @@ export async function executeSmartAsk({ query, now = new Date() }) {
     labBookings,
   });
 
-  const filteredByCategory = parsed.labCategory
+  let filteredResults = parsed.labCategory
     ? results.filter((r) => String(r.category || '').toUpperCase() === parsed.labCategory)
     : results;
 
-  const recommendations = filteredByCategory.slice(0, 6).map((item) => ({
+  if (parsed.roomTypeHint && parsed.roomTypeHint !== 'Quiet Study') {
+    const hintLc = parsed.roomTypeHint.toLowerCase();
+    const typed = filteredResults.filter((r) =>
+      String(r.roomType || '').toLowerCase().includes(hintLc) ||
+      String(r.name || '').toLowerCase().includes(hintLc)
+    );
+    if (typed.length > 0) filteredResults = typed;
+  } else if (parsed.roomTypeHint === 'Quiet Study') {
+    filteredResults = [...filteredResults].sort((a, b) => (Number(a.capacity || 999) - Number(b.capacity || 999)));
+  }
+
+  const recommendations = filteredResults.slice(0, 6).map((item) => ({
     kind: item.resourceType,
     id: item.id,
     labId: item.labId || (item.resourceType === 'computer_lab' ? item.id : ''),
@@ -375,19 +541,26 @@ export async function executeSmartAsk({ query, now = new Date() }) {
   }));
 
   const criteriaSummary = [
-    parsed.resourceType === 'classroom' ? 'free classrooms' : parsed.labCategory ? `${parsed.labCategory} labs` : 'labs & workstations',
+    parsed.resourceType === 'classroom' ? (parsed.roomTypeHint ? `${parsed.roomTypeHint.toLowerCase()} rooms` : 'free classrooms') : parsed.labCategory ? `${parsed.labCategory} labs` : 'labs & workstations',
     parsed.building ? `in ${parsed.building}` : '',
     parsed.minCapacity > 1 ? `for ${parsed.minCapacity}+ seats` : '',
     facilityQuery ? `with ${facilityQuery}` : '',
     `on ${parsed.date} (${parsed.startTime}–${parsed.endTime})`,
   ].filter(Boolean).join(' ');
 
+  const gapNote = gapContext
+    ? (gapContext.gaps.length
+      ? `Detected ${gapContext.gaps.length} open gap(s) on ${gapContext.weekday} (${gapContext.gaps.slice(0, 2).map((g) => `${g.startTime}–${g.endTime}`).join(', ')}). `
+      : `No open class gaps left on ${gapContext.weekday}; showing upcoming window. `)
+    : '';
+
   return {
     intent: parsed.intent,
     parsed,
+    scheduleGaps: gapContext ? gapContext.gaps : undefined,
     summary: recommendations.length
-      ? `Found ${filteredByCategory.length} available match(es) for ${criteriaSummary}.`
-      : `No available matches found for ${criteriaSummary}. Try another time window or fewer filters.`,
+      ? `${gapNote}Found ${filteredResults.length} available match(es) for ${criteriaSummary}.`
+      : `${gapNote}No available matches found for ${criteriaSummary}. Try another time window or fewer filters.`,
     recommendations,
     quickAction: {
       label: parsed.resourceType === 'classroom' ? 'Open Classroom Finder' : 'Open Unified Search',

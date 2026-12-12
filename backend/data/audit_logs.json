@@ -10342,5 +10342,17 @@
     "summary": "student@campusspace.local signed in (student)",
     "meta": null,
     "createdAt": "2026-12-11T15:54:02.941Z"
+  },
+  {
+    "id": "6e2f1440-b705-4575-ab27-42e51c43bad8",
+    "action": "auth.login",
+    "actorId": "302ac734-cecf-4ce0-8596-4e88114a6a0d",
+    "actorEmail": "student@campusspace.local",
+    "actorRole": "student",
+    "targetType": "user",
+    "targetId": "302ac734-cecf-4ce0-8596-4e88114a6a0d",
+    "summary": "student@campusspace.local signed in (student)",
+    "meta": null,
+    "createdAt": "2026-12-12T03:28:04.022Z"
   }
 ]

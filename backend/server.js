@@ -54,9 +54,18 @@ import { recordAuditLog } from './services/auditService.js';
 import { publishCampusEvent } from './services/eventBus.js';
 import {
   expandApprovedEventsToReservations,
+  findActiveWaitlistHoldConflict,
+  markWaitlistEntriesClaimed,
   releaseExpiredNoShows,
   resolveActor,
 } from './services/smartCampusOps.js';
+import { applyTimetableOverridesForDate } from './services/timetableOverrides.js';
+import {
+  checkAccountLoginLock,
+  clearAccountLoginLock,
+  createRateLimiter,
+  recordFailedLoginAttempt,
+} from './services/securityLimits.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -107,7 +116,7 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
   next();
 });
@@ -384,63 +393,22 @@ function intervalsBetweenClasses(schedule) {
   return result;
 }
 
-/** Helper: lightweight sliding-window rate limiter */
-function createRateLimiter({ windowMs = 60_000, max = 60, message = 'Too many requests. Please wait a moment and try again.' } = {}) {
-  const hits = new Map();
-  return (req, res, next) => {
-    const now = Date.now();
-    const key = `${req.ip || req.socket?.remoteAddress || 'unknown'}:${req.path}`;
-    const entry = hits.get(key);
-    if (!entry || now >= entry.resetAt) {
-      hits.set(key, { count: 1, resetAt: now + windowMs });
-      if (hits.size > 2000) {
-        for (const [k, v] of hits) {
-          if (now >= v.resetAt) hits.delete(k);
-        }
-      }
-      return next();
-    }
-    entry.count += 1;
-    if (entry.count > max) {
-      res.set('Retry-After', String(Math.max(1, Math.ceil((entry.resetAt - now) / 1000))));
-      return res.status(429).json({ message });
-    }
-    next();
-  };
-}
+const loginRateLimiter = createRateLimiter({ bucket: 'login', windowMs: 60_000, max: 120, message: 'Too many login attempts. Please wait a minute and try again.', persist: true });
+const otpRateLimiter = createRateLimiter({ bucket: 'otp', windowMs: 60_000, max: 40, message: 'Too many verification code requests. Please wait a minute and try again.', persist: true });
+const passwordResetConfirmLimiter = createRateLimiter({ bucket: 'pwd_reset', windowMs: 60_000, max: 25, message: 'Too many password reset confirmation attempts. Please wait a minute and try again.', persist: true });
+const publicApiLimiter = createRateLimiter({ bucket: 'public', windowMs: 60_000, max: 240, message: 'Too many status requests. Please wait briefly and try again.' });
+const feedbackRateLimiter = createRateLimiter({ bucket: 'feedback', windowMs: 60_000, max: 20, message: 'Please wait a minute before submitting another feedback message.' });
 
-const loginRateLimiter = createRateLimiter({ windowMs: 60_000, max: 120, message: 'Too many login attempts. Please wait a minute and try again.' });
-const otpRateLimiter = createRateLimiter({ windowMs: 60_000, max: 40, message: 'Too many verification code requests. Please wait a minute and try again.' });
-const passwordResetConfirmLimiter = createRateLimiter({ windowMs: 60_000, max: 25, message: 'Too many password reset confirmation attempts. Please wait a minute and try again.' });
-const publicApiLimiter = createRateLimiter({ windowMs: 60_000, max: 240, message: 'Too many status requests. Please wait briefly and try again.' });
-const feedbackRateLimiter = createRateLimiter({ windowMs: 60_000, max: 20, message: 'Please wait a minute before submitting another feedback message.' });
-
-const failedLoginsByEmail = new Map();
-const MAX_CONSECUTIVE_LOGIN_FAILS = 8;
-const LOGIN_FAIL_LOCK_MS = 60_000;
-
-function checkAccountLoginLock(cleanEmail) {
-  const rec = failedLoginsByEmail.get(cleanEmail);
-  if (!rec) return null;
-  const now = Date.now();
-  if (now >= rec.resetAt) {
-    failedLoginsByEmail.delete(cleanEmail);
-    return null;
-  }
-  if (rec.count >= MAX_CONSECUTIVE_LOGIN_FAILS) {
-    return Math.max(1, Math.ceil((rec.resetAt - now) / 1000));
-  }
-  return null;
-}
-
-function recordFailedLoginAttempt(cleanEmail) {
-  const now = Date.now();
-  const rec = failedLoginsByEmail.get(cleanEmail);
-  if (!rec || now >= rec.resetAt) {
-    failedLoginsByEmail.set(cleanEmail, { count: 1, resetAt: now + LOGIN_FAIL_LOCK_MS });
-  } else {
-    rec.count += 1;
-    rec.resetAt = now + LOGIN_FAIL_LOCK_MS;
+async function handleFailedLogin(cleanEmail) {
+  const state = await recordFailedLoginAttempt(cleanEmail);
+  if (state.justLocked) {
+    await recordAuditLog({
+      actorEmail: cleanEmail,
+      actorRole: 'unknown',
+      action: 'security.login_locked',
+      targetType: 'user',
+      summary: `Temporary 60s brute-force lock triggered for ${cleanEmail} after ${state.count} failed attempts`,
+    });
   }
 }
 
@@ -451,7 +419,7 @@ app.post('/api/login', loginRateLimiter, async (req, res) => {
     return res.status(400).json({ message: 'Email and password are required' });
   }
   const cleanEmail = email.trim().toLowerCase();
-  const lockSeconds = checkAccountLoginLock(cleanEmail);
+  const lockSeconds = await checkAccountLoginLock(cleanEmail);
   if (lockSeconds) {
     res.set('Retry-After', String(lockSeconds));
     return res.status(429).json({ message: `Too many failed login attempts for this account. Try again in ${lockSeconds}s.` });
@@ -463,7 +431,7 @@ app.post('/api/login', loginRateLimiter, async (req, res) => {
   }
   const user = users.find(u => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail);
   if (!user || typeof user.passwordHash !== 'string' || !user.passwordHash) {
-    recordFailedLoginAttempt(cleanEmail);
+    await handleFailedLogin(cleanEmail);
     return res.status(401).json({ message: 'Invalid credentials' });
   }
   if (user.active === false) {
@@ -488,14 +456,14 @@ app.post('/api/login', loginRateLimiter, async (req, res) => {
   try {
     match = await bcrypt.compare(password, user.passwordHash);
   } catch (_) {
-    recordFailedLoginAttempt(cleanEmail);
+    await handleFailedLogin(cleanEmail);
     return res.status(401).json({ message: 'Invalid credentials' });
   }
   if (!match) {
-    recordFailedLoginAttempt(cleanEmail);
+    await handleFailedLogin(cleanEmail);
     return res.status(401).json({ message: 'Invalid credentials' });
   }
-  failedLoginsByEmail.delete(cleanEmail);
+  await clearAccountLoginLock(cleanEmail);
   const token = generateToken({
     id: user.id,
     role: user.role,
@@ -1186,7 +1154,21 @@ app.post('/api/student/computer-lab-bookings', authenticate, requireRole('studen
   if (!policy.allowed) {
     return res.status(policy.status).json({ message: policy.message });
   }
+  const waitlistHold = await findActiveWaitlistHoldConflict({
+    resourceKind: 'lab',
+    resourceId: lab.id,
+    ...validation.value,
+    userId: req.user.id,
+    studentId: profile.studentId,
+  });
+  if (waitlistHold) {
+    return res.status(409).json({
+      message: 'This laboratory slot is temporarily held on a priority waitlist offer for the next student in queue.',
+    });
+  }
+  const bookingId = db.generateId();
   const reservation = {
+    id: bookingId,
     labId: lab.id,
     labName: lab.name || 'Computer laboratory',
     category: 'LPC',
@@ -1199,12 +1181,39 @@ app.post('/api/student/computer-lab-bookings', authenticate, requireRole('studen
     status: 'confirmed',
     createdAt: new Date().toISOString(),
   };
-  const result = await db.addIf(
-    'lab_bookings.json',
-    reservation,
-    (existing) => isComputerLabBooking(existing) && reservationConflicts(existing, reservation),
-  );
+  let result = null;
+  const storageInfo = db.getStorageInfo();
+  if (storageInfo.mode === 'supabase' && storageInfo.storageMode === 'relational') {
+    const rpcRes = await db.rpc('book_lab_computer_atomic', {
+      p_id: bookingId,
+      p_lab_id: lab.id,
+      p_computer_id: computer.id,
+      p_user_id: req.user.id,
+      p_date: validation.value.date,
+      p_start_time: validation.value.startTime,
+      p_end_time: validation.value.endTime,
+      p_payload: reservation,
+    });
+    if (rpcRes.ok && rpcRes.data && typeof rpcRes.data.inserted === 'boolean') {
+      result = rpcRes.data.inserted ? { inserted: true, record: reservation } : { inserted: false };
+    }
+  }
+  if (!result) {
+    result = await db.addIf(
+      'lab_bookings.json',
+      reservation,
+      (existing) => isComputerLabBooking(existing) && reservationConflicts(existing, reservation),
+    );
+  }
   if (!result.inserted) return res.status(409).json({ message: 'That computer has already been booked for an overlapping time. Check availability again.' });
+  await markWaitlistEntriesClaimed({
+    resourceKind: 'lab',
+    resourceId: lab.id,
+    ...validation.value,
+    userId: req.user.id,
+    studentId: profile.studentId,
+    bookingId: result.record.id,
+  });
   await pushNotification({
     userId: req.user.id,
     studentId: profile.studentId,
@@ -1550,9 +1559,10 @@ app.post('/api/student/classrooms/search', authenticate, requireRole('student'),
   const validation = validateClassroomSearch(req.body);
   if (validation.error) return res.status(400).json({ message: validation.error });
   const filters = validation.value;
-  const [rooms, timetable, reservations, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
+  const [rooms, rawTimetable, timetableOverrides, reservations, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
     db.read('classrooms.json'),
     db.read('timetable.json'),
+    db.read('timetable_overrides.json'),
     db.read('classroom_reservations.json'),
     db.read('classroom_maintenance.json'),
     db.read('maintenance.json'),
@@ -1564,13 +1574,14 @@ app.post('/api/student/classrooms/search', authenticate, requireRole('student'),
     ...(Array.isArray(generalMaintenance) ? generalMaintenance.filter(m => m.type === 'classroom') : []),
   ];
   const pauseClasses = Boolean(findActiveBlackoutForDate(filters.date, blackouts, { requireClassPause: true }));
+  const timetable = pauseClasses ? [] : applyTimetableOverridesForDate(rawTimetable, timetableOverrides, filters.date);
   const mergedReservations = [
     ...(Array.isArray(reservations) ? reservations : []),
     ...expandApprovedEventsToReservations(eventRequests),
   ];
   const available = findAvailableClassrooms({
     rooms,
-    timetable: pauseClasses ? [] : timetable,
+    timetable,
     reservations: mergedReservations,
     maintenance,
     ...filters,
@@ -1586,9 +1597,10 @@ app.post('/api/student/classroom-reservations', authenticate, requireRole('stude
   const validation = validateClassroomSearch({ ...req.body, minCapacity: 1 });
   if (validation.error) return res.status(400).json({ message: validation.error });
   const filters = validation.value;
-  const [rooms, timetable, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
+  const [rooms, rawTimetable, timetableOverrides, classroomMaintenance, generalMaintenance, eventRequests, blackouts] = await Promise.all([
     db.read('classrooms.json'),
     db.read('timetable.json'),
+    db.read('timetable_overrides.json'),
     db.read('classroom_maintenance.json'),
     db.read('maintenance.json'),
     db.read('event_requests.json'),
@@ -1609,17 +1621,32 @@ app.post('/api/student/classroom-reservations', authenticate, requireRole('stude
   if (!policy.allowed) {
     return res.status(policy.status).json({ message: policy.message });
   }
+  const waitlistHold = await findActiveWaitlistHoldConflict({
+    resourceKind: 'classroom',
+    resourceId: classroomId,
+    ...filters,
+    userId: req.user.id,
+    studentId: studentIdentity.studentId,
+  });
+  if (waitlistHold) {
+    return res.status(409).json({
+      message: 'This classroom slot is temporarily held on a priority waitlist offer for the next student in queue.',
+    });
+  }
   const pauseClasses = Boolean(findActiveBlackoutForDate(filters.date, blackouts, { requireClassPause: true }));
+  const timetable = pauseClasses ? [] : applyTimetableOverridesForDate(rawTimetable, timetableOverrides, filters.date);
   const available = findAvailableClassrooms({
     rooms,
-    timetable: pauseClasses ? [] : timetable,
+    timetable,
     reservations: expandApprovedEventsToReservations(eventRequests),
     maintenance,
     ...filters,
   }).some((room) => room.id === classroomId);
   if (!available) return res.status(409).json({ message: 'This classroom is no longer available for that time.' });
 
+  const reservationId = db.generateId();
   const reservation = {
+    id: reservationId,
     classroomId,
     studentId: req.user.id,
     date: filters.date,
@@ -1628,12 +1655,38 @@ app.post('/api/student/classroom-reservations', authenticate, requireRole('stude
     status: 'confirmed',
     createdAt: new Date().toISOString(),
   };
-  const result = await db.addIf(
-    'classroom_reservations.json',
-    reservation,
-    (existing) => reservationOverlaps(existing, { ...reservation, weekday: filters.weekday }),
-  );
+  let result = null;
+  const storageInfo = db.getStorageInfo();
+  if (storageInfo.mode === 'supabase' && storageInfo.storageMode === 'relational') {
+    const rpcRes = await db.rpc('reserve_classroom_atomic', {
+      p_id: reservationId,
+      p_classroom_id: classroomId,
+      p_student_id: req.user.id,
+      p_date: filters.date,
+      p_start_time: filters.startTime,
+      p_end_time: filters.endTime,
+      p_payload: reservation,
+    });
+    if (rpcRes.ok && rpcRes.data && typeof rpcRes.data.inserted === 'boolean') {
+      result = rpcRes.data.inserted ? { inserted: true, record: reservation } : { inserted: false };
+    }
+  }
+  if (!result) {
+    result = await db.addIf(
+      'classroom_reservations.json',
+      reservation,
+      (existing) => reservationOverlaps(existing, { ...reservation, weekday: filters.weekday }),
+    );
+  }
   if (!result.inserted) return res.status(409).json({ message: 'Another student has reserved this classroom for an overlapping time.' });
+  await markWaitlistEntriesClaimed({
+    resourceKind: 'classroom',
+    resourceId: classroomId,
+    ...filters,
+    userId: req.user.id,
+    studentId: studentIdentity.studentId,
+    bookingId: result.record.id,
+  });
   const targetRoom = rooms.find((r) => r.id === classroomId);
   const roomLabel = targetRoom?.name || targetRoom?.roomNumber || 'Classroom';
   await Promise.all([
@@ -1701,9 +1754,10 @@ async function handleUnifiedResourceSearch(req, res) {
   const validation = validateUnifiedSearch(input);
   if (validation.error) return res.status(400).json({ message: validation.error });
 
-  const [classrooms, timetable, classroomReservations, classroomMaintenance, generalMaintenance, laboratories, labBookings, eventRequests, blackouts] = await Promise.all([
+  const [classrooms, rawTimetable, timetableOverrides, classroomReservations, classroomMaintenance, generalMaintenance, laboratories, labBookings, eventRequests, blackouts] = await Promise.all([
     db.read('classrooms.json'),
     db.read('timetable.json'),
+    db.read('timetable_overrides.json'),
     db.read('classroom_reservations.json'),
     db.read('classroom_maintenance.json'),
     db.read('maintenance.json'),
@@ -1714,6 +1768,7 @@ async function handleUnifiedResourceSearch(req, res) {
   ]);
 
   const pauseClasses = Boolean(findActiveBlackoutForDate(validation.value.date, blackouts, { requireClassPause: true }));
+  const timetable = pauseClasses ? [] : applyTimetableOverridesForDate(rawTimetable, timetableOverrides, validation.value.date);
   const mergedClassroomReservations = [
     ...(Array.isArray(classroomReservations) ? classroomReservations : []),
     ...expandApprovedEventsToReservations(eventRequests),
@@ -1722,7 +1777,7 @@ async function handleUnifiedResourceSearch(req, res) {
   const results = searchUnifiedResources({
     criteria: validation.value,
     classrooms,
-    timetable: pauseClasses ? [] : timetable,
+    timetable,
     classroomReservations: mergedClassroomReservations,
     classroomMaintenance,
     maintenance: generalMaintenance,

@@ -26,10 +26,12 @@ import { publishCampusEvent } from '../services/eventBus.js';
 import { recordAuditLog } from '../services/auditService.js';
 import { computeFloorStatusSnapshot } from '../services/floorStatusService.js';
 import {
+  createRoomQrToken,
   expandApprovedEventsToReservations,
   notifyWaitlistForFreedSlot,
   resolveActor,
 } from '../services/smartCampusOps.js';
+import { applyTimetableOverridesForDate } from '../services/timetableOverrides.js';
 
 const VALID_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -287,7 +289,7 @@ export function createExtendedRouter({
     const studentRecord = await db.add('students.json', {
       fullName,
       email,
-      studentId: studentCodeInput || `STU-${Date.now().toString(36).toUpperCase()}`,
+      studentId: studentCodeInput || `STU-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
       department,
       program,
       semester,
@@ -1090,7 +1092,7 @@ export function createExtendedRouter({
     const context = await resolveTeacherContext(req);
     if (!context) return res.status(404).json({ message: 'Teacher profile not found.' });
 
-    const [timetable, classrooms, subjects, availability, announcements, appointments, students] = await Promise.all([
+    const [timetable, classrooms, subjects, availability, announcements, appointments, students, timetableOverrides] = await Promise.all([
       db.read('timetable.json'),
       db.read('classrooms.json'),
       db.read('subjects.json'),
@@ -1098,6 +1100,7 @@ export function createExtendedRouter({
       db.read('announcements.json'),
       db.read('appointments.json'),
       db.read('students.json'),
+      db.read('timetable_overrides.json'),
     ]);
     const roomById = new Map((classrooms || []).map((r) => [r.id, r]));
     const subjectById = new Map((subjects || []).map((s) => [s.id, s.name]));
@@ -1147,6 +1150,11 @@ export function createExtendedRouter({
       teacherId: context.teacher.id,
     });
 
+    const todayDate = localDateKey(new Date());
+    const activeOverrides = (Array.isArray(timetableOverrides) ? timetableOverrides : [])
+      .filter((o) => o && o.active !== false && (o.endDate || o.startDate) >= todayDate)
+      .filter((o) => !o.teacherId || o.teacherId === context.teacher.id);
+
     res.json({
       profile: {
         ...context.teacher,
@@ -1155,6 +1163,7 @@ export function createExtendedRouter({
       timetable: myClasses,
       todayClasses,
       today: todayName,
+      timetableOverrides: activeOverrides,
       availability: myAvailability,
       appointments: myAppointments,
       announcements: visibleAnnouncements,
@@ -1476,18 +1485,51 @@ export function createExtendedRouter({
   }));
 
   // ---------- Live Room / Lab Status (QR & Quick Check-In View) ----------
+  router.get('/admin/rooms/:id/qr', authenticate, requireRole('admin', 'teacher'), handleAsync(async (req, res) => {
+    const { id } = req.params;
+    const [classrooms, labs] = await Promise.all([
+      db.read('classrooms.json'),
+      db.read('laboratories.json'),
+    ]);
+    const classroom = (classrooms || []).find((c) => c && c.id === id && c.active !== false);
+    if (classroom) {
+      const qrToken = createRoomQrToken('classroom', classroom.id);
+      return res.json({
+        kind: 'classroom',
+        resourceId: classroom.id,
+        name: classroom.name || classroom.roomNumber || 'Classroom',
+        qrToken,
+        qrUrlPath: `room.html?id=${encodeURIComponent(classroom.id)}&qrToken=${encodeURIComponent(qrToken)}`,
+      });
+    }
+    const lab = (labs || []).find((l) => l && l.id === id && l.active !== false);
+    if (lab) {
+      const qrToken = createRoomQrToken('lab', lab.id);
+      return res.json({
+        kind: 'lab',
+        resourceId: lab.id,
+        name: lab.name || 'Computer Laboratory',
+        qrToken,
+        qrUrlPath: `room.html?id=${encodeURIComponent(lab.id)}&qrToken=${encodeURIComponent(qrToken)}`,
+      });
+    }
+    return res.status(404).json({ message: 'Room or laboratory not found.' });
+  }));
+
   router.get('/rooms/:id/status', handleAsync(async (req, res) => {
     const { id } = req.params;
-    const [classrooms, labs, timetable, reservations, labBookings, maintenance, classroomMaintenance, eventRequests, blackouts] = await Promise.all([
+    const [classrooms, labs, rawTimetable, timetableOverrides, reservations, labBookings, maintenance, classroomMaintenance, eventRequests, blackouts, settings] = await Promise.all([
       db.read('classrooms.json'),
       db.read('laboratories.json'),
       db.read('timetable.json'),
+      db.read('timetable_overrides.json'),
       db.read('classroom_reservations.json'),
       db.read('lab_bookings.json'),
       db.read('maintenance.json'),
       db.read('classroom_maintenance.json'),
       db.read('event_requests.json'),
       db.read('blackouts.json'),
+      getCampusSettings(),
     ]);
 
     const viewer = typeof optionalResolveUser === 'function' ? await optionalResolveUser(req) : null;
@@ -1496,11 +1538,14 @@ export function createExtendedRouter({
     const { weekday, hhmm: nowTime, minutesOfDay: nowMin } = getCampusNowParts(now);
     const activeBlackout = findActiveBlackoutForDate(today, blackouts);
     const pauseClasses = Boolean(activeBlackout?.pauseRegularClasses);
+    const timetable = applyTimetableOverridesForDate(rawTimetable, timetableOverrides, today);
+    const requirePhysicalQrToken = Boolean(settings?.reservations?.requirePhysicalQrToken);
+    const canSeeQrToken = Boolean(viewer && ['admin', 'teacher'].includes(viewer.role));
 
     const classroom = (classrooms || []).find((c) => c && c.id === id && c.active !== false);
     if (classroom) {
       const todayClasses = pauseClasses ? [] : (timetable || [])
-        .filter((e) => e && e.active !== false && e.classroomId === id && String(e.day || '').toLowerCase() === weekday.toLowerCase())
+        .filter((e) => e && e.active !== false && e.classroomId === id && (!e.date || e.date === today) && String(e.day || '').toLowerCase() === weekday.toLowerCase())
         .map((e) => ({
           kind: 'class',
           label: `${e.subjectName || 'Scheduled Class'}${e.subjectCode ? ` (${e.subjectCode})` : ''}`,
@@ -1569,6 +1614,8 @@ export function createExtendedRouter({
         currentStatus,
         currentDetail,
         blackout: activeBlackout ? { title: activeBlackout.title, kind: activeBlackout.kind } : null,
+        requirePhysicalQrToken,
+        ...(canSeeQrToken ? { qrToken: createRoomQrToken('classroom', classroom.id) } : {}),
         myEligibleBookings,
         resource: {
           id: classroom.id,
@@ -1634,6 +1681,8 @@ export function createExtendedRouter({
           ? `Lab under maintenance (${wholeLabMaint.startTime}–${wholeLabMaint.endTime})`
           : `${(lab.computers || []).filter((c) => c.active !== false).length} workstation(s) configured`,
         blackout: activeBlackout ? { title: activeBlackout.title, kind: activeBlackout.kind } : null,
+        requirePhysicalQrToken,
+        ...(canSeeQrToken ? { qrToken: createRoomQrToken('lab', lab.id) } : {}),
         myEligibleBookings,
         resource: {
           id: lab.id,

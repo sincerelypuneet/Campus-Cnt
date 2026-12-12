@@ -314,20 +314,30 @@
       }
     });
 
-    function openQrModal(room) {
+    async function openQrModal(room) {
       if (!qrModal || !qrContainer) return;
-      const roomUrl = `${window.location.origin}/room.html?id=${encodeURIComponent(room.id)}`;
+      let roomUrl = `${window.location.origin}/room.html?id=${encodeURIComponent(room.id)}`;
       if (qrTitle) qrTitle.textContent = `${room.name || room.roomNumber} · QR Check-In`;
       if (qrSubtitle) qrSubtitle.textContent = [room.building, room.floor !== '' && room.floor !== undefined ? `Floor ${room.floor}` : ''].filter(Boolean).join(' · ');
-      if (window.CampusQr?.generateSvg) {
-        qrContainer.innerHTML = window.CampusQr.generateSvg(roomUrl, 220);
-      } else {
-        qrContainer.textContent = 'QR generator not loaded.';
-      }
-      if (qrLinkText) qrLinkText.value = roomUrl;
-      if (qrOpenLink) qrOpenLink.href = roomUrl;
+      const applyQrUrl = (url) => {
+        if (window.CampusQr?.generateSvg) {
+          qrContainer.innerHTML = window.CampusQr.generateSvg(url, 220);
+        } else {
+          qrContainer.textContent = 'QR generator not loaded.';
+        }
+        if (qrLinkText) qrLinkText.value = url;
+        if (qrOpenLink) qrOpenLink.href = url;
+      };
+      applyQrUrl(roomUrl);
       qrModal.style.display = 'flex';
       qrModal.setAttribute('aria-hidden', 'false');
+      try {
+        const qrInfo = await fetchJSON(`/api/admin/rooms/${encodeURIComponent(room.id)}/qr`);
+        if (qrInfo?.qrUrlPath) {
+          roomUrl = `${window.location.origin}/${qrInfo.qrUrlPath.replace(/^\/+/, '')}`;
+          applyQrUrl(roomUrl);
+        }
+      } catch (_) {}
     }
 
     function closeQrModal() {

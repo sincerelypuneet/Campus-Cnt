@@ -107,3 +107,48 @@ export function addDaysToDateKey(dateKey, deltaDays = 0) {
   const d = String(base.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+function partsToUtcMs(parts) {
+  const [year, month, day] = String(parts.dateKey || '').split('-').map(Number);
+  return Date.UTC(year, month - 1, day, Number(parts.hours || 0), Number(parts.minutes || 0), 0, 0);
+}
+
+/**
+ * Converts a YYYY-MM-DD + HH:MM campus slot into epoch milliseconds in the
+ * active campus IANA timezone (so UTC servers evaluate IST slots accurately).
+ */
+export function campusDateTimeMs(dateKey, hhmm, timeZone = defaultCampusTimeZone()) {
+  const dParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || '').trim());
+  const tParts = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(hhmm || '').trim());
+  if (!dParts || !tParts) return null;
+
+  const year = Number(dParts[1]);
+  const month = Number(dParts[2]);
+  const day = Number(dParts[3]);
+  const hour = Number(tParts[1]);
+  const minute = Number(tParts[2]);
+
+  const checkDate = new Date(Date.UTC(year, month - 1, day));
+  if (
+    checkDate.getUTCFullYear() !== year ||
+    checkDate.getUTCMonth() !== month - 1 ||
+    checkDate.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  const tz = typeof timeZone === 'string' ? timeZone.trim() : '';
+  if (!tz) {
+    return new Date(year, month - 1, day, hour, minute, 0, 0).getTime();
+  }
+
+  const targetUtcMs = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
+  const firstPass = getCampusNowParts(new Date(targetUtcMs), tz);
+  let candidateMs = targetUtcMs - (partsToUtcMs(firstPass) - targetUtcMs);
+  const secondPass = getCampusNowParts(new Date(candidateMs), tz);
+  const drift = targetUtcMs - partsToUtcMs(secondPass);
+  if (drift !== 0) {
+    candidateMs += drift;
+  }
+  return candidateMs;
+}

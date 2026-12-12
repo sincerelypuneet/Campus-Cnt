@@ -424,17 +424,28 @@
       </div>`;
     }).join('');
 
-    const waitlistRows = (data.waitlist || []).map((w) => `
+    const waitlistRows = (data.waitlist || []).map((w) => {
+      const isHeld = w.status === 'notified';
+      const minsLeft = isHeld && w.holdExpiresAt
+        ? Math.max(0, Math.ceil((Date.parse(w.holdExpiresAt) - Date.now()) / 60000))
+        : 0;
+      const badgeLabel = isHeld
+        ? (minsLeft > 0 ? `Priority Hold · ${minsLeft}m left` : 'Hold Expiring')
+        : (w.status || 'waiting');
+      return `
       <div class="timetable-item">
         <div>
           <strong>${escapeHtml(w.resourceName || 'Resource')} (${escapeHtml(w.resourceKind || 'room')})</strong>
           <small>${escapeHtml(displayDate(w.date))} · ${escapeHtml(w.startTime)}–${escapeHtml(w.endTime)}</small>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <span class="status ${w.status === 'notified' ? '' : 'status--neutral'}">${escapeHtml(w.status || 'waiting')}</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="status ${isHeld ? '' : 'status--neutral'}">${escapeHtml(badgeLabel)}</span>
+          ${isHeld ? `<button type="button" class="button button--primary" data-claim-waitlist="${escapeHtml(w.id)}">Claim Slot</button>` : ''}
+          ${isHeld ? `<button type="button" class="text-button" data-decline-waitlist="${escapeHtml(w.id)}">Pass</button>` : ''}
           <button type="button" class="text-button" data-leave-waitlist="${escapeHtml(w.id)}">Remove</button>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
 
     const eventRows = (data.eventRequests || []).map((evt) => {
       const st = String(evt.status || 'pending').toLowerCase();
@@ -485,7 +496,18 @@
 
     return `${pageHeading('My Bookings & Requests', 'Manage classroom reservations, labs, recurring series, consultations, waitlists, events, and issue reports.')}
       ${blackoutBanner}
-      <div class="section-title-row"><h2>Classroom reservations</h2><a class="text-button" href="find-classroom.html">Reserve another room</a></div>
+      <div class="section-title-row"><h2>Classroom reservations</h2><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button type="button" class="button button--quiet" data-action="open-qr-scanner">Scan Room QR</button><a class="text-button" href="find-classroom.html">Reserve another room</a></div></div>
+      <section class="panel" id="student-qr-scanner-panel" hidden style="margin-bottom:20px;">
+        <div class="section-title-row"><div><h2>Room QR Check-In Scanner</h2><p class="panel-subtitle">Point your camera at the room QR poster or paste the scanned room link below.</p></div><button type="button" class="text-button" data-action="close-qr-scanner">Close</button></div>
+        <div id="student-qr-camera-wrap" style="display:grid;gap:10px;max-width:460px;">
+          <video id="student-qr-video" playsinline muted style="width:100%;border-radius:12px;background:#0f172a;max-height:240px;object-fit:cover;" hidden></video>
+          <p id="student-qr-scan-status" class="muted" style="margin:0;">Initializing QR scanner…</p>
+          <form id="student-qr-manual-form" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input class="input" type="text" name="qrUrl" placeholder="Paste room QR URL (room.html?id=...&qrToken=...)" aria-label="Room QR link" style="flex:1;min-width:220px;" />
+            <button type="submit" class="button button--primary">Open Check-In</button>
+          </form>
+        </div>
+      </section>
       <section class="panel" style="margin-bottom:20px;">${roomRows || emptyState('No classroom reservations yet', 'Use Find Free Classroom to search and reserve an available room.')}</section>
       <div class="section-title-row"><h2>Computer lab bookings &amp; requests</h2><a class="text-button" href="computer-labs.html#my-requests">Open lab portal</a></div>
       <section class="panel" style="margin-bottom:20px;">${rows || emptyState('No lab bookings or requests yet', 'Reserve an LPC PC or request an HPC session in Computer Labs.')}</section>
@@ -970,6 +992,35 @@
       return;
     }
 
+    const claimWaitBtn = event.target.closest('[data-claim-waitlist]');
+    if (claimWaitBtn) {
+      claimWaitBtn.disabled = true;
+      try {
+        const res = await requestJson(`/api/student/waitlist/${encodeURIComponent(claimWaitBtn.dataset.claimWaitlist)}/claim`, { method: 'POST' });
+        showToast(res.message || 'Priority waitlist slot claimed!');
+        await loadDashboard();
+      } catch (err) {
+        showToast(err.message || 'Could not claim waitlist slot.');
+        claimWaitBtn.disabled = false;
+      }
+      return;
+    }
+
+    const declineWaitBtn = event.target.closest('[data-decline-waitlist]');
+    if (declineWaitBtn) {
+      declineWaitBtn.disabled = true;
+      try {
+        const res = await requestJson(`/api/student/waitlist/${encodeURIComponent(declineWaitBtn.dataset.declineWaitlist)}/decline`, { method: 'POST' });
+        data.waitlist = (data.waitlist || []).filter((w) => w.id !== declineWaitBtn.dataset.declineWaitlist);
+        showToast(res.message || 'Priority hold declined.');
+        render();
+      } catch (err) {
+        showToast(err.message || 'Could not decline hold.');
+        declineWaitBtn.disabled = false;
+      }
+      return;
+    }
+
     const leaveWaitBtn = event.target.closest('[data-leave-waitlist]');
     if (leaveWaitBtn) {
       leaveWaitBtn.disabled = true;
@@ -1052,9 +1103,24 @@
       return;
     }
 
+    if (event.target.closest('[data-action="open-qr-scanner"]')) {
+      openStudentQrScanner();
+      return;
+    }
+
+    if (event.target.closest('[data-action="close-qr-scanner"]')) {
+      stopStudentQrScanner();
+      const panel = document.getElementById('student-qr-scanner-panel');
+      if (panel) panel.hidden = true;
+      return;
+    }
+
     if (event.target.closest('[data-action="enable-push"]')) {
       const perm = await window.CampusLive?.enableBrowserNotifications();
-      showToast(perm?.granted ? 'Desktop alerts enabled!' : `Notification permission: ${perm?.status || 'unavailable'}`);
+      const msg = perm?.granted
+        ? (perm.webPush ? 'Desktop & Web Push alerts enabled!' : 'Desktop alerts enabled!')
+        : `Notification permission: ${perm?.status || 'unavailable'}`;
+      showToast(msg);
       return;
     }
 
@@ -1430,6 +1496,15 @@
       return;
     }
 
+    if (event.target.id === 'student-qr-manual-form') {
+      event.preventDefault();
+      const raw = String(new FormData(event.target).get('qrUrl') || '').trim();
+      if (!handleScannedQrTarget(raw)) {
+        showToast('Enter a valid CampusSpace room QR link (room.html?id=...).');
+      }
+      return;
+    }
+
     if (event.target.id === 'student-password-form') {
       event.preventDefault();
       const form = event.target;
@@ -1459,6 +1534,85 @@
     document.getElementById('menu-button').setAttribute('aria-expanded', String(open));
   });
   document.getElementById('backdrop').addEventListener('click', closeMenu);
+
+  let qrStream = null;
+  let qrScanRaf = null;
+
+  function stopStudentQrScanner() {
+    if (qrScanRaf) {
+      window.cancelAnimationFrame(qrScanRaf);
+      qrScanRaf = null;
+    }
+    if (qrStream) {
+      qrStream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+      qrStream = null;
+    }
+    const videoEl = document.getElementById('student-qr-video');
+    if (videoEl) {
+      videoEl.srcObject = null;
+      videoEl.hidden = true;
+    }
+  }
+
+  function handleScannedQrTarget(rawValue) {
+    const clean = String(rawValue || '').trim();
+    if (!clean) return false;
+    try {
+      const parsed = new URL(clean, window.location.origin);
+      if (parsed.origin !== window.location.origin) return false;
+      if (!/room\.html$/i.test(parsed.pathname)) return false;
+      const roomId = parsed.searchParams.get('id') || parsed.searchParams.get('classroomId') || parsed.searchParams.get('labId');
+      if (!roomId) return false;
+      stopStudentQrScanner();
+      window.location.assign(`${parsed.pathname}${parsed.search}`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function openStudentQrScanner() {
+    const panel = document.getElementById('student-qr-scanner-panel');
+    const statusEl = document.getElementById('student-qr-scan-status');
+    const videoEl = document.getElementById('student-qr-video');
+    if (!panel) return;
+    panel.hidden = false;
+    stopStudentQrScanner();
+
+    if (!navigator.mediaDevices?.getUserMedia || typeof window.BarcodeDetector !== 'function') {
+      if (statusEl) {
+        statusEl.textContent = 'Camera QR detection is unavailable in this browser—paste the room QR link below to verify check-in.';
+      }
+      return;
+    }
+    try {
+      const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (videoEl) {
+        videoEl.srcObject = qrStream;
+        videoEl.hidden = false;
+        await videoEl.play();
+      }
+      if (statusEl) statusEl.textContent = 'Point your camera at the room QR poster…';
+      const scanFrame = async () => {
+        if (!qrStream || !videoEl || videoEl.hidden) return;
+        try {
+          const codes = await detector.detect(videoEl);
+          for (const code of codes) {
+            if (code?.rawValue && handleScannedQrTarget(code.rawValue)) {
+              return;
+            }
+          }
+        } catch (_) {}
+        qrScanRaf = window.requestAnimationFrame(scanFrame);
+      };
+      qrScanRaf = window.requestAnimationFrame(scanFrame);
+    } catch {
+      if (statusEl) {
+        statusEl.textContent = 'Camera access was denied or unavailable—paste the room QR link below instead.';
+      }
+    }
+  }
 
   window.addEventListener('campusspace:clock-minute', () => {
     if (!data || !['dashboard', 'timetable', 'teachers', 'availability', 'classrooms'].includes(activeView)) return;

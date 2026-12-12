@@ -1,6 +1,16 @@
 (() => {
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id') || params.get('classroomId') || params.get('labId') || '';
+  const urlQrToken = params.get('qrToken') || '';
+  let qrToken = urlQrToken;
+  try {
+    const key = id ? `campus_qr_${id}` : '';
+    if (key && urlQrToken) {
+      sessionStorage.setItem(key, urlQrToken);
+    } else if (key && !qrToken) {
+      qrToken = sessionStorage.getItem(key) || '';
+    }
+  } catch (_) {}
 
   const titleEl = document.getElementById('room-title');
   const subtitleEl = document.getElementById('room-subtitle');
@@ -98,10 +108,13 @@
         const eligible = Array.isArray(payload.myEligibleBookings) ? payload.myEligibleBookings : [];
         if (eligible.length) {
           checkinPanelEl.hidden = false;
-          checkinPanelEl.innerHTML = eligible.map((b) => `
+          const qrMissingHint = payload.requirePhysicalQrToken && !qrToken
+            ? '<p class="message" style="margin:0 0 8px;">Physical QR verification is enabled: scan the QR poster at the room door to check in.</p>'
+            : '';
+          checkinPanelEl.innerHTML = qrMissingHint + eligible.map((b) => `
             <div class="room-time" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
               <span><strong>Your reservation (${escapeHtml(b.startTime)}–${escapeHtml(b.endTime)})</strong>${b.computerName ? ` · ${escapeHtml(b.computerName)}` : ''}</span>
-              <button type="button" class="button button--primary" data-checkin-id="${escapeHtml(b.id)}" data-checkin-kind="${escapeHtml(b.kind || payload.kind)}">QR Check In Now</button>
+              <button type="button" class="button button--primary" data-checkin-id="${escapeHtml(b.id)}" data-checkin-kind="${escapeHtml(b.kind || payload.kind)}">${qrToken ? 'Verify QR & Check In' : 'QR Check In Now'}</button>
             </div>`).join('');
         } else {
           checkinPanelEl.hidden = true;
@@ -127,7 +140,7 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: btn.dataset.checkinKind, bookingId: btn.dataset.checkinId }),
+        body: JSON.stringify({ kind: btn.dataset.checkinKind, bookingId: btn.dataset.checkinId, qrToken }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.message || 'Check-in failed.');

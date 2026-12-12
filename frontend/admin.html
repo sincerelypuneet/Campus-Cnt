@@ -553,6 +553,9 @@
                 <input type="checkbox" name="autoReleaseNoShows" style="width:auto;" /> Auto-release unchecked bookings after grace period
               </label>
               <label>Grace Period (minutes)<input type="number" name="noShowGraceMinutes" min="5" max="120" value="15" /></label>
+              <label class="admin-lab-wide" style="display:flex;align-items:center;gap:8px;grid-auto-flow:column;justify-content:start;">
+                <input type="checkbox" name="requirePhysicalQrToken" style="width:auto;" /> Require physical room QR scan token for student check-in
+              </label>
               <div class="admin-lab-wide"><button type="submit" class="action-btn">Save Policies</button></div>
             </form>
             <p id="admin-settings-status" role="status" aria-live="polite" style="margin-top:8px;"></p>
@@ -611,6 +614,31 @@
             <div id="admin-events-list" style="display:grid;gap:10px;margin-top:8px;"></div>
           </section>
         </div>
+
+        <section class="admin-lab-panel" style="margin-bottom:16px;">
+          <h2>Temporary Timetable Overrides (Exams / Relocations / Cancellations)</h2>
+          <p class="admin-lab-muted">Override regular weekly timetable slots for specific dates without altering your master schedule.</p>
+          <form id="admin-override-form" class="admin-lab-form" style="margin-top:10px;">
+            <label class="admin-lab-wide">Override Title<input type="text" name="title" maxlength="140" placeholder="e.g. Mid-Sem AI Practical / Room Shift" required /></label>
+            <label>Mode
+              <select name="mode">
+                <option value="exam">Exam / Hold Room</option>
+                <option value="reassign_room">Temporary Class Relocation</option>
+                <option value="cancel_class">Cancel Regular Class Slot</option>
+              </select>
+            </label>
+            <label>Classroom
+              <select name="classroomId" id="admin-override-classroom"></select>
+            </label>
+            <label>Start Date<input type="date" name="startDate" required /></label>
+            <label>End Date<input type="date" name="endDate" required /></label>
+            <label>Start Time<input type="time" name="startTime" value="10:00" required /></label>
+            <label>End Time<input type="time" name="endTime" value="13:00" required /></label>
+            <label class="admin-lab-wide">Note (optional)<input type="text" name="note" maxlength="300" placeholder="Additional context for students and faculty" /></label>
+            <div class="admin-lab-wide"><button type="submit" class="action-btn">Save Timetable Override</button></div>
+          </form>
+          <div id="admin-overrides-list" style="margin-top:12px;display:grid;gap:8px;"></div>
+        </section>
 
         <section class="admin-lab-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">

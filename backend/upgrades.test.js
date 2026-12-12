@@ -366,11 +366,17 @@ test('Interactive Floor Map status API & Enriched Admin Reports return accurate 
   assert.equal(unauthRes.status, 401);
 
   const dateKey = nextFutureDate(7);
-  const classrooms = await db.read('classrooms.json');
-  const targetRoom = classrooms.find((c) => c && c.active !== false);
+  const studentCookie = await loginAs('student@campusspace.local', 'Student@123');
+  const searchRes = await fetch(`${baseUrl}/api/student/classrooms/search`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+    body: JSON.stringify({ date: dateKey, startTime: '11:00', endTime: '12:00', minCapacity: 1 }),
+  });
+  assert.equal(searchRes.status, 200);
+  const { classrooms: availableClassrooms } = await searchRes.json();
+  const targetRoom = Array.isArray(availableClassrooms) ? availableClassrooms[0] : null;
   assert.ok(targetRoom);
 
-  const studentCookie = await loginAs('student@campusspace.local', 'Student@123');
   const resRes = await fetch(`${baseUrl}/api/student/classroom-reservations`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: studentCookie },

@@ -1,16 +1,47 @@
-// backend/services/smartCampusOps.js — QR check-in, no-show release, waitlist, blackouts, and event expansion
+// backend/services/smartCampusOps.js — QR check-in, physical QR verification, no-show release, FIFO waitlist holds, blackouts & events
 
+import crypto from 'node:crypto';
 import db from '../db.js';
 import { isValidDateKey, minuteOfDay } from './classroomAvailability.js';
 import { publishCampusEvent } from './eventBus.js';
 import { recordAuditLog } from './auditService.js';
 import {
   findActiveBlackoutForDate,
+  getCampusSettings,
   pushNotification,
   sendActorEmailAlert,
 } from './policyAndNotifications.js';
+import { campusDateTimeMs, defaultCampusTimeZone } from '../utils/campusTime.js';
 
 export { findActiveBlackoutForDate as findActiveBlackout };
+
+export const WAITLIST_HOLD_MINUTES = 10;
+
+function getQrSigningSecret() {
+  return String(process.env.QR_CHECKIN_SECRET || process.env.JWT_SECRET || 'change_this_secret');
+}
+
+export function createRoomQrToken(kind, resourceId) {
+  const cleanKind = kind === 'lab' ? 'lab' : 'classroom';
+  const cleanId = String(resourceId || '').trim();
+  if (!cleanId) return '';
+  return crypto
+    .createHmac('sha256', getQrSigningSecret())
+    .update(`${cleanKind}:${cleanId}`)
+    .digest('hex')
+    .slice(0, 24);
+}
+
+export function verifyRoomQrToken(kind, resourceId, token) {
+  const cleanToken = typeof token === 'string' ? token.trim() : '';
+  const expected = createRoomQrToken(kind, resourceId);
+  if (!cleanToken || !expected || cleanToken.length !== expected.length) return false;
+  try {
+    return crypto.timingSafeEqual(Buffer.from(cleanToken, 'utf8'), Buffer.from(expected, 'utf8'));
+  } catch {
+    return false;
+  }
+}
 
 export async function resolveActor(req) {
   const role = req.user.role;
@@ -100,19 +131,12 @@ export function eventRequestOverlaps(evt, { classroomId, date, startTime, endTim
   return intervalsOverlap(qStart, qEnd, eStart, eEnd);
 }
 
-function localTimestampForSlot(dateKey, hhmm) {
-  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ''));
-  const tParts = /^(\d{2}):(\d{2})$/.exec(String(hhmm || ''));
-  if (!parts || !tParts) return null;
-  return new Date(
-    Number(parts[1]),
-    Number(parts[2]) - 1,
-    Number(parts[3]),
-    Number(tParts[1]),
-    Number(tParts[2]),
-    0,
-    0
-  ).getTime();
+function waitlistEntryMatchesSlot(item, { resourceKind, resourceId, date, reqStart, reqEnd }) {
+  if (!item || item.active === false) return false;
+  if (item.resourceKind !== resourceKind || item.resourceId !== resourceId || item.date !== date) return false;
+  const ws = minuteOfDay(item.startTime);
+  const we = minuteOfDay(item.endTime);
+  return ws !== null && we !== null && intervalsOverlap(reqStart, reqEnd, ws, we);
 }
 
 export async function notifyWaitlistForFreedSlot({
@@ -122,45 +146,82 @@ export async function notifyWaitlistForFreedSlot({
   startTime,
   endTime,
   resourceLabel = '',
+  now = new Date(),
+  holdMinutes = WAITLIST_HOLD_MINUTES,
 }) {
   const reqStart = minuteOfDay(startTime);
   const reqEnd = minuteOfDay(endTime);
   if (!resourceId || !date || reqStart === null || reqEnd === null) return [];
 
+  const nowDate = now instanceof Date ? now : new Date(now);
+  const nowMs = nowDate.getTime();
+  const nowIso = nowDate.toISOString();
+  const safeHoldMins = Math.max(1, Math.min(60, Number(holdMinutes || WAITLIST_HOLD_MINUTES)));
+  const holdExpiresAt = new Date(nowMs + safeHoldMins * 60_000).toISOString();
+
   const matched = await db.mutate('waitlist.json', (records) => {
-    const notified = [];
-    const nowIso = new Date().toISOString();
+    let changed = false;
+
     records.forEach((item) => {
-      if (!item || item.active === false || item.status !== 'waiting') return;
-      if (item.resourceKind !== resourceKind || item.resourceId !== resourceId || item.date !== date) return;
-      const ws = minuteOfDay(item.startTime);
-      const we = minuteOfDay(item.endTime);
-      if (ws !== null && we !== null && intervalsOverlap(reqStart, reqEnd, ws, we)) {
-        item.status = 'notified';
-        item.notifiedAt = nowIso;
-        notified.push({ ...item });
+      if (
+        item &&
+        item.active !== false &&
+        item.status === 'notified' &&
+        item.holdExpiresAt &&
+        Date.parse(item.holdExpiresAt) <= nowMs
+      ) {
+        item.status = 'expired';
+        item.active = false;
+        item.expiredAt = nowIso;
+        changed = true;
       }
     });
-    return { changed: notified.length > 0, value: notified };
+
+    const alreadyHeld = records.some((item) =>
+      item.status === 'notified' &&
+      (!item.holdExpiresAt || Date.parse(item.holdExpiresAt) > nowMs) &&
+      waitlistEntryMatchesSlot(item, { resourceKind, resourceId, date, reqStart, reqEnd })
+    );
+    if (alreadyHeld) {
+      return { changed, value: [] };
+    }
+
+    const candidates = records
+      .filter((item) =>
+        item.status === 'waiting' &&
+        waitlistEntryMatchesSlot(item, { resourceKind, resourceId, date, reqStart, reqEnd })
+      )
+      .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+
+    const winner = candidates[0];
+    if (!winner) {
+      return { changed, value: [] };
+    }
+
+    winner.status = 'notified';
+    winner.notifiedAt = nowIso;
+    winner.holdExpiresAt = holdExpiresAt;
+    changed = true;
+    return { changed, value: [{ ...winner }] };
   });
 
   if (matched.length) {
     await Promise.all(matched.map((w) => {
       const label = resourceLabel || w.resourceName || (resourceKind === 'lab' ? 'Computer Lab' : 'Classroom');
-      const text = `${label} opened up on ${date} (${w.startTime}–${w.endTime}). Reserve now before another student books it.`;
+      const text = `${label} opened up on ${date} (${w.startTime}–${w.endTime}). You have a ${safeHoldMins}-minute priority hold—claim it in My Bookings & Requests before it passes to the next student.`;
       return Promise.all([
         pushNotification({
           userId: w.userId,
           studentId: w.studentId,
           type: 'waitlist_opened',
-          title: 'Waitlisted resource is now available',
+          title: 'Priority waitlist hold is ready',
           message: text,
-          meta: { waitlistId: w.id, resourceKind, resourceId, date },
+          meta: { waitlistId: w.id, resourceKind, resourceId, date, holdExpiresAt: w.holdExpiresAt },
         }),
         sendActorEmailAlert({
           userId: w.userId,
           studentId: w.studentId,
-          subject: `CampusSpace Alert: ${label} is now open`,
+          subject: `CampusSpace Priority Hold: ${label} is reserved for you (${safeHoldMins} min)`,
           text,
         }),
       ]);
@@ -170,10 +231,123 @@ export async function notifyWaitlistForFreedSlot({
   return matched;
 }
 
-export async function checkInBooking({ kind, bookingId, actor, now = new Date() }) {
+export async function processExpiredWaitlistHolds({ now = new Date() } = {}) {
+  const nowDate = now instanceof Date ? now : new Date(now);
+  const nowMs = nowDate.getTime();
+  const nowIso = nowDate.toISOString();
+
+  const expiredSlots = await db.mutate('waitlist.json', (records) => {
+    const expired = [];
+    records.forEach((item) => {
+      if (
+        item &&
+        item.active !== false &&
+        item.status === 'notified' &&
+        item.holdExpiresAt &&
+        Date.parse(item.holdExpiresAt) <= nowMs
+      ) {
+        item.status = 'expired';
+        item.active = false;
+        item.expiredAt = nowIso;
+        expired.push({ ...item });
+      }
+    });
+    return { changed: expired.length > 0, value: expired };
+  });
+
+  if (expiredSlots.length) {
+    await Promise.all(expiredSlots.map((item) =>
+      notifyWaitlistForFreedSlot({
+        resourceKind: item.resourceKind,
+        resourceId: item.resourceId,
+        date: item.date,
+        startTime: item.startTime,
+        endTime: item.endTime,
+        resourceLabel: item.resourceName || '',
+        now: nowDate,
+      })
+    ));
+  }
+  return { expiredCount: expiredSlots.length, expired: expiredSlots };
+}
+
+export async function findActiveWaitlistHoldConflict({
+  resourceKind,
+  resourceId,
+  date,
+  startTime,
+  endTime,
+  userId = '',
+  studentId = '',
+  now = new Date(),
+}) {
+  await processExpiredWaitlistHolds({ now });
+  const reqStart = minuteOfDay(startTime);
+  const reqEnd = minuteOfDay(endTime);
+  if (!resourceId || !date || reqStart === null || reqEnd === null) return null;
+
+  const nowMs = (now instanceof Date ? now : new Date(now)).getTime();
+  const rows = await db.read('waitlist.json');
+  const activeHold = (Array.isArray(rows) ? rows : []).find((w) => {
+    if (!w || w.active === false || w.status !== 'notified') return false;
+    if (w.holdExpiresAt && Date.parse(w.holdExpiresAt) <= nowMs) return false;
+    if (!waitlistEntryMatchesSlot(w, { resourceKind, resourceId, date, reqStart, reqEnd })) return false;
+    const isSameOwner = (userId && w.userId)
+      ? w.userId === userId
+      : Boolean(studentId && w.studentId === studentId);
+    return !isSameOwner;
+  });
+  return activeHold || null;
+}
+
+export async function markWaitlistEntriesClaimed({
+  resourceKind,
+  resourceId,
+  date,
+  startTime,
+  endTime,
+  userId = '',
+  studentId = '',
+  bookingId = '',
+}) {
+  const reqStart = minuteOfDay(startTime);
+  const reqEnd = minuteOfDay(endTime);
+  if (!resourceId || !date || reqStart === null || reqEnd === null) return 0;
+  const nowIso = new Date().toISOString();
+  return db.mutate('waitlist.json', (records) => {
+    let count = 0;
+    records.forEach((w) => {
+      if (!w || w.active === false) return;
+      if (!['waiting', 'notified'].includes(String(w.status || '').toLowerCase())) return;
+      const isOwner = (userId && w.userId)
+        ? w.userId === userId
+        : Boolean(studentId && w.studentId === studentId);
+      if (!isOwner) return;
+      if (!waitlistEntryMatchesSlot(w, { resourceKind, resourceId, date, reqStart, reqEnd })) return;
+      w.status = 'claimed';
+      w.active = false;
+      w.claimedAt = nowIso;
+      if (bookingId) w.claimedBookingId = bookingId;
+      count += 1;
+    });
+    return { changed: count > 0, value: count };
+  });
+}
+
+export async function checkInBooking({
+  kind,
+  bookingId,
+  actor,
+  qrToken = '',
+  now = new Date(),
+  timeZone = defaultCampusTimeZone(),
+}) {
   const cleanKind = kind === 'lab' ? 'lab' : 'classroom';
   const file = cleanKind === 'lab' ? 'lab_bookings.json' : 'classroom_reservations.json';
   const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  const settings = await getCampusSettings();
+  const requirePhysicalQrToken = Boolean(settings?.reservations?.requirePhysicalQrToken);
+  const providedQr = typeof qrToken === 'string' ? qrToken.trim() : '';
 
   const outcome = await db.mutate(file, (records) => {
     const target = records.find((r) => r && r.id === bookingId);
@@ -184,9 +358,20 @@ export async function checkInBooking({ kind, bookingId, actor, now = new Date() 
       target.userId === actor.userId ||
       target.studentId === actor.userId ||
       (actor.studentId && target.studentId === actor.studentId);
-    if (!isOwner && !['admin', 'teacher'].includes(actor.role)) {
+    const isStaff = ['admin', 'teacher'].includes(actor.role);
+    if (!isOwner && !isStaff) {
       return { changed: false, value: { status: 403, body: { message: 'You can only check in to your own reservation.' } } };
     }
+
+    const resourceId = cleanKind === 'lab' ? target.labId : target.classroomId;
+    if (providedQr) {
+      if (!verifyRoomQrToken(cleanKind, resourceId, providedQr)) {
+        return { changed: false, value: { status: 403, body: { message: 'Invalid room QR check-in token. Scan the QR poster displayed at the room.' } } };
+      }
+    } else if (requirePhysicalQrToken && !isStaff) {
+      return { changed: false, value: { status: 403, body: { message: 'Physical room QR scan is required to check in. Scan the QR code posted in the room.' } } };
+    }
+
     const st = String(target.status || '').toLowerCase();
     if (!['confirmed', 'approved'].includes(st)) {
       return { changed: false, value: { status: 409, body: { message: `Cannot check in to a ${st || 'inactive'} booking.` } } };
@@ -195,8 +380,8 @@ export async function checkInBooking({ kind, bookingId, actor, now = new Date() 
       return { changed: false, value: { status: 200, body: { message: 'Already checked in.', booking: target, alreadyCheckedIn: true } } };
     }
 
-    const startMs = localTimestampForSlot(target.date, target.startTime);
-    const endMs = localTimestampForSlot(target.date, target.endTime);
+    const startMs = campusDateTimeMs(target.date, target.startTime, timeZone);
+    const endMs = campusDateTimeMs(target.date, target.endTime, timeZone);
     if (startMs !== null && endMs !== null) {
       if (nowMs < startMs - 30 * 60000) {
         return { changed: false, value: { status: 409, body: { message: 'Check-in opens 30 minutes before the reserved start time.' } } };
@@ -208,6 +393,7 @@ export async function checkInBooking({ kind, bookingId, actor, now = new Date() 
 
     target.checkedInAt = new Date(nowMs).toISOString();
     target.checkedInBy = actor.userId;
+    if (providedQr) target.checkedInVia = 'qr_scan';
     return { changed: true, value: { status: 200, body: { message: 'Checked in successfully.', booking: target } } };
   });
 
@@ -219,7 +405,7 @@ export async function checkInBooking({ kind, bookingId, actor, now = new Date() 
       action: 'booking.check_in',
       targetType: cleanKind,
       targetId: bookingId,
-      summary: `Checked in to ${cleanKind} booking ${bookingId}`,
+      summary: `Checked in to ${cleanKind} booking ${bookingId}${providedQr ? ' (QR verified)' : ''}`,
     });
     publishCampusEvent('floor-status', { reason: 'check_in', bookingId });
   }
@@ -227,14 +413,21 @@ export async function checkInBooking({ kind, bookingId, actor, now = new Date() 
   return outcome;
 }
 
-export async function releaseExpiredNoShows({ now = new Date(), graceMinutes, force = false } = {}) {
+export async function releaseExpiredNoShows({
+  now = new Date(),
+  graceMinutes,
+  force = false,
+  timeZone = defaultCampusTimeZone(),
+} = {}) {
   const settingsRaw = await db.read('settings.json');
   const resSettings = settingsRaw?.reservations || {};
+  const nowDate = now instanceof Date ? now : new Date(now);
+  await processExpiredWaitlistHolds({ now: nowDate });
+
   if (!force && !resSettings.autoReleaseNoShows) {
     return { releasedCount: 0, released: [] };
   }
   const grace = Math.max(1, Math.min(120, Number(graceMinutes ?? resSettings.noShowGraceMinutes ?? 15)));
-  const nowDate = now instanceof Date ? now : new Date(now);
   const nowMs = nowDate.getTime();
   const nowIso = nowDate.toISOString();
 
@@ -243,7 +436,7 @@ export async function releaseExpiredNoShows({ now = new Date(), graceMinutes, fo
     records.forEach((r) => {
       if (!r || r.active === false || r.checkedInAt) return;
       if (String(r.status || '').toLowerCase() !== 'confirmed') return;
-      const startMs = localTimestampForSlot(r.date, r.startTime);
+      const startMs = campusDateTimeMs(r.date, r.startTime, timeZone);
       if (startMs === null || nowMs < startMs + grace * 60000) return;
       r.status = 'released';
       r.active = false;
@@ -260,7 +453,7 @@ export async function releaseExpiredNoShows({ now = new Date(), graceMinutes, fo
       if (!b || b.active === false || b.checkedInAt) return;
       const st = String(b.status || '').toLowerCase();
       if (!['confirmed', 'approved'].includes(st)) return;
-      const startMs = localTimestampForSlot(b.date, b.startTime);
+      const startMs = campusDateTimeMs(b.date, b.startTime, timeZone);
       if (startMs === null || nowMs < startMs + grace * 60000) return;
       b.status = 'released';
       b.active = false;
@@ -289,6 +482,7 @@ export async function releaseExpiredNoShows({ now = new Date(), graceMinutes, fo
         startTime: item.startTime,
         endTime: item.endTime,
         resourceLabel: item.labName || '',
+        now: nowDate,
       });
     }));
 

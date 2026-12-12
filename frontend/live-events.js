@@ -143,15 +143,88 @@
     };
   }
 
+  function urlBase64ToUint8Array(base64String) {
+    const clean = String(base64String || '').trim();
+    const pad = '='.repeat((4 - (clean.length % 4)) % 4);
+    const base64 = (clean + pad).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = typeof atob === 'function' ? atob(base64) : '';
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i += 1) {
+      out[i] = raw.charCodeAt(i);
+    }
+    return out;
+  }
+
+  async function subscribeWebPush() {
+    if (
+      typeof window === 'undefined' ||
+      typeof navigator === 'undefined' ||
+      !navigator.serviceWorker ||
+      !('PushManager' in window) ||
+      typeof fetch !== 'function'
+    ) {
+      return { subscribed: false, reason: 'unsupported' };
+    }
+    try {
+      const cfgRes = await fetch('/api/notifications/push-config', { credentials: 'same-origin' });
+      if (!cfgRes.ok) return { subscribed: false, reason: 'unauthenticated' };
+      const cfg = await cfgRes.json();
+      if (!cfg?.configured || !cfg.publicKey) {
+        return { subscribed: false, reason: 'unconfigured' };
+      }
+      const reg = (await navigator.serviceWorker.getRegistration()) || (await navigator.serviceWorker.ready);
+      if (!reg || !reg.pushManager) return { subscribed: false, reason: 'no_sw' };
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(cfg.publicKey),
+        });
+      }
+      const saveRes = await fetch('/api/notifications/push-subscribe', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub }),
+      });
+      return { subscribed: saveRes.ok, status: saveRes.ok ? 'active' : 'failed' };
+    } catch (err) {
+      return { subscribed: false, reason: err?.message || 'error' };
+    }
+  }
+
+  async function unsubscribeWebPush() {
+    if (typeof navigator === 'undefined' || !navigator.serviceWorker || typeof fetch !== 'function') return;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = await reg?.pushManager?.getSubscription();
+      if (!sub) return;
+      await fetch('/api/notifications/push-subscribe', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endpoint: sub.endpoint }),
+      }).catch(() => {});
+      await sub.unsubscribe().catch(() => {});
+    } catch (_) {}
+  }
+
   async function enableBrowserNotifications() {
     if (!('Notification' in window)) {
       return { granted: false, status: 'unsupported' };
     }
-    if (window.Notification.permission === 'granted') {
-      return { granted: true, status: 'granted' };
+    let granted = window.Notification.permission === 'granted';
+    let status = window.Notification.permission;
+    if (!granted) {
+      const result = await window.Notification.requestPermission();
+      granted = result === 'granted';
+      status = result;
     }
-    const result = await window.Notification.requestPermission();
-    return { granted: result === 'granted', status: result };
+    let push = null;
+    if (granted) {
+      push = await subscribeWebPush();
+    }
+    return { granted, status, webPush: Boolean(push?.subscribed) };
   }
 
   window.addEventListener('pagehide', disconnect);
@@ -161,5 +234,7 @@
     disconnect,
     subscribe,
     enableBrowserNotifications,
+    subscribeWebPush,
+    unsubscribeWebPush,
   };
 })();

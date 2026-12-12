@@ -18,11 +18,29 @@ export const RELATIONAL_TABLE_MAP = {
   'classrooms.json': 'campus_classrooms',
   'laboratories.json': 'campus_laboratories',
   'timetable.json': 'campus_timetable',
+  'timetable_overrides.json': 'campus_timetable_overrides',
   'classroom_reservations.json': 'campus_classroom_reservations',
   'lab_bookings.json': 'campus_lab_bookings',
   'maintenance.json': 'campus_maintenance',
   'notifications.json': 'campus_notifications',
+  'push_subscriptions.json': 'campus_push_subscriptions',
   'audit_logs.json': 'campus_audit_logs',
+};
+
+const RELATIONAL_FILTER_COLUMNS = {
+  'users.json': { role: 'role', email: 'email', studentId: 'student_id', teacherId: 'teacher_id', active: 'active' },
+  'students.json': { email: 'email', studentId: 'student_id', department: 'department', program: 'program', semester: 'semester', active: 'active' },
+  'teachers.json': { email: 'email', departmentId: 'department_id', active: 'active' },
+  'classrooms.json': { roomNumber: 'room_number', building: 'building', floor: 'floor', active: 'active' },
+  'laboratories.json': { name: 'name', category: 'category', building: 'building', active: 'active' },
+  'timetable.json': { day: 'day', teacherId: 'teacher_id', classroomId: 'classroom_id', active: 'active' },
+  'timetable_overrides.json': { classroomId: 'classroom_id', teacherId: 'teacher_id', mode: 'mode', active: 'active' },
+  'classroom_reservations.json': { classroomId: 'classroom_id', studentId: 'student_id', date: 'date', status: 'status', active: 'active' },
+  'lab_bookings.json': { labId: 'lab_id', computerId: 'computer_id', userId: 'user_id', date: 'date', status: 'status', active: 'active' },
+  'maintenance.json': { type: 'type', labId: 'lab_id', classroomId: 'classroom_id', date: 'date', status: 'status', active: 'active' },
+  'notifications.json': { userId: 'user_id', targetRole: 'target_role', read: 'read' },
+  'push_subscriptions.json': { userId: 'user_id', role: 'role', active: 'active' },
+  'audit_logs.json': { actorId: 'actor_id', action: 'action' },
 };
 
 function resolveDataDir() {
@@ -239,6 +257,24 @@ export function toRelationalRow(fileName, record) {
         target_role: normalized.targetRole || null,
         read: Boolean(normalized.read),
       };
+    case 'timetable_overrides.json':
+      return {
+        ...base,
+        classroom_id: normalized.classroomId || null,
+        teacher_id: normalized.teacherId || null,
+        start_date: normalized.startDate || normalized.date || null,
+        end_date: normalized.endDate || normalized.date || null,
+        mode: normalized.mode || null,
+        active: normalized.active !== false,
+      };
+    case 'push_subscriptions.json':
+      return {
+        ...base,
+        user_id: normalized.userId || null,
+        role: normalized.role || null,
+        endpoint: normalized.endpoint || null,
+        active: normalized.active !== false,
+      };
     case 'audit_logs.json':
       return {
         ...base,
@@ -250,14 +286,15 @@ export function toRelationalRow(fileName, record) {
   }
 }
 
-async function readAllRelational(config, tableName, selectCols = 'data') {
+async function readAllRelational(config, tableName, selectCols = 'data', extraQuery = '') {
   const pageSize = 1000;
   let offset = 0;
   const allRows = [];
+  const suffix = extraQuery ? `&${extraQuery}` : '';
   while (true) {
     const chunk = await supabaseFetch(
       config,
-      `${encodeURIComponent(tableName)}?select=${encodeURIComponent(selectCols)}&order=created_at.asc,id.asc&limit=${pageSize}&offset=${offset}`,
+      `${encodeURIComponent(tableName)}?select=${encodeURIComponent(selectCols)}${suffix}&order=created_at.asc,id.asc&limit=${pageSize}&offset=${offset}`,
       { headers: { Range: `${offset}-${offset + pageSize - 1}` } }
     );
     if (!Array.isArray(chunk) || chunk.length === 0) break;
@@ -595,9 +632,69 @@ async function find(fileName, predicate) {
   return data.filter(predicate);
 }
 
+/** Query filtered rows using indexed relational columns when available */
+async function query(fileName, filters = {}) {
+  if (typeof filters === 'function') {
+    return find(fileName, filters);
+  }
+  const criteria = filters && typeof filters === 'object' ? filters : {};
+  const entries = Object.entries(criteria).filter(([, v]) => v !== undefined);
+  const supabase = getSupabaseConfig();
+  const tableName = getRelationalTable(supabase, fileName);
+
+  if (supabase && tableName && entries.length > 0) {
+    const colMap = RELATIONAL_FILTER_COLUMNS[fileName] || {};
+    const postgrestFilters = [];
+    const remainingEntries = [];
+    for (const [key, val] of entries) {
+      const col = colMap[key];
+      if (col && (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean')) {
+        postgrestFilters.push(`${encodeURIComponent(col)}=eq.${encodeURIComponent(String(val))}`);
+      } else {
+        remainingEntries.push([key, val]);
+      }
+    }
+    const records = await readAllRelational(supabase, tableName, 'data', postgrestFilters.join('&'));
+    if (remainingEntries.length === 0) return records;
+    return records.filter((item) =>
+      item &&
+      remainingEntries.every(([k, v]) => (k === 'active' && v === true ? item.active !== false : item[k] === v))
+    );
+  }
+
+  const records = await read(fileName);
+  if (!Array.isArray(records)) return [];
+  if (entries.length === 0) return records;
+  return records.filter((item) =>
+    item &&
+    entries.every(([k, v]) => (k === 'active' && v === true ? item.active !== false : item[k] === v))
+  );
+}
+
+/** Invoke a Supabase Postgres RPC when configured; returns { ok: false, skipped: true } locally */
+async function rpc(fnName, params = {}) {
+  const supabase = getSupabaseConfig();
+  if (!supabase) return { ok: false, skipped: true, data: null };
+  try {
+    const data = await supabaseFetch(
+      supabase,
+      `rpc/${encodeURIComponent(fnName)}`,
+      {
+        method: 'POST',
+        body: JSON.stringify(params || {}),
+      }
+    );
+    return { ok: true, skipped: false, data };
+  } catch (err) {
+    return { ok: false, skipped: false, error: err.message || 'RPC call failed', data: null };
+  }
+}
+
 export default {
   read,
   write,
+  query,
+  rpc,
   add,
   addIf,
   mutate,
@@ -608,4 +705,5 @@ export default {
   generateId,
   getStorageInfo,
   RELATIONAL_TABLE_MAP,
+  toRelationalRow,
 };

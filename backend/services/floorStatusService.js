@@ -5,6 +5,7 @@ import { isValidDateKey, minuteOfDay } from './classroomAvailability.js';
 import { getMaintenanceStatus } from './labMaintenance.js';
 import { findActiveBlackoutForDate } from './policyAndNotifications.js';
 import { expandApprovedEventsToReservations, intervalsOverlap } from './smartCampusOps.js';
+import { applyTimetableOverridesForDate } from './timetableOverrides.js';
 import { campusHhMm, getCampusNowParts } from '../utils/campusTime.js';
 
 export function normalizeFloorKey(rawFloor) {
@@ -34,6 +35,7 @@ function findNextClassroomActivity({ roomId, queryDate, weekday, afterMin, timet
   if (!pauseClasses) {
     (timetable || []).forEach((e) => {
       if (!e || e.active === false || e.classroomId !== roomId) return;
+      if (e.date && e.date !== queryDate) return;
       if (String(e.day || '').toLowerCase() !== weekday.toLowerCase()) return;
       const s = minuteOfDay(e.startTime);
       if (s !== null && s >= afterMin) {
@@ -102,7 +104,7 @@ export async function computeFloorStatusSnapshot({
     winEnd = qEnd;
   }
 
-  const [classrooms, labs, timetable, reservations, labBookings, maintenance, classroomMaintenance, eventRequests, blackouts] = await Promise.all([
+  const [classrooms, labs, rawTimetable, reservations, labBookings, maintenance, classroomMaintenance, eventRequests, blackouts, timetableOverrides] = await Promise.all([
     db.read('classrooms.json'),
     db.read('laboratories.json'),
     db.read('timetable.json'),
@@ -112,7 +114,9 @@ export async function computeFloorStatusSnapshot({
     db.read('classroom_maintenance.json'),
     db.read('event_requests.json'),
     db.read('blackouts.json'),
+    db.read('timetable_overrides.json'),
   ]);
+  const timetable = applyTimetableOverridesForDate(rawTimetable, timetableOverrides, queryDate);
 
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${queryDate}T00:00:00.000Z`));
   const filterBuilding = typeof building === 'string' ? building.trim().toLowerCase() : '';
@@ -145,6 +149,7 @@ export async function computeFloorStatusSnapshot({
 
     const classHit = pauseClasses ? null : (timetable || []).find((e) => {
       if (!e || e.active === false || e.classroomId !== room.id) return false;
+      if (e.date && e.date !== queryDate) return false;
       if (String(e.day || '').toLowerCase() !== weekday.toLowerCase()) return false;
       const cs = minuteOfDay(e.startTime);
       const ce = minuteOfDay(e.endTime);
