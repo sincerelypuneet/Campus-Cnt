@@ -24,7 +24,7 @@
       {
         icon: '🔐',
         title: 'Enterprise Security & Auth',
-        detail: 'Passwordless Email OTP login, HTTP-only cookie and Bearer token sessions, instant tokenVersion revocation, and strict portal isolation.',
+        detail: 'Email & password authentication with bcrypt hashing, student self-registration, HTTP-only cookie and Bearer token sessions, instant tokenVersion revocation, and strict portal isolation.',
       },
       {
         icon: '📡',
@@ -46,7 +46,7 @@
       'Dark & Light Themes',
       'Server-Sent Events',
       'SVG Floor Blueprints',
-      'Email OTP Auth',
+      'Email & Password Auth',
       'RBAC Security',
       'iCalendar (.ics)',
       'PWA Service Worker',

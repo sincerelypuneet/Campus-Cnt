@@ -40,7 +40,8 @@ import {
   searchUnifiedResources,
 } from './services/unifiedSearch.js';
 import { getDashboard, createLabRequest } from './controllers/studentController.js';
-import { requestEmailOtp, verifyEmailOtp, requestPasswordReset, confirmPasswordReset } from './services/emailOtpAuth.js';
+import { requestPasswordReset, confirmPasswordReset } from './services/emailOtpAuth.js';
+import { registerStudentAccount, validateLoginEmailPolicy } from './services/emailPasswordAuth.js';
 import {
   checkStudentBookingPolicy,
   findActiveBlackoutForDate,
@@ -394,6 +395,7 @@ function intervalsBetweenClasses(schedule) {
 }
 
 const loginRateLimiter = createRateLimiter({ bucket: 'login', windowMs: 60_000, max: 120, message: 'Too many login attempts. Please wait a minute and try again.', persist: true });
+const registerRateLimiter = createRateLimiter({ bucket: 'register', windowMs: 60_000, max: 30, message: 'Too many account registration attempts. Please wait a minute and try again.', persist: true });
 const otpRateLimiter = createRateLimiter({ bucket: 'otp', windowMs: 60_000, max: 40, message: 'Too many verification code requests. Please wait a minute and try again.', persist: true });
 const passwordResetConfirmLimiter = createRateLimiter({ bucket: 'pwd_reset', windowMs: 60_000, max: 25, message: 'Too many password reset confirmation attempts. Please wait a minute and try again.', persist: true });
 const publicApiLimiter = createRateLimiter({ bucket: 'public', windowMs: 60_000, max: 240, message: 'Too many status requests. Please wait briefly and try again.' });
@@ -414,22 +416,27 @@ async function handleFailedLogin(cleanEmail) {
 
 /** Login endpoint */
 app.post('/api/login', loginRateLimiter, async (req, res) => {
-  const { email, password } = req.body || {};
+  const { email, password, portal } = req.body || {};
   if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ message: 'Email and password are required' });
   }
   const cleanEmail = email.trim().toLowerCase();
-  const lockSeconds = await checkAccountLoginLock(cleanEmail);
-  if (lockSeconds) {
-    res.set('Retry-After', String(lockSeconds));
-    return res.status(429).json({ message: `Too many failed login attempts for this account. Try again in ${lockSeconds}s.` });
-  }
 
   const users = await db.read('users.json');
   if (!Array.isArray(users)) {
     return res.status(500).json({ message: 'User database unavailable' });
   }
   const user = users.find(u => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail);
+  const policy = validateLoginEmailPolicy({ cleanEmail, user, portal });
+  if (!policy.ok) {
+    return res.status(policy.status).json({ message: policy.message });
+  }
+
+  const lockSeconds = await checkAccountLoginLock(cleanEmail);
+  if (lockSeconds) {
+    res.set('Retry-After', String(lockSeconds));
+    return res.status(429).json({ message: `Too many failed login attempts for this account. Try again in ${lockSeconds}s.` });
+  }
   if (!user || typeof user.passwordHash !== 'string' || !user.passwordHash) {
     await handleFailedLogin(cleanEmail);
     return res.status(401).json({ message: 'Invalid credentials' });
@@ -483,15 +490,10 @@ app.post('/api/login', loginRateLimiter, async (req, res) => {
   res.json({ message: 'Login successful', role: user.role, email: user.email });
 });
 
-/** Passwordless Email OTP login endpoints */
-app.post('/api/auth/email-otp/request', otpRateLimiter, handleAsync(async (req, res) => {
-  const outcome = await requestEmailOtp(req.body || {});
-  return res.status(outcome.status).json(outcome.body);
-}));
-
-app.post('/api/auth/email-otp/verify', handleAsync(async (req, res) => {
-  const outcome = await verifyEmailOtp(req.body || {});
-  if (outcome.status !== 200 || !outcome.user) {
+/** Student Email + Password self-registration endpoint */
+app.post('/api/auth/register', registerRateLimiter, handleAsync(async (req, res) => {
+  const outcome = await registerStudentAccount(req.body || {});
+  if (outcome.status !== 201 || !outcome.user) {
     return res.status(outcome.status).json(outcome.body);
   }
   const token = generateToken({
@@ -505,13 +507,13 @@ app.post('/api/auth/email-otp/verify', handleAsync(async (req, res) => {
     actorId: outcome.user.id,
     actorEmail: outcome.user.email,
     actorRole: outcome.user.role,
-    action: 'auth.email_otp_login',
+    action: 'auth.register',
     targetType: 'user',
     targetId: outcome.user.id,
-    summary: `${outcome.user.email} signed in via Email OTP`,
+    summary: `${outcome.user.email} registered a student account`,
   });
-  return res.json({
-    message: 'Login successful',
+  return res.status(201).json({
+    message: 'Account created successfully',
     role: outcome.user.role,
     email: outcome.user.email,
     created: Boolean(outcome.created),

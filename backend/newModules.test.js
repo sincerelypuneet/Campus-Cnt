@@ -54,10 +54,10 @@ test.before(async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'admin@campusspace.local', password: 'Admin@123' }),
     }),
-    fetch(`${baseUrl}/api/login`, {
+    fetch(`${baseUrl}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'student@campusspace.local', password: 'Student@123' }),
+      body: JSON.stringify({ fullName: 'Module Student', email: `mod.student.${Date.now()}@mitsgwl.ac.in`, password: 'Student@123' }),
     }),
   ]);
   adminCookie = adminRes.headers.get('set-cookie');
@@ -95,7 +95,7 @@ test('Settings API validates operating hours, diagnostics, and enforces student 
 
   // Create an isolated student and classroom so quota assertions are independent of existing bookings
   const ts = Date.now();
-  const policyStudentEmail = `policy.student.${ts}@campusspace.local`;
+  const policyStudentEmail = `policy.student.${ts}@mitsgwl.ac.in`;
   const stuRes = await fetch(`${baseUrl}/api/admin/students`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
@@ -159,7 +159,7 @@ test('Settings API validates operating hours, diagnostics, and enforces student 
 
 test('Faculty Portal manages confirmed availability slots, timetable view, and notifications', async () => {
   const ts = Date.now();
-  const teacherEmail = `prof.${ts}@campusspace.local`;
+  const teacherEmail = `prof.${ts}@mitsgwalior.in`;
   const roomRes = await fetch(`${baseUrl}/api/admin/classrooms`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
@@ -345,7 +345,7 @@ test('Student self-service cancellations free classroom & LPC slots immediately'
 
 test('Admin Students, Announcements, Reports, Bulk CSV Import, Live Room Status, Password Rotation & QR SVG', async () => {
   const ts = Date.now();
-  const newStudentEmail = `new.student.${ts}@campusspace.local`;
+  const newStudentEmail = `new.student.${ts}@mitsgwl.ac.in`;
   const createStu = await fetch(`${baseUrl}/api/admin/students`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
@@ -389,7 +389,7 @@ test('Admin Students, Announcements, Reports, Bulk CSV Import, Live Room Status,
   assert.ok(defaultStuNotifs.notifications.some((n) => n.title.includes(`Notice-${ts}`) && !n.read));
 
   // Bulk timetable CSV import dryRun & commit
-  const impTeacherEmail = `csv.prof.${ts}@campusspace.local`;
+  const impTeacherEmail = `csv.prof.${ts}@mitsgwalior.in`;
   await fetch(`${baseUrl}/api/admin/teachers`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: adminCookie },

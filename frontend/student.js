@@ -23,7 +23,7 @@
   let selectedTeacherId = null;
   let searchTerm = '';
   let toastTimer;
-  let otpLogin = null;
+  let authUi = null;
   const masterTimetableState = { classFilter: '', teacherId: '', classroomId: '', mode: 'grid' };
   const teacherSlotsState = { teacherId: '', loading: false, slots: [], error: '' };
 
@@ -57,7 +57,7 @@
   function showLogin(message = '') {
     appShell.hidden = true;
     loginScreen.hidden = false;
-    otpLogin?.resetToEmailStep();
+    authUi?.resetAuthViews({ preserveMessage: true });
     const msgEl = document.getElementById('login-message');
     msgEl.classList.remove('is-success');
     msgEl.textContent = message;
@@ -734,7 +734,7 @@
       </section>
       <section class="panel">
         <div class="section-title-row">
-          <div><h2>${profile.hasPassword ? 'Change password' : 'Set account password'}</h2><p class="panel-subtitle">${profile.hasPassword ? 'Update your existing password (at least 8 characters).' : 'Your account was created via email code — set a password to sign in with email + password too.'}</p></div>
+          <div><h2>${profile.hasPassword ? 'Change password' : 'Set account password'}</h2><p class="panel-subtitle">${profile.hasPassword ? 'Update your existing password (at least 8 characters).' : 'Set a password (at least 8 characters) to sign in with your campus email and password.'}</p></div>
         </div>
         <form id="student-password-form" class="request-form">
           ${profile.hasPassword ? '<label>Current password<input class="input" type="password" name="currentPassword" required /></label>' : ''}
@@ -931,7 +931,11 @@
     msgEl.textContent = '';
     try {
       const credentials = Object.fromEntries(new FormData(form));
-      const result = await requestJson('/api/login', { method: 'POST', body: JSON.stringify(credentials) });
+      const domainError = window.CampusAuthRules?.validatePortalEmail?.(credentials.email, 'student');
+      if (domainError) {
+        throw new Error(domainError);
+      }
+      const result = await requestJson('/api/login', { method: 'POST', body: JSON.stringify({ ...credentials, portal: 'student' }) });
       form.reset();
       await completeStudentLogin(result);
     } catch (error) {
@@ -941,8 +945,8 @@
     }
   });
 
-  if (typeof window.initEmailOtpLogin === 'function') {
-    otpLogin = window.initEmailOtpLogin({
+  if (typeof window.initEmailPasswordAuth === 'function') {
+    authUi = window.initEmailPasswordAuth({
       portal: 'student',
       onSuccess: async (result) => {
         await completeStudentLogin(result);

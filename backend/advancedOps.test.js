@@ -67,7 +67,17 @@ test.before(async () => {
   const { port } = server.address();
   baseUrl = `http://localhost:${port}`;
   adminCookie = await loginAs('admin@campusspace.local', 'Admin@123');
-  studentCookie = await loginAs('student@campusspace.local', 'Student@123');
+  const stuRegRes = await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: 'Ops Student',
+      email: `ops.student.${Date.now()}@mitsgwl.ac.in`,
+      password: 'Student@123',
+    }),
+  });
+  assert.equal(stuRegRes.status, 201);
+  studentCookie = stuRegRes.headers.get('set-cookie');
 });
 
 test.after(async () => {
@@ -98,7 +108,7 @@ test('QR Check-In works for active bookings and No-Show sweep releases expired u
   const slotDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   // Waitlist another student for futureDate
-  const waitStuEmail = `wait.stu.${Date.now()}@college.edu`;
+  const waitStuEmail = `wait.stu.${Date.now()}@mitsgwl.ac.in`;
   await fetch(`${baseUrl}/api/admin/students`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
@@ -339,7 +349,7 @@ test('Multi-Day Event Bookings, Academic Blackout Calendar, and Faculty Room-Swa
 
   // Faculty Room-Swap Finder + Makeup Class Hold
   const ts = Date.now();
-  const facEmail = `swap.fac.${ts}@college.edu`;
+  const facEmail = `swap.fac.${ts}@mitsgwalior.in`;
   const deptRes = await fetch(`${baseUrl}/api/admin/departments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
@@ -387,7 +397,7 @@ test('Multi-Day Event Bookings, Academic Blackout Calendar, and Faculty Room-Swa
 
 test('Security: Brute-force lock, tokenVersion session revocation, and Admin Audit Logs work as expected', async () => {
   const ts = Date.now();
-  const secEmail = `sec.user.${ts}@college.edu`;
+  const secEmail = `sec.user.${ts}@mitsgwl.ac.in`;
   await fetch(`${baseUrl}/api/admin/students`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
@@ -412,7 +422,7 @@ test('Security: Brute-force lock, tokenVersion session revocation, and Admin Aud
   assert.ok(locked.headers.get('retry-after'));
 
   // Another user logs in cleanly and tests logout-all tokenVersion revocation
-  const tokenEmail = `tok.user.${ts}@college.edu`;
+  const tokenEmail = `tok.user.${ts}@mitsgwl.ac.in`;
   const createStu = await fetch(`${baseUrl}/api/admin/students`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: adminCookie },

@@ -17,6 +17,7 @@ let testMaintId;
 let testClassroomMaintId;
 let testReservationId;
 let testLabBookingId;
+let testStudentEmail;
 
 const testDate = '2028-11-20'; // Future date to avoid conflicts with today
 
@@ -25,11 +26,12 @@ test.before(async () => {
   const { port } = server.address();
   baseUrl = `http://localhost:${port}`;
 
-  // Log in as student
-  const studentRes = await fetch(`${baseUrl}/api/login`, {
+  // Register and log in as student
+  testStudentEmail = `search.student.${Date.now()}@mitsgwl.ac.in`;
+  const studentRes = await fetch(`${baseUrl}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'student@campusspace.local', password: 'Student@123' }),
+    body: JSON.stringify({ fullName: 'Search Student', email: testStudentEmail, password: 'Student@123' }),
   });
   studentCookie = studentRes.headers.get('set-cookie');
 
@@ -128,6 +130,20 @@ test.after(async () => {
   if (testClassroomMaintId) await db.delete('maintenance.json', testClassroomMaintId);
   if (testReservationId) await db.delete('classroom_reservations.json', testReservationId);
   if (testLabBookingId) await db.delete('lab_bookings.json', testLabBookingId);
+  if (testStudentEmail) {
+    await db.mutate('users.json', (users) => {
+      const idx = users.findIndex((u) => u && u.email === testStudentEmail);
+      if (idx === -1) return { changed: false, value: null };
+      users.splice(idx, 1);
+      return { changed: true, value: null };
+    });
+    await db.mutate('students.json', (students) => {
+      const idx = students.findIndex((s) => s && s.email === testStudentEmail);
+      if (idx === -1) return { changed: false, value: null };
+      students.splice(idx, 1);
+      return { changed: true, value: null };
+    });
+  }
 
   if (server) {
     await new Promise((resolve) => server.close(resolve));

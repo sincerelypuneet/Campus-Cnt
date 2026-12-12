@@ -1148,7 +1148,7 @@ body[data-theme="dark"] .tt-live-badge.is-upcoming {
   color: var(--brand);
 }
 
-/* Login Method Switcher & Email OTP Flow */
+/* Login Method Switcher, Registration & Password Reset Flow */
 .login-card .description {
   margin-bottom: 24px;
 }
@@ -1235,6 +1235,43 @@ body[data-theme="dark"] .tt-live-badge.is-upcoming {
 
 .form-message.is-success {
   color: #176447;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding-right: 68px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color var(--transition-speed) ease, background var(--transition-speed) ease;
+}
+
+.password-toggle-btn:hover {
+  color: var(--brand);
+  background: rgba(23, 105, 170, 0.08);
+}
+
+body[data-theme="dark"] .password-toggle-btn:hover {
+  color: var(--ink);
+  background: rgba(100, 174, 232, 0.14);
 }
 
 /* Translucent Glass Badges, Statuses & Quick Icons */
@@ -1567,6 +1604,13 @@ body[data-theme="dark"] .tt-live-badge.is-upcoming {
 @media (max-width: 600px) {
   .login-screen {
     padding-top: 66px;
+  }
+}
+
+@media (max-width: 440px) {
+  .auth-tabs--three .auth-tab {
+    padding: 8px 6px;
+    font-size: 12px;
   }
 }
 

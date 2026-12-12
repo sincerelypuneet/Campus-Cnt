@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="login.css" />
   <link rel="stylesheet" href="theme.css" />
   <script src="theme.js" defer></script>
-  <script src="email-otp-login.js" defer></script>
+  <script src="email-password-auth.js" defer></script>
   <script src="login.js" defer></script>
 </head>
 <body>
@@ -18,47 +18,30 @@
       <a class="brand" href="index.html"><img class="brand-logo-img" src="campusspace-logo.jpg" alt="" /> CampusSpace</a>
       <p class="eyebrow">YOUR CAMPUS, MADE SIMPLE</p>
       <h1 id="login-title">Welcome to your campus space</h1>
-      <p class="description">Sign in with your campus account to manage teachers, rooms, schedules, and resources.</p>
+      <p class="description">Sign in with your faculty email (<code>@mitsgwalior.in</code> / <code>@mitgwalior.in</code>) or administrator account.</p>
 
-      <div class="auth-tabs auth-tabs--three" id="auth-method-tabs" role="tablist" aria-label="Sign-in method">
-        <button type="button" class="auth-tab is-active" id="tab-password" role="tab" aria-selected="true" aria-controls="login-form">Password</button>
-        <button type="button" class="auth-tab" id="tab-email-otp" role="tab" aria-selected="false" aria-controls="email-otp-form">Email code</button>
+      <div class="auth-tabs" id="auth-method-tabs" role="tablist" aria-label="Sign-in method">
+        <button type="button" class="auth-tab is-active" id="tab-password" role="tab" aria-selected="true" aria-controls="login-form">Email &amp; password</button>
         <button type="button" class="auth-tab" id="tab-reset-password" role="tab" aria-selected="false" aria-controls="password-reset-form">Reset password</button>
       </div>
 
       <form id="login-form" class="login-form">
-        <label for="login-email">Campus email</label>
-        <input id="login-email" name="email" type="email" autocomplete="username" required />
+        <label for="login-email">Faculty or admin email</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" placeholder="name@mitsgwalior.in" required />
         <label for="login-password">Password</label>
-        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        <div class="password-input-wrap">
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          <button type="button" class="password-toggle-btn" data-toggle-password="login-password" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
         <button class="sign-in-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
         <button class="demo-link" id="forgot-password-link" type="button">Forgot password? Reset via email</button>
       </form>
 
-      <form id="email-otp-form" class="login-form" novalidate hidden>
-        <div id="otp-step-email" class="otp-step">
-          <label for="otp-email">Registered campus email</label>
-          <input id="otp-email" name="email" type="email" autocomplete="email" required />
-          <p class="otp-hint">We will send a 6-digit verification code to your admin or teacher email.</p>
-          <button class="sign-in-button" id="otp-send-button" type="submit">Send verification code <span aria-hidden="true">→</span></button>
-        </div>
-        <div id="otp-step-code" class="otp-step" hidden>
-          <div class="otp-target-row">
-            <span>Code sent to <strong id="otp-sent-target"></strong></span>
-            <button type="button" class="text-button" id="otp-change-email">Change email</button>
-          </div>
-          <label for="otp-code">6-digit verification code</label>
-          <input id="otp-code" class="otp-code-input" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" />
-          <button class="sign-in-button" id="otp-verify-button" type="button">Verify &amp; sign in <span aria-hidden="true">→</span></button>
-          <button class="demo-link" id="otp-resend-button" type="button">Resend code</button>
-        </div>
-      </form>
-
       <form id="password-reset-form" class="login-form" novalidate hidden>
         <div id="reset-step-email" class="otp-step">
-          <label for="reset-email">Account email address</label>
-          <input id="reset-email" name="email" type="email" autocomplete="email" required />
-          <p class="otp-hint">Enter your registered admin or teacher email to receive a 6-digit password reset code.</p>
+          <label for="reset-email">Faculty or admin email</label>
+          <input id="reset-email" name="email" type="email" autocomplete="email" placeholder="name@mitsgwalior.in" required />
+          <p class="otp-hint">Enter your registered faculty (@mitsgwalior.in / @mitgwalior.in) or admin email to receive a 6-digit password reset code.</p>
           <button class="sign-in-button" id="reset-send-button" type="submit">Send reset code <span aria-hidden="true">→</span></button>
         </div>
         <div id="reset-step-confirm" class="otp-step" hidden>
@@ -69,7 +52,10 @@
           <label for="reset-code">6-digit reset code</label>
           <input id="reset-code" class="otp-code-input" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" />
           <label for="reset-new-password">New password (min 8 characters)</label>
-          <input id="reset-new-password" name="newPassword" type="password" minlength="8" autocomplete="new-password" required />
+          <div class="password-input-wrap">
+            <input id="reset-new-password" name="newPassword" type="password" minlength="8" autocomplete="new-password" required />
+            <button type="button" class="password-toggle-btn" data-toggle-password="reset-new-password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
           <button class="sign-in-button" id="reset-confirm-button" type="submit">Update password <span aria-hidden="true">→</span></button>
           <button class="demo-link" id="reset-resend-button" type="button">Resend code</button>
         </div>

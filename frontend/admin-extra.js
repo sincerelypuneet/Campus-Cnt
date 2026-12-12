@@ -772,8 +772,8 @@
             </div>
             <div class="admin-maintenance-card">
               <div class="admin-maintenance-info">
-                <strong>Email OTP (SMTP): ${d.smtpConfigured ? 'Configured' : 'Not configured'}</strong>
-                <small>${d.smtpConfigured ? 'Passwordless email login codes can be delivered.' : 'Set SMTP_HOST/SMTP_USER/SMTP_PASS in environment variables to send OTP codes.'}</small>
+                <strong>Email Delivery (SMTP): ${d.smtpConfigured ? 'Configured' : 'Not configured'}</strong>
+                <small>${d.smtpConfigured ? 'Password reset codes and campus email alerts can be delivered.' : 'Set SMTP_HOST/SMTP_USER/SMTP_PASS in environment variables to send password reset &amp; alert emails.'}</small>
               </div>
               <span class="status-badge ${d.smtpConfigured ? 'status-active' : 'status-scheduled'}">${d.smtpConfigured ? 'Ready' : 'Setup Needed'}</span>
             </div>

@@ -4,27 +4,14 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
 import db from '../db.js';
+import { isValidEmail, normalizeEmail, validateLoginEmailPolicy } from './emailPasswordAuth.js';
 
 const OTP_FILE = 'email_otps.json';
 const OTP_TTL_MS = 10 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 30 * 1000;
 const MAX_VERIFY_ATTEMPTS = 5;
-const EMAIL_REGEX = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 
-export function normalizeEmail(email) {
-  return typeof email === 'string' ? email.trim().toLowerCase() : '';
-}
-
-export function isValidEmail(email) {
-  const clean = normalizeEmail(email);
-  return clean.length > 0 && clean.length <= 254 && EMAIL_REGEX.test(clean);
-}
-
-export function normalizePortal(portal) {
-  if (portal === undefined || portal === null || portal === '') return 'student';
-  const value = String(portal).trim().toLowerCase();
-  return value === 'admin' || value === 'student' ? value : null;
-}
+export { isValidEmail, normalizeEmail };
 
 function generateOtpCode() {
   return String(crypto.randomInt(100000, 1000000));
@@ -40,23 +27,6 @@ function verifyOtpHash(code, salt, expectedHash) {
   const expected = Buffer.from(String(expectedHash || ''), 'hex');
   if (actual.length !== expected.length) return false;
   return crypto.timingSafeEqual(actual, expected);
-}
-
-function deriveStudentName(email) {
-  const localPart = normalizeEmail(email).split('@')[0] || '';
-  const words = localPart
-    .replace(/[._-]+/g, ' ')
-    .replace(/\d+/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 4);
-  if (!words.length) return 'Campus Student';
-  return words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-}
-
-function makeStudentCode(id) {
-  return `STU-${String(id).slice(0, 8).toUpperCase()}`;
 }
 
 export function getSmtpConfig(env = process.env) {
@@ -88,32 +58,21 @@ export function createMailTransporter(env = process.env) {
   return nodemailer.createTransport(options);
 }
 
-export async function defaultSendOtpMail({ to, code, portal, expiresMinutes = 10 }, env = process.env) {
+export async function defaultSendOtpMail({ to, code, expiresMinutes = 10 }, env = process.env) {
   const config = getSmtpConfig(env);
   const transporter = createMailTransporter(env);
   if (!transporter) {
     const error = new Error(
-      portal === 'reset'
-        ? 'Email delivery is not configured on the server yet. Ask an administrator to configure SMTP or reset your password later.'
-        : 'Email login is not configured on the server yet. Please configure SMTP settings or sign in with your password.'
+      'Email delivery is not configured on the server yet. Ask an administrator to configure SMTP or reset your password later.'
     );
     error.statusCode = 503;
     throw error;
   }
 
-  const isReset = portal === 'reset';
-  const portalLabel = isReset
-    ? 'Password Reset'
-    : portal === 'admin'
-      ? 'Admin / Teacher Portal'
-      : 'Student Portal';
-  const subject = isReset
-    ? `Reset your CampusSpace password: ${code}`
-    : `Your CampusSpace sign-in code: ${code}`;
-  const heading = isReset ? 'Password reset verification code' : 'Your sign-in verification code';
-  const intro = isReset
-    ? 'Enter the 6-digit code below to set a new password for your CampusSpace account:'
-    : 'Enter the 6-digit code below to sign in without a password:';
+  const portalLabel = 'Password Reset';
+  const subject = `Reset your CampusSpace password: ${code}`;
+  const heading = 'Password reset verification code';
+  const intro = 'Enter the 6-digit code below to set a new password for your CampusSpace account:';
 
   const text = [
     `${heading} (${portalLabel}): ${code}`,
@@ -154,115 +113,6 @@ async function isStudentRecordDeactivated(user, cleanEmail) {
         (s.email && s.email.toLowerCase() === cleanEmail))
   );
   return Boolean(student && student.active === false);
-}
-
-async function validatePortalEligibility(cleanEmail, portal) {
-  const users = await db.read('users.json');
-  if (!Array.isArray(users)) {
-    return { status: 500, error: 'User database unavailable' };
-  }
-  const existingUser = users.find((u) => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail);
-
-  if (portal === 'admin') {
-    if (!existingUser || !['admin', 'teacher'].includes(existingUser.role)) {
-      return { status: 403, error: 'No active administrator or teacher account is registered with this email.' };
-    }
-    if (existingUser.active === false) {
-      return { status: 403, error: 'Account is deactivated' };
-    }
-    return { user: existingUser };
-  }
-
-  // Student portal
-  if (existingUser) {
-    if (existingUser.role !== 'student') {
-      return { status: 403, error: 'Please use the Admin / Teacher portal to sign in with this account.' };
-    }
-    if (existingUser.active === false || (await isStudentRecordDeactivated(existingUser, cleanEmail))) {
-      return { status: 403, error: 'Account is deactivated' };
-    }
-    return { user: existingUser };
-  }
-
-  // Check if a deactivated student profile exists even without a user entry
-  const students = await db.read('students.json');
-  if (Array.isArray(students)) {
-    const existingStudent = students.find(
-      (s) => s && typeof s.email === 'string' && s.email.toLowerCase() === cleanEmail
-    );
-    if (existingStudent && existingStudent.active === false) {
-      return { status: 403, error: 'Account is deactivated' };
-    }
-  }
-
-  return { user: null };
-}
-
-async function findOrCreateStudentUser(cleanEmail) {
-  const nowIso = new Date().toISOString();
-  const candidateUserId = db.generateId();
-  const candidateStudentId = db.generateId();
-
-  const userOutcome = await db.mutate('users.json', (users) => {
-    const existing = users.find((u) => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail);
-    if (existing) {
-      return { changed: false, value: { user: existing, created: false } };
-    }
-    const newUser = {
-      id: candidateUserId,
-      email: cleanEmail,
-      role: 'student',
-      studentId: candidateStudentId,
-      authMethod: 'email_otp',
-      active: true,
-      createdAt: nowIso,
-    };
-    users.push(newUser);
-    return { changed: true, value: { user: newUser, created: true } };
-  });
-
-  if (userOutcome.user.role !== 'student') {
-    return { status: 403, error: 'Please use the Admin / Teacher portal to sign in with this account.' };
-  }
-  if (userOutcome.user.active === false) {
-    return { status: 403, error: 'Account is deactivated' };
-  }
-
-  // Ensure a matching student profile record exists
-  const studentProfile = await db.mutate('students.json', (students) => {
-    const existingStudent = students.find(
-      (s) =>
-        s &&
-        (s.id === userOutcome.user.studentId ||
-          s.userId === userOutcome.user.id ||
-          (typeof s.email === 'string' && s.email.toLowerCase() === cleanEmail))
-    );
-    if (existingStudent) {
-      return { changed: false, value: existingStudent };
-    }
-    const studentId = userOutcome.user.studentId || candidateStudentId;
-    const newStudent = {
-      id: studentId,
-      userId: userOutcome.user.id,
-      email: cleanEmail,
-      fullName: deriveStudentName(cleanEmail),
-      studentId: makeStudentCode(studentId),
-      program: 'Campus Student',
-      semester: '',
-      department: '',
-      section: '',
-      active: true,
-      createdAt: nowIso,
-    };
-    students.push(newStudent);
-    return { changed: true, value: newStudent };
-  });
-
-  if (studentProfile && studentProfile.active === false) {
-    return { status: 403, error: 'Account is deactivated' };
-  }
-
-  return { user: userOutcome.user, created: userOutcome.created };
 }
 
 async function findActiveAccountForReset(cleanEmail) {
@@ -377,85 +227,24 @@ async function consumeOtpChallenge({ cleanEmail, challengeScope, cleanCode, now 
   });
 }
 
-export async function requestEmailOtp(
+export async function requestPasswordReset(
   { email, portal },
   { sendMail = defaultSendOtpMail, now = () => Date.now() } = {}
 ) {
   const cleanEmail = normalizeEmail(email);
-  const cleanPortal = normalizePortal(portal);
-
   if (!isValidEmail(cleanEmail)) {
     return { status: 400, body: { message: 'Enter a valid email address.' } };
   }
-  if (!cleanPortal) {
-    return { status: 400, body: { message: 'Invalid login portal.' } };
+
+  const users = await db.read('users.json');
+  const existingUser = Array.isArray(users)
+    ? users.find((u) => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail)
+    : null;
+  const policy = validateLoginEmailPolicy({ cleanEmail, user: existingUser, portal });
+  if (!policy.ok) {
+    return { status: policy.status, body: { message: policy.message } };
   }
 
-  const eligibility = await validatePortalEligibility(cleanEmail, cleanPortal);
-  if (eligibility.error) {
-    return { status: eligibility.status, body: { message: eligibility.error } };
-  }
-
-  return issueOtpChallenge({
-    cleanEmail,
-    challengeScope: cleanPortal,
-    mailPortal: cleanPortal,
-    sendMail,
-    now,
-  });
-}
-
-export async function verifyEmailOtp(
-  { email, code, portal },
-  { now = () => Date.now() } = {}
-) {
-  const cleanEmail = normalizeEmail(email);
-  const cleanPortal = normalizePortal(portal);
-  const cleanCode = typeof code === 'string' || typeof code === 'number' ? String(code).trim() : '';
-
-  if (!isValidEmail(cleanEmail)) {
-    return { status: 400, body: { message: 'Enter a valid email address.' } };
-  }
-  if (!cleanPortal) {
-    return { status: 400, body: { message: 'Invalid login portal.' } };
-  }
-  if (!/^\d{6}$/.test(cleanCode)) {
-    return { status: 400, body: { message: 'Enter the 6-digit verification code sent to your email.' } };
-  }
-
-  const verification = await consumeOtpChallenge({
-    cleanEmail,
-    challengeScope: cleanPortal,
-    cleanCode,
-    now,
-  });
-  if (!verification.ok) {
-    return { status: verification.status, body: { message: verification.message } };
-  }
-
-  if (cleanPortal === 'admin') {
-    const eligibility = await validatePortalEligibility(cleanEmail, 'admin');
-    if (eligibility.error) {
-      return { status: eligibility.status, body: { message: eligibility.error } };
-    }
-    return { status: 200, user: eligibility.user };
-  }
-
-  const studentOutcome = await findOrCreateStudentUser(cleanEmail);
-  if (studentOutcome.error) {
-    return { status: studentOutcome.status, body: { message: studentOutcome.error } };
-  }
-  return { status: 200, user: studentOutcome.user, created: studentOutcome.created };
-}
-
-export async function requestPasswordReset(
-  { email },
-  { sendMail = defaultSendOtpMail, now = () => Date.now() } = {}
-) {
-  const cleanEmail = normalizeEmail(email);
-  if (!isValidEmail(cleanEmail)) {
-    return { status: 400, body: { message: 'Enter a valid email address.' } };
-  }
   if (sendMail === defaultSendOtpMail && !getSmtpConfig().configured) {
     return {
       status: 503,
@@ -495,7 +284,7 @@ export async function requestPasswordReset(
 }
 
 export async function confirmPasswordReset(
-  { email, code, newPassword },
+  { email, code, newPassword, portal },
   { now = () => Date.now() } = {}
 ) {
   const cleanEmail = normalizeEmail(email);
@@ -503,6 +292,16 @@ export async function confirmPasswordReset(
   if (!isValidEmail(cleanEmail)) {
     return { status: 400, body: { message: 'Enter a valid email address.' } };
   }
+
+  const users = await db.read('users.json');
+  const existingUser = Array.isArray(users)
+    ? users.find((u) => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail)
+    : null;
+  const policy = validateLoginEmailPolicy({ cleanEmail, user: existingUser, portal });
+  if (!policy.ok) {
+    return { status: policy.status, body: { message: policy.message } };
+  }
+
   if (!/^\d{6}$/.test(cleanCode)) {
     return { status: 400, body: { message: 'Enter the 6-digit reset code sent to your email.' } };
   }
