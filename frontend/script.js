@@ -1,21 +1,6 @@
 // script.js - Handles landing role cards, live database metrics, and developer showcase modal
 
 document.addEventListener('DOMContentLoaded', () => {
-  const adminCard = document.getElementById('admin-card');
-  const studentCard = document.getElementById('student-card');
-
-  if (adminCard) {
-    adminCard.addEventListener('click', () => {
-      window.location.href = 'login.html';
-    });
-  }
-
-  if (studentCard) {
-    studentCard.addEventListener('click', () => {
-      window.location.href = 'login-student.html';
-    });
-  }
-
   // Dynamically hydrate landing metrics from database
   fetch('/api/public/stats', { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))

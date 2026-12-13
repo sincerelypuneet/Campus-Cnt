@@ -118,7 +118,10 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
-  res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+  );
   next();
 });
 app.use(express.json({ limit: '5mb' }));
@@ -145,8 +148,10 @@ app.use('/api', (req, res, next) => {
 });
 app.use(express.static(path.join(__dirname, '..', 'frontend'), {
   setHeaders(res, filePath) {
-    if (/\.(html|js|css)$/i.test(filePath)) {
+    if (/\.html$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'no-cache');
+    } else if (/\.((js)|(css)|(jpg)|(jpeg)|(png)|(webp)|(svg)|(ico))$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     }
   },
 }));
@@ -2447,6 +2452,14 @@ app.use('/api', createUpgradeRouter({
   publicApiLimiter,
   feedbackRateLimiter,
 }));
+
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Endpoint not found', path: req.originalUrl });
+});
+
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(__dirname, '..', 'frontend', '404.html'));
+});
 
 export { app };
 export default app;

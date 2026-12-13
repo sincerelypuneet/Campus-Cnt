@@ -31,7 +31,7 @@
     if (window.Notification.permission !== 'granted') return;
     const title = notification.title || 'CampusSpace Update';
     const body = notification.message || '';
-    const icon = '/campusspace-logo.jpg';
+    const icon = '/campusspace-logo.webp';
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
       navigator.serviceWorker.getRegistration().then((reg) => {
         if (reg && reg.showNotification) {

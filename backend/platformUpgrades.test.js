@@ -448,7 +448,7 @@ test('Campus live status evaluates Asia/Kolkata time (21:03 Friday free) and dis
 
   const assetRes = await fetch(`${baseUrl}/student.js`);
   assert.equal(assetRes.status, 200);
-  assert.equal(assetRes.headers.get('cache-control'), 'no-cache');
+  assert.equal(assetRes.headers.get('cache-control'), 'public, max-age=31536000, immutable');
 });
 
 test('Production security env validation, health timestamp, paginated students, events version, and cron no-show sweep', async () => {

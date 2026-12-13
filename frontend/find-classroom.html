@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f5f7fb" />
   <title>Find a Free Classroom | CampusSpace</title>
+  <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+  <meta name="description" content="Explore CampusSpace smart campus resources, live availability, reservations, and academic schedules at MITS Gwalior." />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CampusSpace" />
+  <meta property="og:title" content="CampusSpace - Smart Campus Resource Management" />
+  <meta property="og:description" content="Find classrooms, labs, faculty schedules, and live campus resources at MITS Gwalior." />
+  <meta property="og:url" content="https://campus-cnt.vercel.app/find-classroom.html" />
+  <meta property="og:image" content="https://campus-cnt.vercel.app/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CampusSpace - Smart Campus Resource Management" />
+  <meta name="twitter:description" content="Live classroom, lab, and faculty information for MITS Gwalior." />
+  <meta name="twitter:image" content="https://campus-cnt.vercel.app/icons/icon-512.png" />
+
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="classroom-finder.css" />
   <link rel="stylesheet" href="theme.css" />
@@ -14,14 +30,15 @@
   <script src="classroom-finder.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="finder-topbar">
-    <a class="brand" href="student.html"><img class="brand-logo-img" src="campusspace-logo.jpg" alt="" /> CampusSpace</a>
+    <a class="brand" href="student.html"><img class="brand-logo-img" src="campusspace-logo.webp" alt=""  width="48" height="32" /> CampusSpace</a>
     <div class="topbar-actions">
       <a class="back-link" href="campus-map.html?from=student">Campus Map</a>
       <a class="back-link" href="student.html">← Student dashboard</a>
     </div>
   </header>
-  <main class="finder-main">
+  <main id="main-content" class="finder-main">
     <section class="intro">
       <p class="eyebrow">CAMPUS RESOURCES</p>
       <h1>Find a free classroom</h1>
@@ -50,8 +67,8 @@
       <div id="classroom-results" class="classroom-results"></div>
     </section>
 
-    <section class="results-section" aria-labelledby="my-reservations-title" style="margin-top:26px;">
-      <div class="results-heading" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <section class="results-section" aria-labelledby="my-reservations-title" class="qa-inline-69">
+      <div class="results-heading qa-inline-70">
         <div><h2 id="my-reservations-title">My classroom reservations</h2><p id="my-reservations-summary">Review or cancel your upcoming classroom bookings.</p></div>
         <button type="button" class="button button--quiet" id="refresh-reservations">Refresh</button>
       </div>

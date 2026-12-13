@@ -435,7 +435,8 @@ test('calendar-export.js generates valid RFC 5545 .ics and PWA manifest/service 
   assert.equal(manifestRes.status, 200);
   const manifest = await manifestRes.json();
   assert.equal(manifest.short_name, 'CampusSpace');
-  assert.ok(manifest.icons.some((i) => i.src.includes('campusspace-logo.jpg')));
+  assert.ok(manifest.icons.some((i) => i.sizes === '192x192' && i.type === 'image/png'));
+  assert.ok(manifest.icons.some((i) => i.sizes === '512x512' && i.type === 'image/png'));
 
   const swRes = await fetch(`${baseUrl}/sw.js`);
   assert.equal(swRes.status, 200);

@@ -1,10 +1,10 @@
 // frontend/sw.js — Lightweight PWA shell service worker
-const CACHE_NAME = 'campusspace-shell-v3';
+const CACHE_NAME = 'campusspace-shell-v4';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css',
-  '/theme.css',
+  '/styles.css?v=4',
+  '/theme.css?v=4',
   '/theme.js',
   '/icons.js',
   '/calendar-export.js',
@@ -15,7 +15,7 @@ const SHELL_ASSETS = [
   '/kiosk.html',
   '/kiosk.js',
   '/puneet-linkedin-qr.jpg',
-  '/campusspace-logo.jpg',
+  '/campusspace-logo.webp',
   '/manifest.webmanifest',
 ];
 
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request))
+      .catch(() => caches.match(request, { ignoreSearch: true }))
   );
 });
 
@@ -66,7 +66,7 @@ self.addEventListener('push', (event) => {
   const title = payload.title || 'CampusSpace Update';
   const options = {
     body: payload.message || payload.body || 'New campus update available.',
-    icon: '/campusspace-logo.jpg',
+    icon: '/campusspace-logo.webp',
     data: payload.url || '/',
   };
   event.waitUntil(self.registration.showNotification(title, options));

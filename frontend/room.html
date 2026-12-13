@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f5f7fb" />
   <title>Live Room Status | CampusSpace</title>
+  <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="classroom-finder.css" />
   <link rel="stylesheet" href="theme.css" />
@@ -14,8 +17,9 @@
   <script src="room.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="finder-topbar">
-    <a class="brand" href="index.html"><img class="brand-logo-img" src="campusspace-logo.jpg" alt="" /> CampusSpace</a>
+    <a class="brand" href="index.html"><img class="brand-logo-img" src="campusspace-logo.webp" alt=""  width="48" height="32" /> CampusSpace</a>
     <div class="topbar-actions">
       <a class="back-link" href="find-classroom.html">Classroom Finder</a>
       <a class="back-link" href="campus-map.html">Campus Map</a>
@@ -23,7 +27,7 @@
     </div>
   </header>
 
-  <main class="finder-main">
+  <main id="main-content" class="finder-main">
     <section class="intro">
       <p class="eyebrow">QR ROOM CHECK-IN · LIVE STATUS</p>
       <h1 id="room-title">Loading room status…</h1>
@@ -38,9 +42,9 @@
         </div>
         <span class="status" id="room-status-badge"></span>
       </div>
-      <div id="room-meta-grid" style="display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px;"></div>
-      <div id="room-checkin-panel" style="margin:12px 0;" hidden></div>
-      <div class="form-actions" style="display:flex;gap:10px;flex-wrap:wrap;" id="room-actions"></div>
+      <div id="room-meta-grid" class="qa-inline-74"></div>
+      <div id="room-checkin-panel" class="qa-inline-75" hidden></div>
+      <div class="form-actions qa-inline-76" id="room-actions"></div>
     </section>
 
     <p id="room-error" class="message message--error" role="alert" hidden></p>
@@ -55,14 +59,14 @@
       <div id="room-schedule-list" class="classroom-results"></div>
     </section>
 
-    <section class="finder-panel" id="room-issue-panel" hidden style="margin-top:22px;">
+    <section class="finder-panel" id="room-issue-panel" hidden class="qa-inline-77">
       <div class="panel-heading">
         <div>
           <h2>Report Facility or Equipment Issue</h2>
           <p>Spot a broken projector, faulty PC, AC/network outage? Notify Campus Admin immediately.</p>
         </div>
       </div>
-      <form id="room-issue-form" class="finder-form" style="margin-top:14px;">
+      <form id="room-issue-form" class="finder-form qa-inline-78">
         <label class="form-field"><span>Category</span>
           <select name="category">
             <option value="equipment">Projector / AV / PC Hardware</option>
@@ -80,7 +84,7 @@
           </select>
         </label>
         <label class="form-field"><span>Issue Summary</span><input type="text" name="title" maxlength="140" placeholder="e.g. Projector HDMI cable loose" required /></label>
-        <label class="form-field" style="grid-column:1 / -1;"><span>Details</span><textarea class="textarea" name="description" rows="2" maxlength="1000" placeholder="Describe the issue..." required></textarea></label>
+        <label class="form-field qa-inline-79"><span>Details</span><textarea class="textarea" name="description" rows="2" maxlength="1000" placeholder="Describe the issue..." required></textarea></label>
         <div class="form-actions"><button type="submit" class="button button--primary">Submit Issue Ticket</button></div>
       </form>
       <p id="room-issue-feedback" class="message" role="status" aria-live="polite"></p>

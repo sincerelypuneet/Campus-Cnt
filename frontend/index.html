@@ -4,7 +4,26 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1769aa" />
+
     <title>CampusSpace – Smart Campus Resource Management &amp; Booking System</title>
+  <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+  <meta name="description" content="Explore CampusSpace smart campus resources, live availability, reservations, and academic schedules at MITS Gwalior." />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CampusSpace" />
+  <meta property="og:title" content="CampusSpace - Smart Campus Resource Management" />
+  <meta property="og:description" content="Find classrooms, labs, faculty schedules, and live campus resources at MITS Gwalior." />
+  <meta property="og:url" content="https://campus-cnt.vercel.app/index.html" />
+  <meta property="og:image" content="https://campus-cnt.vercel.app/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CampusSpace - Smart Campus Resource Management" />
+  <meta name="twitter:description" content="Live classroom, lab, and faculty information for MITS Gwalior." />
+  <meta name="twitter:image" content="https://campus-cnt.vercel.app/icons/icon-512.png" />
+
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css?v=4" />
     <link rel="stylesheet" href="theme.css?v=4" />
@@ -14,6 +33,7 @@
     <script src="developer-card.js" defer></script>
 </head>
 <body class="landing-page">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
     <div class="landing-canvas" aria-hidden="true">
         <span class="aurora-orb aurora-orb--one"></span>
         <span class="aurora-orb aurora-orb--two"></span>
@@ -21,10 +41,10 @@
         <span class="landing-grid-overlay"></span>
     </div>
 
-    <main class="container landing-container">
+    <main id="main-content" class="container landing-container">
         <section class="hero">
             <div class="logo-halo">
-                <img src="campusspace-logo.jpg" alt="CampusSpace logo" class="logo" />
+                <img src="campusspace-logo.webp" alt="CampusSpace logo" class="logo"  width="160" height="107" />
             </div>
 
             <div class="hero-badge">
@@ -41,20 +61,20 @@
 
             <div class="landing-metrics" aria-label="Campus highlights">
                 <div class="metric-pill">
-                    <strong id="stat-classrooms">82</strong>
+                    <strong id="stat-classrooms">98</strong>
                     <span>Classrooms &amp; Halls</span>
                 </div>
                 <div class="metric-pill">
-                    <strong id="stat-labs">33</strong>
+                    <strong id="stat-labs">35</strong>
                     <span>LPC &amp; HPC Labs</span>
                 </div>
                 <div class="metric-pill">
-                    <strong id="stat-teachers">244</strong>
+                    <strong id="stat-teachers">247</strong>
                     <span>Faculty Members</span>
                 </div>
                 <div class="metric-pill">
-                    <strong id="stat-buildings">Live</strong>
-                    <span id="stat-buildings-label">Conflict Protection</span>
+                    <strong id="stat-buildings">5</strong>
+                    <span id="stat-buildings-label">Campus Buildings</span>
                 </div>
             </div>
         </section>
