@@ -10,24 +10,22 @@ let studentCookie;
 
 const createdDepartmentIds = [];
 const createdClassroomIds = [];
-let testStudentEmail;
 
 test.before(async () => {
   server = app.listen(0);
   const { port } = server.address();
   baseUrl = `http://localhost:${port}`;
 
-  testStudentEmail = `res.student.${Date.now()}@mitsgwl.ac.in`;
   const [adminRes, studentRes] = await Promise.all([
     fetch(`${baseUrl}/api/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'admin@campusspace.local', password: 'Admin@123' }),
     }),
-    fetch(`${baseUrl}/api/auth/register`, {
+    fetch(`${baseUrl}/api/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fullName: 'Admin Resources Student', email: testStudentEmail, password: 'Student@123' }),
+      body: JSON.stringify({ email: 'student@campusspace.local', password: 'Student@123' }),
     }),
   ]);
   adminCookie = adminRes.headers.get('set-cookie');
@@ -40,20 +38,6 @@ test.after(async () => {
   }
   for (const id of createdClassroomIds) {
     await db.delete('classrooms.json', id);
-  }
-  if (testStudentEmail) {
-    await db.mutate('users.json', (users) => {
-      const idx = users.findIndex((u) => u && u.email === testStudentEmail);
-      if (idx === -1) return { changed: false, value: null };
-      users.splice(idx, 1);
-      return { changed: true, value: null };
-    });
-    await db.mutate('students.json', (students) => {
-      const idx = students.findIndex((s) => s && s.email === testStudentEmail);
-      if (idx === -1) return { changed: false, value: null };
-      students.splice(idx, 1);
-      return { changed: true, value: null };
-    });
   }
   if (server) await new Promise((resolve) => server.close(resolve));
 });

@@ -77,5 +77,5 @@ The application listens on `http://localhost:3000` by default. Environment varia
 - Visit `http://localhost:3000` to access the welcome page and choose the Admin / Teacher or Student portal.
 - Visit `http://localhost:3000/api/health` to verify the JSON API health status (`{"status":"ok","service":"CampusSpace API"}`).
 - Run `npm test` to execute automated test suites.
-- Open the Student portal and sign up or sign in with an `@mitsgwl.ac.in` student account.
+- Open the Student portal and sign in with a student account (`student@campusspace.local`).
 - Open the Admin portal and sign in with an admin account (`admin@campusspace.local`).

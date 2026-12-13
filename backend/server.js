@@ -41,7 +41,7 @@ import {
 } from './services/unifiedSearch.js';
 import { getDashboard, createLabRequest } from './controllers/studentController.js';
 import { requestPasswordReset, confirmPasswordReset } from './services/emailOtpAuth.js';
-import { registerStudentAccount, validateLoginEmailPolicy } from './services/emailPasswordAuth.js';
+import { registerStudentAccount } from './services/emailPasswordAuth.js';
 import {
   checkStudentBookingPolicy,
   findActiveBlackoutForDate,
@@ -416,27 +416,22 @@ async function handleFailedLogin(cleanEmail) {
 
 /** Login endpoint */
 app.post('/api/login', loginRateLimiter, async (req, res) => {
-  const { email, password, portal } = req.body || {};
+  const { email, password } = req.body || {};
   if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ message: 'Email and password are required' });
   }
   const cleanEmail = email.trim().toLowerCase();
+  const lockSeconds = await checkAccountLoginLock(cleanEmail);
+  if (lockSeconds) {
+    res.set('Retry-After', String(lockSeconds));
+    return res.status(429).json({ message: `Too many failed login attempts for this account. Try again in ${lockSeconds}s.` });
+  }
 
   const users = await db.read('users.json');
   if (!Array.isArray(users)) {
     return res.status(500).json({ message: 'User database unavailable' });
   }
   const user = users.find(u => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail);
-  const policy = validateLoginEmailPolicy({ cleanEmail, user, portal });
-  if (!policy.ok) {
-    return res.status(policy.status).json({ message: policy.message });
-  }
-
-  const lockSeconds = await checkAccountLoginLock(cleanEmail);
-  if (lockSeconds) {
-    res.set('Retry-After', String(lockSeconds));
-    return res.status(429).json({ message: `Too many failed login attempts for this account. Try again in ${lockSeconds}s.` });
-  }
   if (!user || typeof user.passwordHash !== 'string' || !user.passwordHash) {
     await handleFailedLogin(cleanEmail);
     return res.status(401).json({ message: 'Invalid credentials' });

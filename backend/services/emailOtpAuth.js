@@ -4,14 +4,21 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
 import db from '../db.js';
-import { isValidEmail, normalizeEmail, validateLoginEmailPolicy } from './emailPasswordAuth.js';
 
 const OTP_FILE = 'email_otps.json';
 const OTP_TTL_MS = 10 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 30 * 1000;
 const MAX_VERIFY_ATTEMPTS = 5;
+const EMAIL_REGEX = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 
-export { isValidEmail, normalizeEmail };
+export function normalizeEmail(email) {
+  return typeof email === 'string' ? email.trim().toLowerCase() : '';
+}
+
+export function isValidEmail(email) {
+  const clean = normalizeEmail(email);
+  return clean.length > 0 && clean.length <= 254 && EMAIL_REGEX.test(clean);
+}
 
 function generateOtpCode() {
   return String(crypto.randomInt(100000, 1000000));
@@ -228,23 +235,13 @@ async function consumeOtpChallenge({ cleanEmail, challengeScope, cleanCode, now 
 }
 
 export async function requestPasswordReset(
-  { email, portal },
+  { email },
   { sendMail = defaultSendOtpMail, now = () => Date.now() } = {}
 ) {
   const cleanEmail = normalizeEmail(email);
   if (!isValidEmail(cleanEmail)) {
     return { status: 400, body: { message: 'Enter a valid email address.' } };
   }
-
-  const users = await db.read('users.json');
-  const existingUser = Array.isArray(users)
-    ? users.find((u) => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail)
-    : null;
-  const policy = validateLoginEmailPolicy({ cleanEmail, user: existingUser, portal });
-  if (!policy.ok) {
-    return { status: policy.status, body: { message: policy.message } };
-  }
-
   if (sendMail === defaultSendOtpMail && !getSmtpConfig().configured) {
     return {
       status: 503,
@@ -284,7 +281,7 @@ export async function requestPasswordReset(
 }
 
 export async function confirmPasswordReset(
-  { email, code, newPassword, portal },
+  { email, code, newPassword },
   { now = () => Date.now() } = {}
 ) {
   const cleanEmail = normalizeEmail(email);
@@ -292,16 +289,6 @@ export async function confirmPasswordReset(
   if (!isValidEmail(cleanEmail)) {
     return { status: 400, body: { message: 'Enter a valid email address.' } };
   }
-
-  const users = await db.read('users.json');
-  const existingUser = Array.isArray(users)
-    ? users.find((u) => u && typeof u.email === 'string' && u.email.toLowerCase() === cleanEmail)
-    : null;
-  const policy = validateLoginEmailPolicy({ cleanEmail, user: existingUser, portal });
-  if (!policy.ok) {
-    return { status: policy.status, body: { message: policy.message } };
-  }
-
   if (!/^\d{6}$/.test(cleanCode)) {
     return { status: 400, body: { message: 'Enter the 6-digit reset code sent to your email.' } };
   }

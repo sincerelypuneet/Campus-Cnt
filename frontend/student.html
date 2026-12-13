@@ -24,15 +24,15 @@
       <a class="brand brand--login" href="index.html"><img class="brand-logo-img" src="campusspace-logo.jpg" alt="" /> CampusSpace</a>
       <p class="eyebrow">YOUR CAMPUS, MADE SIMPLE</p>
       <h1 id="login-title">Welcome to your student space</h1>
-      <p class="muted">Sign in or create a student account with your <code>@mitsgwl.ac.in</code> email to find teachers, rooms, and computer labs.</p>
+      <p class="muted">Sign in with your email and password, or create a student account to find teachers, rooms, and computer labs.</p>
       <div class="auth-tabs auth-tabs--three" id="auth-method-tabs" role="tablist" aria-label="Sign-in method">
         <button type="button" class="auth-tab is-active" id="tab-password" role="tab" aria-selected="true" aria-controls="login-form">Sign in</button>
         <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false" aria-controls="register-form">Create account</button>
         <button type="button" class="auth-tab" id="tab-reset-password" role="tab" aria-selected="false" aria-controls="password-reset-form">Reset password</button>
       </div>
       <form id="login-form" class="login-form">
-        <label for="login-email">Student email (@mitsgwl.ac.in)</label>
-        <input id="login-email" name="email" type="email" autocomplete="username" placeholder="you@mitsgwl.ac.in" required />
+        <label for="login-email">Email address</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required />
         <label for="login-password">Password</label>
         <div class="password-input-wrap">
           <input id="login-password" name="password" type="password" autocomplete="current-password" required />
@@ -44,8 +44,8 @@
       <form id="register-form" class="login-form" novalidate hidden>
         <label for="register-name">Full name</label>
         <input id="register-name" name="fullName" type="text" maxlength="120" autocomplete="name" placeholder="e.g. Aarav Sharma" required />
-        <label for="register-email">Student email (@mitsgwl.ac.in)</label>
-        <input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@mitsgwl.ac.in" required />
+        <label for="register-email">Email address</label>
+        <input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@college.edu" required />
         <label for="register-password">Password (min 8 characters)</label>
         <div class="password-input-wrap">
           <input id="register-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
@@ -56,14 +56,14 @@
           <input id="register-confirm-password" name="confirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
           <button type="button" class="password-toggle-btn" data-toggle-password="register-confirm-password" aria-label="Show password" aria-pressed="false">Show</button>
         </div>
-        <p class="otp-hint">Only @mitsgwl.ac.in student email addresses are accepted.</p>
+        <p class="otp-hint">Sign in anytime using your email and password.</p>
         <button class="button button--primary button--wide" id="register-submit-button" type="submit">Create student account <span aria-hidden="true">→</span></button>
       </form>
       <form id="password-reset-form" class="login-form" novalidate hidden>
         <div id="reset-step-email" class="otp-step">
-          <label for="reset-email">Student email (@mitsgwl.ac.in)</label>
-          <input id="reset-email" name="email" type="email" autocomplete="email" placeholder="you@mitsgwl.ac.in" required />
-          <p class="otp-hint">Enter your @mitsgwl.ac.in email to receive a 6-digit reset code and choose a new password.</p>
+          <label for="reset-email">Account email address</label>
+          <input id="reset-email" name="email" type="email" autocomplete="email" required />
+          <p class="otp-hint">Enter your student email to receive a 6-digit reset code and choose a new password.</p>
           <button class="button button--primary button--wide" id="reset-send-button" type="submit">Send reset code <span aria-hidden="true">→</span></button>
         </div>
         <div id="reset-step-confirm" class="otp-step" hidden>

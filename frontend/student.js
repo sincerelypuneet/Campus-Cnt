@@ -931,11 +931,7 @@
     msgEl.textContent = '';
     try {
       const credentials = Object.fromEntries(new FormData(form));
-      const domainError = window.CampusAuthRules?.validatePortalEmail?.(credentials.email, 'student');
-      if (domainError) {
-        throw new Error(domainError);
-      }
-      const result = await requestJson('/api/login', { method: 'POST', body: JSON.stringify({ ...credentials, portal: 'student' }) });
+      const result = await requestJson('/api/login', { method: 'POST', body: JSON.stringify(credentials) });
       form.reset();
       await completeStudentLogin(result);
     } catch (error) {

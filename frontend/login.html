@@ -18,7 +18,7 @@
       <a class="brand" href="index.html"><img class="brand-logo-img" src="campusspace-logo.jpg" alt="" /> CampusSpace</a>
       <p class="eyebrow">YOUR CAMPUS, MADE SIMPLE</p>
       <h1 id="login-title">Welcome to your campus space</h1>
-      <p class="description">Sign in with your faculty email (<code>@mitsgwalior.in</code> / <code>@mitgwalior.in</code>) or administrator account.</p>
+      <p class="description">Sign in with your campus email and password to manage teachers, rooms, schedules, and resources.</p>
 
       <div class="auth-tabs" id="auth-method-tabs" role="tablist" aria-label="Sign-in method">
         <button type="button" class="auth-tab is-active" id="tab-password" role="tab" aria-selected="true" aria-controls="login-form">Email &amp; password</button>
@@ -26,8 +26,8 @@
       </div>
 
       <form id="login-form" class="login-form">
-        <label for="login-email">Faculty or admin email</label>
-        <input id="login-email" name="email" type="email" autocomplete="username" placeholder="name@mitsgwalior.in" required />
+        <label for="login-email">Campus email</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required />
         <label for="login-password">Password</label>
         <div class="password-input-wrap">
           <input id="login-password" name="password" type="password" autocomplete="current-password" required />
@@ -39,9 +39,9 @@
 
       <form id="password-reset-form" class="login-form" novalidate hidden>
         <div id="reset-step-email" class="otp-step">
-          <label for="reset-email">Faculty or admin email</label>
-          <input id="reset-email" name="email" type="email" autocomplete="email" placeholder="name@mitsgwalior.in" required />
-          <p class="otp-hint">Enter your registered faculty (@mitsgwalior.in / @mitgwalior.in) or admin email to receive a 6-digit password reset code.</p>
+          <label for="reset-email">Account email address</label>
+          <input id="reset-email" name="email" type="email" autocomplete="email" required />
+          <p class="otp-hint">Enter your registered admin or teacher email to receive a 6-digit password reset code.</p>
           <button class="sign-in-button" id="reset-send-button" type="submit">Send reset code <span aria-hidden="true">→</span></button>
         </div>
         <div id="reset-step-confirm" class="otp-step" hidden>

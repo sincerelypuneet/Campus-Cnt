@@ -1,44 +1,5 @@
 // frontend/email-password-auth.js
 (() => {
-  const FACULTY_ALLOWED_DOMAINS = ['mitsgwalior.in', 'mitgwalior.in'];
-  const STUDENT_ALLOWED_DOMAINS = ['mitsgwl.ac.in'];
-
-  function getEmailDomain(email) {
-    const clean = String(email || '').trim().toLowerCase();
-    const atIdx = clean.lastIndexOf('@');
-    if (atIdx <= 0 || atIdx === clean.length - 1) return '';
-    return clean.slice(atIdx + 1);
-  }
-
-  function isAllowedFacultyEmail(email) {
-    return FACULTY_ALLOWED_DOMAINS.includes(getEmailDomain(email));
-  }
-
-  function isAllowedStudentEmail(email) {
-    return STUDENT_ALLOWED_DOMAINS.includes(getEmailDomain(email));
-  }
-
-  function validatePortalEmail(email, portal) {
-    const domain = getEmailDomain(email);
-    if (!domain) return 'Enter a valid email address.';
-    if (portal === 'student' && !STUDENT_ALLOWED_DOMAINS.includes(domain)) {
-      return 'Only @mitsgwl.ac.in email addresses are accepted for students.';
-    }
-    if (portal === 'admin' && STUDENT_ALLOWED_DOMAINS.includes(domain)) {
-      return 'Students must sign in via the Student Portal using an @mitsgwl.ac.in email.';
-    }
-    return null;
-  }
-
-  window.CampusAuthRules = {
-    FACULTY_ALLOWED_DOMAINS,
-    STUDENT_ALLOWED_DOMAINS,
-    getEmailDomain,
-    isAllowedFacultyEmail,
-    isAllowedStudentEmail,
-    validatePortalEmail,
-  };
-
   window.initEmailPasswordAuth = function initEmailPasswordAuth({ portal, onSuccess } = {}) {
     const tabPassword = document.getElementById('tab-password');
     const tabRegister = document.getElementById('tab-register');
@@ -254,12 +215,7 @@
         return;
       }
       if (!email) {
-        setMessage('Enter your @mitsgwl.ac.in email address.');
-        registerEmailInput?.focus();
-        return;
-      }
-      if (!isAllowedStudentEmail(email)) {
-        setMessage('Only @mitsgwl.ac.in email addresses are accepted for student registration.');
+        setMessage('Enter your email address.');
         registerEmailInput?.focus();
         return;
       }
@@ -298,19 +254,13 @@
         resetEmailInput?.focus();
         return;
       }
-      const domainError = validatePortalEmail(email, portal);
-      if (domainError) {
-        setMessage(domainError);
-        resetEmailInput?.focus();
-        return;
-      }
 
       if (resetSendBtn) resetSendBtn.disabled = true;
       if (resetResendBtn) resetResendBtn.disabled = true;
       setMessage('');
 
       try {
-        const result = await postJson('/api/auth/password-reset/request', { email, portal });
+        const result = await postJson('/api/auth/password-reset/request', { email });
         activeResetEmail = email;
         if (resetSentTarget) resetSentTarget.textContent = email;
         if (resetStepEmail) resetStepEmail.hidden = true;
@@ -350,7 +300,7 @@
       setMessage('');
 
       try {
-        const result = await postJson('/api/auth/password-reset/confirm', { email, code, newPassword, portal });
+        const result = await postJson('/api/auth/password-reset/confirm', { email, code, newPassword });
         stopCooldown(resetResendBtn);
         if (resetStepConfirm) resetStepConfirm.hidden = true;
         if (resetStepEmail) resetStepEmail.hidden = false;

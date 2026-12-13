@@ -71,17 +71,7 @@ test.before(async () => {
   const { port } = server.address();
   baseUrl = `http://localhost:${port}`;
   adminCookie = await loginAs('admin@campusspace.local', 'Admin@123');
-  const stuRegRes = await fetch(`${baseUrl}/api/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      fullName: 'Platform Student',
-      email: `platform.student.${Date.now()}@mitsgwl.ac.in`,
-      password: 'Student@123',
-    }),
-  });
-  assert.equal(stuRegRes.status, 201);
-  studentCookie = stuRegRes.headers.get('set-cookie');
+  studentCookie = await loginAs('student@campusspace.local', 'Student@123');
 });
 
 test.after(async () => {

@@ -76,7 +76,7 @@ test.after(async () => {
 });
 
 test('Email OTP password reset updates user password safely without auto-creating accounts', async () => {
-  const resetEmail = `reset.test.${Date.now()}@mitsgwl.ac.in`;
+  const resetEmail = `reset.test.${Date.now()}@college.edu`;
   const oldHash = await bcrypt.hash('OldPass@123', 10);
   const stuRes = await fetch(`${baseUrl}/api/admin/students`, {
     method: 'POST',
@@ -87,10 +87,10 @@ test('Email OTP password reset updates user password safely without auto-creatin
   const stuPayload = await stuRes.json();
   await db.update('users.json', stuPayload.userId, { passwordHash: oldHash });
 
-  // Nonexistent email with valid student domain neither sends mail nor creates any account
+  // Nonexistent email neither sends mail nor creates any account
   const sentGhost = [];
   const ghostReq = await requestPasswordReset(
-    { email: 'nobody.here@mitsgwl.ac.in' },
+    { email: 'nobody.here@college.edu' },
     { sendMail: async (payload) => sentGhost.push(payload) }
   );
   assert.equal(ghostReq.status, 200);
@@ -146,7 +146,7 @@ test('POST /api/auth/password-reset/request returns clear 503 when SMTP is uncon
     const res = await fetch(`${baseUrl}/api/auth/password-reset/request`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'student.smtp@mitsgwl.ac.in' }),
+      body: JSON.stringify({ email: 'student@campusspace.local' }),
     });
     assert.equal(res.status, 503);
     const data = await res.json();
@@ -163,7 +163,7 @@ test('Admin Student Edit/Deactivate/Restore & Bulk CSV Import (Students & Teache
   const ts = Date.now();
   const sCsv = [
     'fullName,email,studentId,department,program,semester,section,phone,password',
-    `Aarav Bulk,aarav.bulk.${ts}@mitsgwl.ac.in,0901CS01,Computer Science,B.Tech,5,A,9991112233,Student@123`,
+    `Aarav Bulk,aarav.bulk.${ts}@college.edu,0901CS01,Computer Science,B.Tech,5,A,9991112233,Student@123`,
     `Bad Email Row,invalid-email,0901CS02,IT,B.Tech,3,B,,Student@123`,
   ].join('\n');
 
@@ -189,7 +189,7 @@ test('Admin Student Edit/Deactivate/Restore & Bulk CSV Import (Students & Teache
 
   const listRes = await fetch(`${baseUrl}/api/admin/students`, { headers: { Cookie: adminCookie } });
   const list = await listRes.json();
-  const createdStudent = list.find((s) => s.email === `aarav.bulk.${ts}@mitsgwl.ac.in`);
+  const createdStudent = list.find((s) => s.email === `aarav.bulk.${ts}@college.edu`);
   assert.ok(createdStudent);
 
   // Student edit & soft deactivate/restore
@@ -219,7 +219,7 @@ test('Admin Student Edit/Deactivate/Restore & Bulk CSV Import (Students & Teache
   assert.equal(restoreBody.student.active, true);
 
   // Student self-service profile edit
-  const stuCookie = await loginAs(`aarav.bulk.${ts}@mitsgwl.ac.in`, 'Student@123');
+  const stuCookie = await loginAs(`aarav.bulk.${ts}@college.edu`, 'Student@123');
   const patchProf = await fetch(`${baseUrl}/api/student/profile`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', Cookie: stuCookie },
@@ -235,7 +235,7 @@ test('Admin Student Edit/Deactivate/Restore & Bulk CSV Import (Students & Teache
   // Bulk Teacher CSV import
   const tCsv = [
     'fullName,email,department,employeeId,designation,subjectsTaught,officeLocation,password',
-    `Dr. Bulk Faculty,faculty.bulk.${ts}@mitsgwalior.in,Computer Science,EMP${ts},Professor,AI;ML,AI Cabin 1,Teacher@123`,
+    `Dr. Bulk Faculty,faculty.bulk.${ts}@college.edu,Computer Science,EMP${ts},Professor,AI;ML,AI Cabin 1,Teacher@123`,
   ].join('\n');
   const commitTea = await fetch(`${baseUrl}/api/admin/teachers/import`, {
     method: 'POST',
@@ -246,14 +246,14 @@ test('Admin Student Edit/Deactivate/Restore & Bulk CSV Import (Students & Teache
   const commitTeaBody = await commitTea.json();
   assert.equal(commitTeaBody.importedCount, 1);
 
-  const teaCookie = await loginAs(`faculty.bulk.${ts}@mitsgwalior.in`, 'Teacher@123');
+  const teaCookie = await loginAs(`faculty.bulk.${ts}@college.edu`, 'Teacher@123');
   assert.ok(teaCookie);
 });
 
 test('Student-to-Faculty office-hour appointments prevent overlaps and support teacher approval + cancel', async () => {
   const ts = Date.now();
-  const teaEmail = `appt.teacher.${ts}@mitsgwalior.in`;
-  const stuEmail = `appt.student.${ts}@mitsgwl.ac.in`;
+  const teaEmail = `appt.teacher.${ts}@college.edu`;
+  const stuEmail = `appt.student.${ts}@college.edu`;
 
   const deptRes = await fetch(`${baseUrl}/api/admin/departments`, {
     method: 'POST',
@@ -366,13 +366,7 @@ test('Interactive Floor Map status API & Enriched Admin Reports return accurate 
   assert.equal(unauthRes.status, 401);
 
   const dateKey = nextFutureDate(7);
-  const mapStuRes = await fetch(`${baseUrl}/api/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fullName: 'Map Student', email: `map.stu.${Date.now()}@mitsgwl.ac.in`, password: 'Student@123' }),
-  });
-  assert.equal(mapStuRes.status, 201);
-  const studentCookie = mapStuRes.headers.get('set-cookie');
+  const studentCookie = await loginAs('student@campusspace.local', 'Student@123');
   const searchRes = await fetch(`${baseUrl}/api/student/classrooms/search`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: studentCookie },

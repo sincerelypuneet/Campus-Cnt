@@ -42,14 +42,9 @@ document.addEventListener('DOMContentLoaded', () => {
       message.textContent = '';
 
       try {
-        const domainError = window.CampusAuthRules?.validatePortalEmail?.(credentials.email, 'student');
-        if (domainError) {
-          throw new Error(domainError);
-        }
-
         const result = await requestJson('/api/login', {
           method: 'POST',
-          body: JSON.stringify({ ...credentials, portal: 'student' }),
+          body: JSON.stringify(credentials),
         });
 
         await completeStudentLogin(result);

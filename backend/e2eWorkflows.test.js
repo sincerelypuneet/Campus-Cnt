@@ -18,7 +18,6 @@ let testHpcRequestId;
 let testReservationId;
 let testLpcBookingId;
 let testMaintenanceId;
-let testStudentEmail;
 let initialNotificationIds = new Set();
 
 const futureDate = '2029-05-15'; // Far future date ensuring no past conflicts
@@ -126,40 +125,17 @@ test.after(async () => {
     return { changed: true, value: 1 };
   });
 
-  if (testStudentEmail) {
-    await db.mutate('users.json', (users) => {
-      const idx = users.findIndex((u) => u && u.email === testStudentEmail);
-      if (idx === -1) return { changed: false, value: 0 };
-      users.splice(idx, 1);
-      return { changed: true, value: 1 };
-    });
-    await db.mutate('students.json', (students) => {
-      const idx = students.findIndex((s) => s && s.email === testStudentEmail);
-      if (idx === -1) return { changed: false, value: 0 };
-      students.splice(idx, 1);
-      return { changed: true, value: 1 };
-    });
-  }
-
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
 });
 
 test('E2E Student Workflow: Login, explore, reserve classroom, book LPC, request HPC, and search unified resources', async () => {
-  // 1. Student registration & login
-  testStudentEmail = `e2e.student.${Date.now()}@mitsgwl.ac.in`;
-  const regRes = await fetch(`${baseUrl}/api/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fullName: 'E2E Student', email: testStudentEmail, password: 'Student@123' }),
-  });
-  assert.equal(regRes.status, 201);
-
+  // 1. Student login
   const loginRes = await fetch(`${baseUrl}/api/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: testStudentEmail, password: 'Student@123' }),
+    body: JSON.stringify({ email: 'student@campusspace.local', password: 'Student@123' }),
   });
   assert.equal(loginRes.status, 200);
   const loginData = await loginRes.json();
@@ -339,7 +315,7 @@ test('E2E Admin Workflow: Login, manage faculty, manage timetable, approve/rejec
   assert.ok(typeof statsData.totalClassrooms === 'number');
 
   // 3. Create a faculty member with linked user account
-  const teacherEmail = `faculty.test.${Date.now()}@mitsgwalior.in`;
+  const teacherEmail = `faculty.test.${Date.now()}@campusspace.local`;
   const teacherRes = await fetch(`${baseUrl}/api/admin/teachers`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: cookie },
@@ -480,7 +456,7 @@ test('E2E Faculty Workflow: Login with teacher credentials, access timetable, ro
   const studentLoginRes = await fetch(`${baseUrl}/api/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: testStudentEmail, password: 'Student@123' }),
+    body: JSON.stringify({ email: 'student@campusspace.local', password: 'Student@123' }),
   });
   const studentCookie = studentLoginRes.headers.get('set-cookie');
   const studentTtRes = await fetch(`${baseUrl}/api/teacher/timetable`, {

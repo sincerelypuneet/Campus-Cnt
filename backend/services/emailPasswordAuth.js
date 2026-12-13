@@ -2,110 +2,7 @@
 
 import bcrypt from 'bcryptjs';
 import db from '../db.js';
-
-const EMAIL_REGEX = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
-
-export function normalizeEmail(email) {
-  return typeof email === 'string' ? email.trim().toLowerCase() : '';
-}
-
-export function isValidEmail(email) {
-  const clean = normalizeEmail(email);
-  return clean.length > 0 && clean.length <= 254 && EMAIL_REGEX.test(clean);
-}
-
-export const FACULTY_ALLOWED_DOMAINS = Object.freeze(['mitsgwalior.in', 'mitgwalior.in']);
-export const STUDENT_ALLOWED_DOMAINS = Object.freeze(['mitsgwl.ac.in']);
-
-export function getEmailDomain(email) {
-  const clean = normalizeEmail(email);
-  const atIdx = clean.lastIndexOf('@');
-  if (atIdx <= 0 || atIdx === clean.length - 1) return '';
-  return clean.slice(atIdx + 1);
-}
-
-export function isAllowedFacultyEmail(email) {
-  return isValidEmail(email) && FACULTY_ALLOWED_DOMAINS.includes(getEmailDomain(email));
-}
-
-export function isAllowedStudentEmail(email) {
-  return isValidEmail(email) && STUDENT_ALLOWED_DOMAINS.includes(getEmailDomain(email));
-}
-
-export function isAllowedEmailForRole(email, role) {
-  if (!isValidEmail(email)) return false;
-  if (role === 'admin') return true;
-  if (role === 'teacher') return isAllowedFacultyEmail(email);
-  if (role === 'student') return isAllowedStudentEmail(email);
-  return false;
-}
-
-export function validateLoginEmailPolicy({ cleanEmail, user, portal } = {}) {
-  if (!isValidEmail(cleanEmail)) {
-    return { status: 400, message: 'Enter a valid email address.' };
-  }
-
-  let cleanPortal = null;
-  if (portal !== undefined && portal !== null && portal !== '') {
-    const normalizedPortal = String(portal).trim().toLowerCase();
-    if (normalizedPortal !== 'admin' && normalizedPortal !== 'student') {
-      return { status: 400, message: 'Invalid login portal.' };
-    }
-    cleanPortal = normalizedPortal;
-  }
-
-  if (user && user.role === 'admin') {
-    if (cleanPortal === 'student') {
-      return { status: 403, message: 'Only @mitsgwl.ac.in email addresses are accepted for student login.' };
-    }
-    return { ok: true };
-  }
-
-  if (cleanPortal === 'student') {
-    if (!isAllowedStudentEmail(cleanEmail) || (user && user.role !== 'student')) {
-      return { status: 403, message: 'Only @mitsgwl.ac.in email addresses are accepted for student login.' };
-    }
-    return { ok: true };
-  }
-
-  if (cleanPortal === 'admin') {
-    if (!isAllowedFacultyEmail(cleanEmail) || (user && user.role !== 'teacher')) {
-      return {
-        status: 403,
-        message: 'Only @mitsgwalior.in or @mitgwalior.in email addresses are accepted for faculty login.',
-      };
-    }
-    return { ok: true };
-  }
-
-  if (user) {
-    if (user.role === 'teacher' && !isAllowedFacultyEmail(cleanEmail)) {
-      return {
-        status: 403,
-        message: 'Only @mitsgwalior.in or @mitgwalior.in email addresses are accepted for faculty login.',
-      };
-    }
-    if (user.role === 'student' && !isAllowedStudentEmail(cleanEmail)) {
-      return { status: 403, message: 'Only @mitsgwl.ac.in email addresses are accepted for student login.' };
-    }
-    if (user.role !== 'teacher' && user.role !== 'student') {
-      return {
-        status: 403,
-        message: 'Only @mitsgwalior.in / @mitgwalior.in (faculty) and @mitsgwl.ac.in (student) email addresses are accepted.',
-      };
-    }
-    return { ok: true };
-  }
-
-  if (!isAllowedFacultyEmail(cleanEmail) && !isAllowedStudentEmail(cleanEmail)) {
-    return {
-      status: 403,
-      message: 'Only @mitsgwalior.in / @mitgwalior.in (faculty) and @mitsgwl.ac.in (student) email addresses are accepted.',
-    };
-  }
-
-  return { ok: true };
-}
+import { isValidEmail, normalizeEmail } from './emailOtpAuth.js';
 
 function deriveStudentName(email) {
   const localPart = normalizeEmail(email).split('@')[0] || '';
@@ -137,13 +34,6 @@ export async function registerStudentAccount(
   const cleanEmail = normalizeEmail(email);
   if (!isValidEmail(cleanEmail)) {
     return { status: 400, body: { message: 'Enter a valid email address.' } };
-  }
-
-  if (!isAllowedStudentEmail(cleanEmail)) {
-    return {
-      status: 403,
-      body: { message: 'Only @mitsgwl.ac.in email addresses are accepted for student registration.' },
-    };
   }
 
   const passwordError = validatePasswordStrength(password);
@@ -269,3 +159,5 @@ export async function registerStudentAccount(
     created: true,
   };
 }
+
+export { isValidEmail, normalizeEmail };

@@ -40,14 +40,9 @@ form.addEventListener('submit', async (event) => {
   message.textContent = '';
 
   try {
-    const domainError = window.CampusAuthRules?.validatePortalEmail?.(credentials.email, 'admin');
-    if (domainError) {
-      throw new Error(domainError);
-    }
-
     const result = await requestJson('/api/login', {
       method: 'POST',
-      body: JSON.stringify({ ...credentials, portal: 'admin' })
+      body: JSON.stringify(credentials)
     });
 
     await completeAdminLogin(result);

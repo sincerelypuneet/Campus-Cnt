@@ -6,43 +6,14 @@ import bcrypt from 'bcryptjs';
 
 let server;
 let baseUrl;
-let testStudentEmail;
-const createdTestEmails = new Set();
 
 test.before(async () => {
   server = app.listen(0);
   const { port } = server.address();
   baseUrl = `http://localhost:${port}`;
-
-  testStudentEmail = `auth.student.${Date.now()}@mitsgwl.ac.in`;
-  createdTestEmails.add(testStudentEmail);
-  const regRes = await fetch(`${baseUrl}/api/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fullName: 'Auth Test Student', email: testStudentEmail, password: 'Student@123' }),
-  });
-  assert.equal(regRes.status, 201);
 });
 
 test.after(async () => {
-  await db.mutate('users.json', (users) => {
-    const before = users.length;
-    for (let i = users.length - 1; i >= 0; i -= 1) {
-      if (users[i] && createdTestEmails.has(String(users[i].email || '').toLowerCase())) {
-        users.splice(i, 1);
-      }
-    }
-    return { changed: users.length !== before, value: null };
-  });
-  await db.mutate('students.json', (students) => {
-    const before = students.length;
-    for (let i = students.length - 1; i >= 0; i -= 1) {
-      if (students[i] && createdTestEmails.has(String(students[i].email || '').toLowerCase())) {
-        students.splice(i, 1);
-      }
-    }
-    return { changed: students.length !== before, value: null };
-  });
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
@@ -60,16 +31,16 @@ test('POST /api/login succeeds with valid admin credentials', async () => {
   assert.ok(setCookie && setCookie.includes('token='));
 });
 
-test('POST /api/login succeeds with valid @mitsgwl.ac.in student credentials', async () => {
+test('POST /api/login succeeds with valid student credentials', async () => {
   const res = await fetch(`${baseUrl}/api/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: testStudentEmail, password: 'Student@123' }),
+    body: JSON.stringify({ email: 'student@campusspace.local', password: 'Student@123' }),
   });
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.role, 'student');
-  assert.equal(body.email, testStudentEmail);
+  assert.equal(body.email, 'student@campusspace.local');
 });
 
 test('POST /api/login rejects invalid password', async () => {
@@ -83,24 +54,15 @@ test('POST /api/login rejects invalid password', async () => {
   assert.equal(body.message, 'Invalid credentials');
 });
 
-test('POST /api/login rejects nonexistent user with allowed domain (401) and disallowed domains (403)', async () => {
+test('POST /api/login rejects nonexistent user', async () => {
   const res = await fetch(`${baseUrl}/api/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'nonexistent@mitsgwl.ac.in', password: 'SomePassword' }),
+    body: JSON.stringify({ email: 'nonexistent@campusspace.local', password: 'SomePassword' }),
   });
   assert.equal(res.status, 401);
   const body = await res.json();
   assert.equal(body.message, 'Invalid credentials');
-
-  for (const blockedEmail of ['nonexistent@campusspace.local', 'user@gmail.com', 'student@college.edu']) {
-    const blockedRes = await fetch(`${baseUrl}/api/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: blockedEmail, password: 'SomePassword' }),
-    });
-    assert.equal(blockedRes.status, 403);
-  }
 });
 
 test('POST /api/login rejects missing or non-string inputs', async () => {
@@ -120,9 +82,10 @@ test('POST /api/login rejects missing or non-string inputs', async () => {
 });
 
 test('POST /api/login rejects inactive accounts', async () => {
+  // Add a temporary inactive user
   const tempInactive = {
     id: 'inactive-test-user-id',
-    email: 'inactive@mitsgwl.ac.in',
+    email: 'inactive@campusspace.local',
     passwordHash: await bcrypt.hash('InactivePass123', 10),
     role: 'student',
     active: false,
@@ -136,7 +99,7 @@ test('POST /api/login rejects inactive accounts', async () => {
     const res = await fetch(`${baseUrl}/api/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'inactive@mitsgwl.ac.in', password: 'InactivePass123' }),
+      body: JSON.stringify({ email: 'inactive@campusspace.local', password: 'InactivePass123' }),
     });
     assert.equal(res.status, 403);
     const body = await res.json();
@@ -153,7 +116,7 @@ test('POST /api/login rejects inactive accounts', async () => {
 test('POST /api/login handles malformed user records safely without crashing', async () => {
   const malformedUser = {
     id: 'malformed-user-id',
-    email: 'malformed@mitsgwl.ac.in',
+    email: 'malformed@campusspace.local',
     // Missing passwordHash
     role: 'student',
   };
@@ -166,7 +129,7 @@ test('POST /api/login handles malformed user records safely without crashing', a
     const res = await fetch(`${baseUrl}/api/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'malformed@mitsgwl.ac.in', password: 'AnyPassword' }),
+      body: JSON.stringify({ email: 'malformed@campusspace.local', password: 'AnyPassword' }),
     });
     assert.equal(res.status, 401);
   } finally {
@@ -179,6 +142,7 @@ test('POST /api/login handles malformed user records safely without crashing', a
 });
 
 test('Role-based access control protects admin and student endpoints', async () => {
+  // 1. Login as admin
   const adminLogin = await fetch(`${baseUrl}/api/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -186,10 +150,11 @@ test('Role-based access control protects admin and student endpoints', async () 
   });
   const adminCookie = adminLogin.headers.get('set-cookie');
 
+  // 2. Login as student
   const studentLogin = await fetch(`${baseUrl}/api/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: testStudentEmail, password: 'Student@123' }),
+    body: JSON.stringify({ email: 'student@campusspace.local', password: 'Student@123' }),
   });
   const studentCookie = studentLogin.headers.get('set-cookie');
 
