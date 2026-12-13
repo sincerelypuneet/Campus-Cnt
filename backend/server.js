@@ -148,9 +148,18 @@ app.use('/api', (req, res, next) => {
 });
 app.use(express.static(path.join(__dirname, '..', 'frontend'), {
   setHeaders(res, filePath) {
-    if (/\.html$/i.test(filePath)) {
-      res.setHeader('Cache-Control', 'no-cache');
-    } else if (/\.((js)|(css)|(jpg)|(jpeg)|(png)|(webp)|(svg)|(ico))$/i.test(filePath)) {
+    const requestUrl = res.req?.originalUrl || '';
+    if (/^\/sw\.js(?:\?|$)/.test(requestUrl)) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    } else if (/\.html$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    } else if (/\.(css|js)(?:\?|$)/i.test(requestUrl) && /\?[^\s]*v=/.test(requestUrl)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (/\.js$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+    } else if (/\.css$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+    } else if (/\.((jpg)|(jpeg)|(png)|(webp)|(svg)|(ico))$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     }
   },

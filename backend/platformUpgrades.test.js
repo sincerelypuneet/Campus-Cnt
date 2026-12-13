@@ -390,6 +390,47 @@ test('Frontend upgrade modules (timetable-grid.js, smart-ask.js, developer-card.
   }
 });
 
+test('QA audit: HTML metadata, skip links, script cache versions, and service worker headers', async () => {
+  const frontendDir = path.join(__dirname, '..', 'frontend');
+  const htmlFiles = (await fs.readdir(frontendDir)).filter((file) => file.endsWith('.html'));
+  for (const file of htmlFiles) {
+    const html = await fs.readFile(path.join(frontendDir, file), 'utf8');
+    assert.match(html, /<main(?:\s[^>]*)?>/i, `${file} should have a main landmark`);
+    assert.match(html, /class="skip-link"[^>]*href="#main-content"/i, `${file} should have a skip link`);
+  }
+
+  for (const file of ['admin.html', 'room.html']) {
+    const html = await fs.readFile(path.join(frontendDir, file), 'utf8');
+    assert.match(html, /<meta\s+name="description"\s+content="[^"]+"/i, `${file} should have a meta description`);
+  }
+
+  for (const file of htmlFiles) {
+    const html = await fs.readFile(path.join(frontendDir, file), 'utf8');
+    const scriptSources = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map((match) => match[1]);
+    for (const source of scriptSources) {
+      if (/\.js(?:$|\?)/i.test(source)) {
+        assert.match(source, /(?:^|[?&])v=[^&]+/i, `${file} should version script ${source}`);
+      }
+    }
+  }
+
+  const notFound = await fs.readFile(path.join(frontendDir, '404.html'), 'utf8');
+  const robotsTags = [...notFound.matchAll(/<meta\s+name="robots"\s+content="([^"]+)"/gi)].map((match) => match[1].toLowerCase());
+  assert.deepEqual(robotsTags, ['noindex, nofollow']);
+
+  const swResponse = await fetch(`${baseUrl}/sw.js`);
+  assert.equal(swResponse.status, 200);
+  assert.match(swResponse.headers.get('cache-control') || '', /no-cache.*must-revalidate/i);
+
+  const jsResponse = await fetch(`${baseUrl}/theme.js?v=4`);
+  assert.equal(jsResponse.status, 200);
+  assert.match(jsResponse.headers.get('cache-control') || '', /immutable/i);
+
+  const unversionedJsResponse = await fetch(`${baseUrl}/theme.js`);
+  assert.equal(unversionedJsResponse.status, 200);
+  assert.match(unversionedJsResponse.headers.get('cache-control') || '', /max-age=300.*must-revalidate/i);
+});
+
 test('icons.js defines SVG paths for every FontAwesome class used across frontend HTML pages', async () => {
   const iconsSrc = await fs.readFile(path.join(__dirname, '..', 'frontend', 'icons.js'), 'utf8');
   const htmlFiles = (await fs.readdir(path.join(__dirname, '..', 'frontend'))).filter((f) => f.endsWith('.html'));
@@ -448,7 +489,7 @@ test('Campus live status evaluates Asia/Kolkata time (21:03 Friday free) and dis
 
   const assetRes = await fetch(`${baseUrl}/student.js`);
   assert.equal(assetRes.status, 200);
-  assert.equal(assetRes.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+  assert.equal(assetRes.headers.get('cache-control'), 'public, max-age=300, must-revalidate');
 });
 
 test('Production security env validation, health timestamp, paginated students, events version, and cron no-show sweep', async () => {

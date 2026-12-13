@@ -1,17 +1,17 @@
 // frontend/sw.js — Lightweight PWA shell service worker
-const CACHE_NAME = 'campusspace-shell-v4';
+const CACHE_NAME = 'campusspace-shell-v6';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/styles.css?v=4',
   '/theme.css?v=4',
-  '/theme.js',
-  '/icons.js',
-  '/calendar-export.js',
-  '/live-events.js',
-  '/developer-card.js',
-  '/timetable-grid.js',
-  '/smart-ask.js',
+  '/theme.js?v=4',
+  '/icons.js?v=4',
+  '/calendar-export.js?v=4',
+  '/live-events.js?v=4',
+  '/developer-card.js?v=4',
+  '/timetable-grid.js?v=4',
+  '/smart-ask.js?v=4',
   '/kiosk.html',
   '/kiosk.js',
   '/puneet-linkedin-qr.jpg',

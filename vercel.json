@@ -1,5 +1,16 @@
 {
   "framework": "express",
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    }
+  ],
   "functions": {
     "index.js": {
       "includeFiles": "{frontend/**,backend/data/**,backend/**}"
