@@ -71,6 +71,7 @@ The application listens on `http://localhost:3000` by default. Environment varia
 - **Server Entry Point**: `backend/server.js` (ES Modules) serves the static frontend from `frontend/` and provides API endpoints under `/api`.
 - **Database Engine**: `backend/db.js` provides atomic, serial, queued read/write operations for JSON data files stored in `backend/data/`.
 - **Authentication**: JWT stored in an HTTP-only cookie (`token`) or provided via `Authorization: Bearer <token>` header, with role-based access control (`admin`, `student`, `teacher`).
+- **Google sign-in**: Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_OAUTH_REDIRECT_URI` in `.env` / deployment environment variables. Register the exact redirect URI in Google Cloud Console (for production: `https://<your-domain>/api/auth/google/callback`). Google sign-in matches the verified Google email to an existing CampusSpace account and keeps Student and Staff portals role-separated.
 
 ## Verify
 

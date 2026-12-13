@@ -4,6 +4,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import db from './db.js';
 import {
   findAvailableClassrooms,
@@ -82,6 +83,24 @@ app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'change_this_secret';
 const JWT_EXPIRES_IN = '2h';
+const GOOGLE_OAUTH_COOKIE_OPTIONS = {
+  httpOnly: true,
+  sameSite: 'lax',
+  secure: Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production',
+  path: '/api/auth/google',
+};
+
+function googleOAuthConfig() {
+  const clientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+  const clientSecret = String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
+  const redirectUri = String(process.env.GOOGLE_OAUTH_REDIRECT_URI || '').trim();
+  return clientId && clientSecret && redirectUri ? { clientId, clientSecret, redirectUri } : null;
+}
+
+function googleLoginUrl(portal, error) {
+  const page = portal === 'student' ? '/login-student.html' : '/login.html';
+  return `${page}?google_error=${encodeURIComponent(error)}`;
+}
 
 export function validateProductionSecurityEnv(env = process.env) {
   const jwtSecret = String(env.JWT_SECRET || '').trim();
@@ -488,6 +507,173 @@ app.post('/api/login', loginRateLimiter, async (req, res) => {
     summary: `${user.email} signed in (${user.role})`,
   });
   res.json({ message: 'Login successful', role: user.role, email: user.email });
+});
+
+app.get('/api/auth/google', (req, res) => {
+  const portal = req.query.portal === 'student' ? 'student' : req.query.portal === 'staff' ? 'staff' : null;
+  if (!portal) return res.status(400).json({ message: 'Choose a valid sign-in portal.' });
+
+  const config = googleOAuthConfig();
+  if (!config) return res.redirect(303, googleLoginUrl(portal, 'not_configured'));
+
+  const state = randomBytes(32).toString('hex');
+  const allowedNextPages = new Set([
+    'find-classroom.html',
+    'find-teacher.html',
+    'computer-labs.html',
+    'find-resource.html',
+  ]);
+  const next = portal === 'student' && allowedNextPages.has(String(req.query.next || ''))
+    ? String(req.query.next)
+    : '';
+  res.cookie('google_oauth_state', state, {
+    ...GOOGLE_OAUTH_COOKIE_OPTIONS,
+    maxAge: 10 * 60 * 1000,
+  });
+  res.cookie('google_oauth_portal', portal, {
+    ...GOOGLE_OAUTH_COOKIE_OPTIONS,
+    maxAge: 10 * 60 * 1000,
+  });
+  res.cookie('google_oauth_next', next, {
+    ...GOOGLE_OAUTH_COOKIE_OPTIONS,
+    maxAge: 10 * 60 * 1000,
+  });
+
+  const authorizationUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  authorizationUrl.search = new URLSearchParams({
+    client_id: config.clientId,
+    redirect_uri: config.redirectUri,
+    response_type: 'code',
+    scope: 'openid email profile',
+    state,
+  }).toString();
+  return res.redirect(302, authorizationUrl.toString());
+});
+
+app.get('/api/auth/google/callback', async (req, res) => {
+  const portal = req.cookies?.google_oauth_portal === 'student' ? 'student' : 'staff';
+  const clearOAuthCookies = () => {
+    for (const name of ['google_oauth_state', 'google_oauth_portal', 'google_oauth_next']) {
+      res.clearCookie(name, GOOGLE_OAUTH_COOKIE_OPTIONS);
+    }
+  };
+  const fail = (error) => {
+    clearOAuthCookies();
+    return res.redirect(303, googleLoginUrl(portal, error));
+  };
+
+  const config = googleOAuthConfig();
+  if (!config) return fail('not_configured');
+  if (typeof req.query.error === 'string') return fail('cancelled');
+
+  const expectedState = req.cookies?.google_oauth_state;
+  const actualState = typeof req.query.state === 'string' ? req.query.state : '';
+  if (
+    typeof expectedState !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(expectedState) ||
+    expectedState.length !== actualState.length ||
+    !timingSafeEqual(Buffer.from(expectedState), Buffer.from(actualState))
+  ) {
+    return fail('invalid_state');
+  }
+  if (typeof req.query.code !== 'string' || !req.query.code) return fail('provider_error');
+
+  try {
+    const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code: req.query.code,
+        client_id: config.clientId,
+        client_secret: config.clientSecret,
+        redirect_uri: config.redirectUri,
+        grant_type: 'authorization_code',
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!tokenResponse.ok) {
+      console.error(`[AUTH] Google OAuth token exchange failed (${tokenResponse.status}).`);
+      return fail('provider_error');
+    }
+    const tokens = await tokenResponse.json();
+    if (typeof tokens.access_token !== 'string' || !tokens.access_token) return fail('provider_error');
+
+    const profileResponse = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${tokens.access_token}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!profileResponse.ok) {
+      console.error(`[AUTH] Google user profile lookup failed (${profileResponse.status}).`);
+      return fail('provider_error');
+    }
+    const profile = await profileResponse.json();
+    if (
+      profile.email_verified !== true ||
+      typeof profile.email !== 'string' ||
+      !profile.email.trim()
+    ) {
+      return fail('unverified_email');
+    }
+
+    const cleanEmail = profile.email.trim().toLowerCase();
+    const users = await db.read('users.json');
+    if (!Array.isArray(users)) {
+      console.error('[AUTH] User database unavailable during Google sign-in.');
+      return fail('provider_error');
+    }
+    const user = users.find(
+      (candidate) =>
+        candidate &&
+        typeof candidate.email === 'string' &&
+        candidate.email.toLowerCase() === cleanEmail
+    );
+    if (!user) return fail('account_not_found');
+    if (user.active === false) return fail('account_deactivated');
+    if (portal === 'student' ? user.role !== 'student' : !['admin', 'teacher'].includes(user.role)) {
+      return fail('role_mismatch');
+    }
+    if (user.role === 'student') {
+      const students = await db.read('students.json');
+      const student = Array.isArray(students)
+        ? students.find(
+            (record) =>
+              record &&
+              (record.id === user.studentId ||
+                record.userId === user.id ||
+                (typeof record.email === 'string' && record.email.toLowerCase() === cleanEmail))
+          )
+        : null;
+      if (student?.active === false) return fail('account_deactivated');
+    }
+
+    await clearAccountLoginLock(cleanEmail);
+    const token = generateToken({
+      id: user.id,
+      role: user.role,
+      email: user.email,
+      tokenVersion: Number(user.tokenVersion || 0),
+    });
+    res.cookie('token', token, cookieOptions);
+    await recordAuditLog({
+      actorId: user.id,
+      actorEmail: user.email,
+      actorRole: user.role,
+      action: 'auth.login',
+      targetType: 'user',
+      targetId: user.id,
+      summary: `${user.email} signed in with Google (${user.role})`,
+    });
+
+    const next = portal === 'student' ? req.cookies?.google_oauth_next : '';
+    const target = portal === 'student'
+      ? (next ? `/${next}` : '/student.html')
+      : (user.role === 'admin' ? '/admin.html' : '/teacher.html');
+    clearOAuthCookies();
+    return res.redirect(303, target);
+  } catch (error) {
+    console.error('[AUTH] Google sign-in failed:', error);
+    return fail('provider_error');
+  }
 });
 
 /** Student Email + Password self-registration endpoint */

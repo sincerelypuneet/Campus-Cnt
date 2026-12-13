@@ -1,0 +1,20 @@
+[
+  {
+    "id": "rl:login:::1:/api/login",
+    "kind": "rate_limit",
+    "count": 11,
+    "resetAt": 1797141870482
+  },
+  {
+    "id": "acct:nonexistent@campusspace.local",
+    "kind": "account_lock",
+    "count": 1,
+    "resetAt": 1797141871700
+  },
+  {
+    "id": "acct:malformed@campusspace.local",
+    "kind": "account_lock",
+    "count": 1,
+    "resetAt": 1797141871834
+  }
+]

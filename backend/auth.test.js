@@ -43,6 +43,159 @@ test('POST /api/login succeeds with valid student credentials', async () => {
   assert.equal(body.email, 'student@campusspace.local');
 });
 
+test('Google OAuth start validates portal and reports missing provider configuration', async () => {
+  const saved = {
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    redirectUri: process.env.GOOGLE_OAUTH_REDIRECT_URI,
+  };
+  delete process.env.GOOGLE_CLIENT_ID;
+  delete process.env.GOOGLE_CLIENT_SECRET;
+  delete process.env.GOOGLE_OAUTH_REDIRECT_URI;
+
+  try {
+    const invalidPortal = await fetch(`${baseUrl}/api/auth/google?portal=unknown`);
+    assert.equal(invalidPortal.status, 400);
+
+    const start = await fetch(`${baseUrl}/api/auth/google?portal=student`, { redirect: 'manual' });
+    assert.equal(start.status, 303);
+    assert.equal(
+      start.headers.get('location'),
+      '/login-student.html?google_error=not_configured'
+    );
+  } finally {
+    if (saved.clientId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+    else process.env.GOOGLE_CLIENT_ID = saved.clientId;
+    if (saved.clientSecret === undefined) delete process.env.GOOGLE_CLIENT_SECRET;
+    else process.env.GOOGLE_CLIENT_SECRET = saved.clientSecret;
+    if (saved.redirectUri === undefined) delete process.env.GOOGLE_OAUTH_REDIRECT_URI;
+    else process.env.GOOGLE_OAUTH_REDIRECT_URI = saved.redirectUri;
+  }
+});
+
+test('Google OAuth validates state and signs in an existing user using verified Google email', async () => {
+  const saved = {
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    redirectUri: process.env.GOOGLE_OAUTH_REDIRECT_URI,
+  };
+  process.env.GOOGLE_CLIENT_ID = 'test-client-id';
+  process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
+  process.env.GOOGLE_OAUTH_REDIRECT_URI = `${baseUrl}/api/auth/google/callback`;
+  const originalFetch = globalThis.fetch;
+  let googleEmail = 'admin@campusspace.local';
+
+  try {
+    const start = await originalFetch(`${baseUrl}/api/auth/google?portal=staff`, { redirect: 'manual' });
+    assert.equal(start.status, 302);
+    const authorizationUrl = new URL(start.headers.get('location'));
+    assert.equal(authorizationUrl.origin, 'https://accounts.google.com');
+    assert.equal(authorizationUrl.searchParams.get('client_id'), 'test-client-id');
+    assert.equal(authorizationUrl.searchParams.get('scope'), 'openid email profile');
+
+    const setCookies = start.headers.get('set-cookie');
+    const state = /google_oauth_state=([^;,]+)/.exec(setCookies)?.[1];
+    assert.ok(state);
+    assert.equal(state.length, 64);
+    const cookie = [
+      `google_oauth_state=${state}`,
+      'google_oauth_portal=staff',
+      'google_oauth_next=',
+    ].join('; ');
+
+    const invalidState = await originalFetch(
+      `${baseUrl}/api/auth/google/callback?code=test-code&state=invalid`,
+      { headers: { Cookie: cookie }, redirect: 'manual' }
+    );
+    assert.equal(invalidState.status, 303);
+    assert.equal(invalidState.headers.get('location'), '/login.html?google_error=invalid_state');
+
+    globalThis.fetch = async (input, options) => {
+      const requestUrl = String(input);
+      if (requestUrl === 'https://oauth2.googleapis.com/token') {
+        return new Response(JSON.stringify({ access_token: 'test-access-token' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (requestUrl === 'https://openidconnect.googleapis.com/v1/userinfo') {
+        assert.equal(options.headers.Authorization, 'Bearer test-access-token');
+        return new Response(JSON.stringify({
+          email: googleEmail,
+          email_verified: true,
+        }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return originalFetch(input, options);
+    };
+
+    const callback = await originalFetch(
+      `${baseUrl}/api/auth/google/callback?code=test-code&state=${state}`,
+      { headers: { Cookie: cookie }, redirect: 'manual' }
+    );
+    assert.equal(callback.status, 303);
+    assert.equal(callback.headers.get('location'), '/admin.html');
+    assert.match(callback.headers.get('set-cookie'), /token=/);
+
+    googleEmail = 'student@campusspace.local';
+    const studentStart = await originalFetch(
+      `${baseUrl}/api/auth/google?portal=student&next=find-classroom.html`,
+      { redirect: 'manual' }
+    );
+    const studentState = /google_oauth_state=([^;,]+)/.exec(
+      studentStart.headers.get('set-cookie')
+    )?.[1];
+    const studentCookie = [
+      `google_oauth_state=${studentState}`,
+      'google_oauth_portal=student',
+      'google_oauth_next=find-classroom.html',
+    ].join('; ');
+    const studentCallback = await originalFetch(
+      `${baseUrl}/api/auth/google/callback?code=test-code&state=${studentState}`,
+      { headers: { Cookie: studentCookie }, redirect: 'manual' }
+    );
+    assert.equal(studentCallback.status, 303);
+    assert.equal(studentCallback.headers.get('location'), '/find-classroom.html');
+
+    googleEmail = 'admin@campusspace.local';
+    const mismatchStart = await originalFetch(
+      `${baseUrl}/api/auth/google?portal=student`,
+      { redirect: 'manual' }
+    );
+    const mismatchState = /google_oauth_state=([^;,]+)/.exec(
+      mismatchStart.headers.get('set-cookie')
+    )?.[1];
+    const mismatchCallback = await originalFetch(
+      `${baseUrl}/api/auth/google/callback?code=test-code&state=${mismatchState}`,
+      {
+        headers: {
+          Cookie: [
+            `google_oauth_state=${mismatchState}`,
+            'google_oauth_portal=student',
+            'google_oauth_next=',
+          ].join('; '),
+        },
+        redirect: 'manual',
+      }
+    );
+    assert.equal(mismatchCallback.status, 303);
+    assert.equal(
+      mismatchCallback.headers.get('location'),
+      '/login-student.html?google_error=role_mismatch'
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (saved.clientId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+    else process.env.GOOGLE_CLIENT_ID = saved.clientId;
+    if (saved.clientSecret === undefined) delete process.env.GOOGLE_CLIENT_SECRET;
+    else process.env.GOOGLE_CLIENT_SECRET = saved.clientSecret;
+    if (saved.redirectUri === undefined) delete process.env.GOOGLE_OAUTH_REDIRECT_URI;
+    else process.env.GOOGLE_OAUTH_REDIRECT_URI = saved.redirectUri;
+  }
+});
+
 test('POST /api/login rejects invalid password', async () => {
   const res = await fetch(`${baseUrl}/api/login`, {
     method: 'POST',

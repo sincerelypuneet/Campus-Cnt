@@ -52,6 +52,11 @@
         <button class="button button--primary button--wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
         <button class="button button--quiet button--wide" id="forgot-password-link" type="button">Forgot password? Reset via email</button>
       </form>
+      <div class="auth-divider"><span>or continue with</span></div>
+      <a class="google-sign-in" href="/api/auth/google?portal=student">
+        <span class="google-mark" aria-hidden="true">G</span>
+        Continue with Google
+      </a>
       <form id="register-form" class="login-form" novalidate hidden>
         <label for="register-name">Full name</label>
         <input id="register-name" name="fullName" type="text" maxlength="120" autocomplete="name" placeholder="e.g. Aarav Sharma" required />

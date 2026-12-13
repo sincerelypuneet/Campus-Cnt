@@ -149,6 +149,50 @@ input {
   opacity: 0.7;
 }
 
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0 12px;
+  color: #788196;
+  font-size: 15px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  height: 1px;
+  flex: 1;
+  background: #dfe4ed;
+  content: "";
+}
+
+.google-sign-in {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #dfe4ed;
+  border-radius: 14px;
+  color: #303846;
+  background: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.google-sign-in:hover {
+  border-color: #9aa4b2;
+  background: #f8f9fb;
+}
+
+.google-mark {
+  color: #4285f4;
+  font-size: 22px;
+  font-weight: 800;
+}
+
 .demo-link {
   display: flex;
   min-height: 56px;
