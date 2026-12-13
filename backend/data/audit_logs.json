@@ -10510,5 +10510,41 @@
     "summary": "admin@campusspace.local signed in (admin)",
     "meta": null,
     "createdAt": "2026-12-13T06:03:33.101Z"
+  },
+  {
+    "id": "a0434d9e-28c4-4170-acde-6abe8f0fc1e3",
+    "action": "auth.register",
+    "actorId": "9dc15e93-d10e-4dd9-936a-04d7282e6170",
+    "actorEmail": "new.pwd.student.1797142147943@college.edu",
+    "actorRole": "student",
+    "targetType": "user",
+    "targetId": "9dc15e93-d10e-4dd9-936a-04d7282e6170",
+    "summary": "new.pwd.student.1797142147943@college.edu registered a student account",
+    "meta": null,
+    "createdAt": "2026-12-13T06:09:08.338Z"
+  },
+  {
+    "id": "49e6b51e-6f5c-4b37-9fce-17869ca82740",
+    "action": "auth.login",
+    "actorId": "9dc15e93-d10e-4dd9-936a-04d7282e6170",
+    "actorEmail": "new.pwd.student.1797142147943@college.edu",
+    "actorRole": "student",
+    "targetType": "user",
+    "targetId": "9dc15e93-d10e-4dd9-936a-04d7282e6170",
+    "summary": "new.pwd.student.1797142147943@college.edu signed in (student)",
+    "meta": null,
+    "createdAt": "2026-12-13T06:09:08.775Z"
+  },
+  {
+    "id": "26533bea-68f0-405c-b24b-441879dd5549",
+    "action": "auth.register",
+    "actorId": "2d891c20-9bb0-4fe9-a11e-1cd8854596b3",
+    "actorEmail": "race.pwd.1797142149166@college.edu",
+    "actorRole": "student",
+    "targetType": "user",
+    "targetId": "2d891c20-9bb0-4fe9-a11e-1cd8854596b3",
+    "summary": "race.pwd.1797142149166@college.edu registered a student account",
+    "meta": null,
+    "createdAt": "2026-12-13T06:09:09.953Z"
   }
 ]

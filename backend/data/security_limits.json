@@ -1,20 +1,20 @@
 [
   {
+    "id": "rl:register:::1:/api/auth/register",
+    "kind": "rate_limit",
+    "count": 7,
+    "resetAt": 1797142207925
+  },
+  {
     "id": "rl:login:::1:/api/login",
     "kind": "rate_limit",
-    "count": 11,
-    "resetAt": 1797141870482
+    "count": 2,
+    "resetAt": 1797142208414
   },
   {
-    "id": "acct:nonexistent@campusspace.local",
+    "id": "acct:new.pwd.student.1797142147943@college.edu",
     "kind": "account_lock",
     "count": 1,
-    "resetAt": 1797141871700
-  },
-  {
-    "id": "acct:malformed@campusspace.local",
-    "kind": "account_lock",
-    "count": 1,
-    "resetAt": 1797141871834
+    "resetAt": 1797142209151
   }
 ]
