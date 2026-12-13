@@ -39,11 +39,6 @@ button { cursor: pointer; }
 .button--quiet { border-color: var(--line); color: #4e5669; background: #fff; }
 .button--wide { width: 100%; margin-top: 12px; }
 .button:disabled { cursor: wait; opacity: .65; }
-.auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 10px; color: var(--muted); font-size: 12px; }
-.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: var(--line); content: ""; }
-.google-sign-in { display: flex; min-height: 44px; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: #fff; font-size: 13px; font-weight: 700; text-decoration: none; transition: background .15s ease, border-color .15s ease; }
-.google-sign-in:hover { border-color: #9aa4b2; background: #f8f9fb; }
-.google-mark { color: #4285f4; font-size: 19px; font-weight: 800; }
 .form-message { min-height: 20px; margin: 10px 0 0; color: #b13d4a; font-size: 13px; }
 .back-link { color: var(--brand); font-size: 13px; font-weight: 650; text-decoration: none; }
 
