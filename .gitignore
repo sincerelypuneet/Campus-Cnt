@@ -7,3 +7,4 @@ npm-debug.log*
 backend/data/*.tmp
 backend/database/data/*.tmp
 .vercel
+frontend-dist/

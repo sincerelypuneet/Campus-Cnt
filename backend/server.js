@@ -1,6 +1,7 @@
 // backend/server.js (updated with admin dashboard APIs)
 
 import express from 'express';
+import fs from 'node:fs';
 import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -146,7 +147,10 @@ app.use('/api', (req, res, next) => {
   }
   return next();
 });
-app.use(express.static(path.join(__dirname, '..', 'frontend'), {
+const builtFrontendDir = path.join(__dirname, '..', 'frontend-dist');
+const frontendDir = fs.existsSync(builtFrontendDir) ? builtFrontendDir : path.join(__dirname, '..', 'frontend');
+
+app.use(express.static(frontendDir, {
   setHeaders(res, filePath) {
     const requestUrl = res.req?.originalUrl || '';
     if (/^\/sw\.js(?:\?|$)/.test(requestUrl)) {
@@ -2467,7 +2471,7 @@ app.use('/api', (req, res) => {
 });
 
 app.use((req, res) => {
-  res.status(404).sendFile(path.join(__dirname, '..', 'frontend', '404.html'));
+  res.status(404).sendFile(path.join(frontendDir, '404.html'));
 });
 
 export { app };

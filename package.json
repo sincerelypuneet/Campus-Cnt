@@ -8,6 +8,9 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js",
+    "build": "node scripts/build-frontend.mjs",
+    "build:frontend": "node scripts/build-frontend.mjs",
+    "pretest": "npm run build",
     "test": "node scripts/run-tests.mjs",
     "supabase:migrate": "node backend/migrate-to-supabase.js",
     "init-db": "node backend/init.js",

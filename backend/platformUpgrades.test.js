@@ -392,6 +392,7 @@ test('Frontend upgrade modules (timetable-grid.js, smart-ask.js, developer-card.
 
 test('QA audit: HTML metadata, skip links, script cache versions, and service worker headers', async () => {
   const frontendDir = path.join(__dirname, '..', 'frontend');
+  const builtFrontendDir = path.join(__dirname, '..', 'frontend-dist');
   const htmlFiles = (await fs.readdir(frontendDir)).filter((file) => file.endsWith('.html'));
   for (const file of htmlFiles) {
     const html = await fs.readFile(path.join(frontendDir, file), 'utf8');
@@ -429,6 +430,19 @@ test('QA audit: HTML metadata, skip links, script cache versions, and service wo
   const unversionedJsResponse = await fetch(`${baseUrl}/theme.js`);
   assert.equal(unversionedJsResponse.status, 200);
   assert.match(unversionedJsResponse.headers.get('cache-control') || '', /max-age=300.*must-revalidate/i);
+
+  const manifest = JSON.parse(await fs.readFile(path.join(builtFrontendDir, 'asset-manifest.json'), 'utf8'));
+  assert.ok(manifest.buildHash);
+  assert.ok(manifest.assets['theme.js']);
+
+  for (const file of htmlFiles) {
+    const builtHtml = await fs.readFile(path.join(builtFrontendDir, file), 'utf8');
+    const builtAssetRefs = [...builtHtml.matchAll(/(?:href|src)="([^"]+\.(?:css|js)(?:\?[^"]*)?)"/gi)].map((match) => match[1]);
+    assert.ok(builtAssetRefs.length > 0, `${file} should contain built CSS or JS references`);
+    for (const reference of builtAssetRefs) {
+      assert.match(reference, /\?v=[a-f0-9]{12}$/i, `${file} should use a content hash for ${reference}`);
+    }
+  }
 });
 
 test('icons.js defines SVG paths for every FontAwesome class used across frontend HTML pages', async () => {
