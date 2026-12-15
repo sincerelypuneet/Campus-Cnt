@@ -95,6 +95,7 @@ export function validateProductionSecurityEnv(env = process.env) {
     Boolean(env.NODE_TEST_CONTEXT) || process.execArgv.includes('--test');
   const requireStrict =
     env.REQUIRE_STRONG_JWT_SECRET === 'true' ||
+    Boolean(env.VERCEL) ||
     (env.NODE_ENV === 'production' && !env.VERCEL && !isNodeTestRunner);
 
   if (isWeak && requireStrict && env.ALLOW_WEAK_JWT_SECRET !== 'true') {

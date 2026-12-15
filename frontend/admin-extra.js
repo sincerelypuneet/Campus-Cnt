@@ -737,9 +737,9 @@
               <div class="storage-warning-banner" role="alert">
                 <div>
                   <strong>⚠ Ephemeral Storage Active (${escapeHtml(st.label || st.mode)})</strong>
-                  <div>Bookings and edits made on serverless /tmp will reset on cold starts unless <code>SUPABASE_URL</code> &amp; <code>SUPABASE_SERVICE_ROLE_KEY</code> are configured.</div>
+                  <div>Bookings and edits in serverless <code>/tmp</code> can reset on cold starts. Configure <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel, then redeploy.</div>
                 </div>
-                <button type="button" class="action-btn" data-jump-settings-btn>Open Storage Settings</button>
+                <button type="button" class="action-btn" data-jump-settings-btn>View Setup Diagnostics</button>
               </div>`);
           }
           if (res.diagnostics.usingDefaultJwtSecret && isRemoteHost) {
@@ -747,7 +747,7 @@
               <div class="storage-warning-banner" role="alert">
                 <div>
                   <strong>⚠ Default JWT Secret Active</strong>
-                  <div>Set a strong 32+ character <code>JWT_SECRET</code> in your deployment environment variables to protect admin &amp; student sessions.</div>
+                  <div>Set a strong 32+ character <code>JWT_SECRET</code> in Vercel Production variables, then redeploy to protect admin and student sessions.</div>
                 </div>
                 <button type="button" class="action-btn" data-jump-settings-btn>View Diagnostics</button>
               </div>`);
