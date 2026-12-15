@@ -457,6 +457,26 @@
         emptyText: 'No hourly demand data available.',
       });
 
+      const heatmapEl = document.getElementById('reports-heatmap');
+      if (heatmapEl) {
+        const rows = report.buildingHourlyHeatmap || [];
+        if (rows.length) {
+          const hours = rows[0].hours || [];
+          const maxCount = Math.max(1, ...rows.flatMap((r) => (r.hours || []).map((h) => h.count || 0)));
+          const level = (c) => (c === 0 ? 0 : c / maxCount <= 0.25 ? 1 : c / maxCount <= 0.5 ? 2 : c / maxCount <= 0.75 ? 3 : 4);
+          heatmapEl.innerHTML = `<table class="heatmap"><thead><tr><th>Building</th>${hours.map((h) => `<th>${escapeHtml(h.label || h.hour)}</th>`).join('')}<th>Peak</th></tr></thead><tbody>${rows.map((r) => `<tr><th>${escapeHtml(r.building)}</th>${(r.hours || []).map((h) => `<td data-level="${level(h.count || 0)}" title="${escapeHtml(r.building)} ${escapeHtml(h.hour)}: ${escapeHtml(h.count || 0)} activity">${escapeHtml(h.count || 0)}</td>`).join('')}<td>${escapeHtml(r.peakHour || '—')} (${escapeHtml(r.peakCount || 0)})</td></tr>`).join('')}</tbody></table>`;
+        } else {
+          heatmapEl.innerHTML = '<p class="admin-lab-muted">No building activity recorded yet.</p>';
+        }
+      }
+      const bottlenecksEl = document.getElementById('reports-bottlenecks');
+      if (bottlenecksEl) {
+        const list = report.bottlenecks || [];
+        bottlenecksEl.innerHTML = list.length
+          ? `<p style="margin-top:10px;"><strong>Top bottlenecks:</strong> ${list.slice(0, 3).map((b) => `${escapeHtml(b.building)} peaks ${escapeHtml(b.peakHour)} (${escapeHtml(b.peakCount)} activities)`).join(' · ')}</p>`
+          : '';
+      }
+
       if (reportsBreakdownChart) {
         const items = report.bookingStatusBreakdown || [];
         const totalItems = Math.max(1, items.reduce((sum, i) => sum + Number(i.count || 0), 0));
@@ -530,6 +550,19 @@
     }
 
     if (refreshReportsBtn) refreshReportsBtn.addEventListener('click', loadReports);
+    document.getElementById('export-heatmap-csv')?.addEventListener('click', () => {
+      if (!lastReportData) return;
+      const heatmap = lastReportData.buildingHourlyHeatmap || [];
+      const hours = heatmap[0]?.hours || [];
+      const rows = [
+        ['Building', ...hours.map((h) => h.hour), 'Peak Hour', 'Peak Count'],
+        ...heatmap.map((r) => [r.building, ...(r.hours || []).map((h) => h.count), r.peakHour, r.peakCount]),
+        [],
+        ['Underused Classroom', 'Building', 'Total Bookings'],
+        ...(lastReportData.underusedClassrooms || []).map((c) => [c.name, c.building, c.totalBookings]),
+      ];
+      downloadCsvRows(rows, 'campusspace-building-heatmap.csv');
+    });
     if (printReportsBtn) printReportsBtn.addEventListener('click', () => window.print());
     if (exportReportsBtn) {
       exportReportsBtn.addEventListener('click', () => {
@@ -1223,6 +1256,32 @@
         await loadOperationsData();
       } catch (err) {
         setMessage(opsStatusEl, err.message || 'Could not add blackout.', true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    const buildingModeForm = document.getElementById('admin-building-mode-form');
+    buildingModeForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = buildingModeForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const result = await fetchJSON('/api/admin/building-modes', {
+          method: 'POST',
+          body: JSON.stringify({
+            building: buildingModeForm.elements.building.value.trim(),
+            mode: buildingModeForm.elements.mode.value,
+            startDate: buildingModeForm.elements.startDate.value,
+            endDate: buildingModeForm.elements.endDate.value,
+            title: buildingModeForm.elements.title.value.trim(),
+          }),
+        });
+        setMessage(opsStatusEl, `Building mode enabled for ${result.blackout?.building || ''}. Notified ${result.notifiedCount || 0} affected booking(s); notice is live on the kiosk board.`);
+        buildingModeForm.reset();
+        await loadOperationsData();
+      } catch (err) {
+        setMessage(opsStatusEl, err.message || 'Could not enable building mode.', true);
       } finally {
         submit.disabled = false;
       }

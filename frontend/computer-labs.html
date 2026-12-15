@@ -24,8 +24,11 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="computer-labs.css" />
   <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="shared-nav.css" />
   <script src="theme.js?v=4" defer></script>
   <script src="calendar-export.js?v=4" defer></script>
+  <script src="shared-nav.js?v=4" defer></script>
+  <script src="live-events.js?v=4" defer></script>
   <script src="computer-labs.js?v=4" defer></script>
 </head>
 <body>
@@ -87,6 +90,15 @@
         <label class="form-wide">Purpose<textarea class="input" name="purpose" maxlength="500" rows="3" required></textarea></label>
         <div class="form-wide"><button class="button button--primary" type="submit">Submit booking request</button></div>
       </form>
+    </section>
+
+    <section class="panel" id="my-waitlist-panel" aria-labelledby="waitlist-heading">
+      <div class="section-title-row">
+        <div><h2 id="waitlist-heading">My waitlist</h2><p class="muted">Join the waitlist when a lab is full — we'll push-alert the first student in queue the moment a slot cancels or times out (10-min priority hold).</p></div>
+        <button type="button" class="button button--quiet" id="enable-push-alerts">🔔 Enable push alerts</button>
+      </div>
+      <div class="request-list" id="waitlist-list"></div>
+      <div id="calendar-subscription-panel"></div>
     </section>
 
     <section class="panel requests-panel" id="my-requests" aria-labelledby="requests-heading">

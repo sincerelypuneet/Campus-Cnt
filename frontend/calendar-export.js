@@ -150,11 +150,44 @@
     return downloadIcs(filename, content);
   }
 
+  async function fetchSubscriptionInfo() {
+    const res = await fetch('/api/student/calendar-feed', { credentials: 'same-origin' });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.message || 'Could not load calendar subscription.');
+    return body;
+  }
+
+  async function renderSubscriptionPanel(container) {
+    if (!container) return null;
+    try {
+      const info = await fetchSubscriptionInfo();
+      const url = info.feedUrl || info.feedPath || '';
+      container.innerHTML = `<div style="margin-top:14px;padding:12px;border:1px solid #e7ebf2;border-radius:10px;">
+        <strong>Live calendar subscription</strong>
+        <p style="margin:6px 0;color:#697286;font-size:12px;">Subscribe once in Google/Apple Calendar — bookings, lab approvals and timetable overrides sync automatically.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="text" readonly value="${String(url).replace(/"/g, '&quot;')}" style="flex:1;min-width:220px;padding:8px;border:1px solid #dfe4ed;border-radius:8px;font-size:12px;" aria-label="Calendar subscription URL" />
+          <button type="button" class="button button--quiet" data-cal-copy>Copy link</button>
+          <a class="button button--quiet" href="${String(url).replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open feed</a>
+        </div>
+      </div>`;
+      container.querySelector('[data-cal-copy]')?.addEventListener('click', async (event) => {
+        try { await navigator.clipboard.writeText(url); event.target.textContent = '✓ Copied'; } catch (_) { event.target.textContent = 'Copy failed'; }
+      });
+      return info;
+    } catch (_) {
+      container.innerHTML = '';
+      return null;
+    }
+  }
+
   window.CampusCalendar = {
     buildEventIcs,
     buildWeeklyTimetableIcs,
     downloadIcs,
     downloadEvent,
     downloadWeeklyTimetable,
+    fetchSubscriptionInfo,
+    renderSubscriptionPanel,
   };
 })();

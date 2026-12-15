@@ -1,5 +1,6 @@
 // backend/routes/upgradeRoutes.js — Recurring bookings, Kiosk wallboard, Public stats, Smart Ask, Developer Feedback Inbox & Backup/Restore
 
+import crypto from 'node:crypto';
 import express from 'express';
 import db from '../db.js';
 import { computeFloorStatusSnapshot } from '../services/floorStatusService.js';
@@ -11,7 +12,7 @@ import {
 } from '../services/recurringBookings.js';
 import { executeSmartAsk } from '../services/smartAsk.js';
 import { createMailTransporter, getSmtpConfig, isValidEmail } from '../services/emailOtpAuth.js';
-import { getCampusSettings, pushNotification } from '../services/policyAndNotifications.js';
+import { getCampusSettings, listActiveBuildingModes, pushNotification } from '../services/policyAndNotifications.js';
 import { recordAuditLog } from '../services/auditService.js';
 import { publishCampusEvent } from '../services/eventBus.js';
 import { resolveActor } from '../services/smartCampusOps.js';
@@ -47,6 +48,85 @@ const BACKUP_COLLECTIONS = [
 
 function sanitizeText(value, maxLen = 200) {
   return typeof value === 'string' ? value.trim().slice(0, maxLen) : '';
+}
+
+function calendarFeedSecret() {
+  return String(process.env.CALENDAR_FEED_SECRET || process.env.JWT_SECRET || 'change_this_secret');
+}
+
+export function createCalendarFeedToken(userId) {
+  const cleanId = String(userId || '').trim();
+  if (!cleanId) return '';
+  const signature = crypto.createHmac('sha256', calendarFeedSecret()).update(`calendar-feed:${cleanId}`).digest('hex').slice(0, 32);
+  return `${Buffer.from(cleanId, 'utf8').toString('base64url')}.${signature}`;
+}
+
+export function verifyCalendarFeedToken(token) {
+  const clean = String(token || '').trim();
+  const dot = clean.indexOf('.');
+  if (dot <= 0) return null;
+  let userId = '';
+  try { userId = Buffer.from(clean.slice(0, dot), 'base64url').toString('utf8'); } catch { return null; }
+  if (!userId) return null;
+  const expected = createCalendarFeedToken(userId);
+  const a = Buffer.from(clean);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  return userId;
+}
+
+function escapeIcs(value) {
+  return String(value ?? '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+}
+
+function icsStamp(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`;
+}
+
+function icsLocal(dateKey, timeStr) {
+  const cleanDate = String(dateKey || '').replace(/-/g, '');
+  const match = /^(\d{1,2}):(\d{2})/.exec(String(timeStr || '').trim());
+  if (!/^\d{8}$/.test(cleanDate) || !match) return null;
+  return `${cleanDate}T${String(match[1]).padStart(2, '0')}${match[2]}00`;
+}
+
+export function buildUserCalendarIcs({ userId, studentId = '', reservations = [], labBookings = [], appointments = [], overrides = [], stamp = icsStamp() }) {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CampusSpace MITS Gwalior//Live Calendar Feed//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:CampusSpace Bookings'];
+  const addEvent = (uid, title, location, description, date, startTime, endTime) => {
+    const ds = icsLocal(date, startTime);
+    const de = icsLocal(date, endTime);
+    if (!ds || !de) return;
+    lines.push('BEGIN:VEVENT', `UID:${escapeIcs(uid)}`, `DTSTAMP:${stamp}`, `DTSTART:${ds}`, `DTEND:${de}`, `SUMMARY:${escapeIcs(title)}`);
+    if (location) lines.push(`LOCATION:${escapeIcs(location)}`);
+    if (description) lines.push(`DESCRIPTION:${escapeIcs(description)}`);
+    lines.push('END:VEVENT');
+  };
+  (reservations || []).forEach((r) => {
+    if (!r || r.active === false) return;
+    if (!(r.studentId === userId || r.studentId === studentId || r.userId === userId || (!userId && !studentId))) return;
+    if (['cancelled', 'rejected', 'released'].includes(String(r.status || '').toLowerCase())) return;
+    addEvent(`${r.id}@campusspace`, `Classroom: ${r.roomName || r.roomNumber || 'Classroom'}`, [r.building, r.roomName || r.roomNumber].filter(Boolean).join(' · '), 'CampusSpace classroom reservation', r.date, r.startTime, r.endTime);
+  });
+  (labBookings || []).forEach((b) => {
+    if (!b || b.active === false) return;
+    if (!(b.userId === userId || b.studentId === studentId || (!userId && !studentId))) return;
+    if (['cancelled', 'rejected', 'released'].includes(String(b.status || '').toLowerCase())) return;
+    addEvent(`${b.id}@campusspace`, `Lab (${b.category || 'LPC'}): ${b.labName || 'Computer Lab'}`, [b.labName, b.computerName].filter(Boolean).join(' · '), b.purpose || 'CampusSpace lab booking', b.date, b.startTime, b.endTime);
+  });
+  (appointments || []).forEach((a) => {
+    if (!a || a.active === false) return;
+    if (!(a.studentId === userId || a.studentId === studentId || a.userId === userId || a.teacherId === userId || (!userId && !studentId))) return;
+    if (['cancelled', 'rejected'].includes(String(a.status || '').toLowerCase())) return;
+    addEvent(`${a.id}@campusspace`, `Office Hour: ${a.teacherName || 'Faculty'}`, a.classroomNumber || a.building || '', a.purpose || 'CampusSpace appointment', a.date, a.startTime, a.endTime);
+  });
+  (overrides || []).forEach((o) => {
+    if (!o || o.active === false) return;
+    if (o.mode === 'cancel_class') return;
+    addEvent(`override-${o.id}@campusspace`, `${o.mode === 'exam' ? 'Exam Hold' : 'Timetable Change'}: ${o.title}`, [o.building, o.classroomNumber].filter(Boolean).join(' · '), o.note || 'Timetable override', o.startDate, o.startTime, o.endTime);
+  });
+  lines.push('END:VCALENDAR', '');
+  return lines.join('\r\n');
 }
 
 export function createUpgradeRouter({
@@ -89,7 +169,7 @@ export function createUpgradeRouter({
 
   // ---------- 2. Public Corridor Kiosk Wallboard Feed (no PII) ----------
   router.get('/public/kiosk', publicApiLimiter, handleAsync(async (req, res) => {
-    const [snapshot, announcements, settings] = await Promise.all([
+    const [snapshot, announcements, settings, blackouts] = await Promise.all([
       computeFloorStatusSnapshot({
         date: req.query.date,
         startTime: req.query.startTime,
@@ -101,6 +181,7 @@ export function createUpgradeRouter({
       }),
       db.read('announcements.json'),
       getCampusSettings(),
+      db.read('blackouts.json'),
     ]);
 
     if (snapshot.errorStatus) {
@@ -123,9 +204,62 @@ export function createUpgradeRouter({
       campusName: settings.campusName || 'MITS Gwalior CampusSpace',
       operatingHours: settings.operatingHours || { startTime: '08:00', endTime: '20:00' },
       ...snapshot,
+      buildingModes: listActiveBuildingModes(localDateKey(new Date()), blackouts || []),
       announcements: publicAnnouncements,
       generatedAt: new Date().toISOString(),
     });
+  }));
+
+  // ---------- 2b. Live Calendar Subscription Feed (.ics) ----------
+  async function loadFeedCollections() {
+    const [reservations, labBookings, appointments, overrides, students] = await Promise.all([
+      db.read('classroom_reservations.json'),
+      db.read('lab_bookings.json'),
+      db.read('appointments.json'),
+      db.read('timetable_overrides.json'),
+      db.read('students.json'),
+    ]);
+    return { reservations: reservations || [], labBookings: labBookings || [], appointments: appointments || [], overrides: overrides || [], students: students || [] };
+  }
+
+  function studentIdForUser(userId, students) {
+    const record = (students || []).find((s) => s && (s.userId === userId || s.id === userId));
+    return record?.studentId || record?.id || '';
+  }
+
+  router.get('/student/calendar-feed', authenticate, handleAsync(async (req, res) => {
+    const token = createCalendarFeedToken(req.user.id);
+    const relativePath = `/api/calendar/feed.ics?token=${encodeURIComponent(token)}`;
+    const proto = req.get('x-forwarded-proto') || req.protocol || 'https';
+    const host = req.get('host') || '';
+    res.json({
+      feedPath: relativePath,
+      feedUrl: host ? `${proto}://${host}${relativePath}` : relativePath,
+      subscriptionUrl: host ? `webcal://${host}${relativePath}` : relativePath,
+      token,
+      instructions: 'Add this URL as a calendar subscription in Google Calendar (Other calendars → From URL) or Apple Calendar to sync bookings, approved lab slots and timetable overrides automatically.',
+    });
+  }));
+
+  router.get('/calendar/feed.ics', publicApiLimiter, handleAsync(async (req, res) => {
+    const userId = verifyCalendarFeedToken(req.query.token || '');
+    if (!userId) return res.status(401).json({ message: 'Invalid or expired calendar subscription token.' });
+    const { reservations, labBookings, appointments, overrides, students } = await loadFeedCollections();
+    const studentId = studentIdForUser(userId, students);
+    const today = localDateKey(new Date());
+    const upcoming = (rows) => (rows || []).filter((r) => r && (!r.date || r.date >= today));
+    const ics = buildUserCalendarIcs({
+      userId,
+      studentId,
+      reservations: upcoming(reservations),
+      labBookings: upcoming(labBookings),
+      appointments: upcoming(appointments),
+      overrides: (overrides || []).filter((o) => o && (!o.endDate || o.endDate >= today)),
+    });
+    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+    res.setHeader('Content-Disposition', 'inline; filename="campusspace-live.ics"');
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.send(ics);
   }));
 
   // ---------- 3. Natural-Language Smart Ask Advisor ----------

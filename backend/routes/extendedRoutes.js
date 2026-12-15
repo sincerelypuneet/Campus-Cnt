@@ -28,6 +28,7 @@ import { computeFloorStatusSnapshot } from '../services/floorStatusService.js';
 import {
   createRoomQrToken,
   expandApprovedEventsToReservations,
+  noShowDeadlineMs,
   notifyWaitlistForFreedSlot,
   resolveActor,
 } from '../services/smartCampusOps.js';
@@ -825,6 +826,33 @@ export function createExtendedRouter({
     const rejectedHpcRequests = activeLabBookings.filter((b) => b.category === 'HPC' && String(b.status || '').toLowerCase() === 'rejected').length;
     const pendingAppointments = activeAppointments.filter((a) => String(a.status || '').toLowerCase() === 'pending').length;
 
+    const heatmapHours = [];
+    for (let hour = 8; hour <= 19; hour += 1) heatmapHours.push(hour);
+    const attributed = [];
+    activeTimetable.forEach((e) => attributed.push({ building: e.building || roomBuildingById.get(e.classroomId) || 'Campus', startTime: e.startTime, endTime: e.endTime, kind: 'class' }));
+    activeReservations.forEach((r) => attributed.push({ building: roomBuildingById.get(r.classroomId) || 'Campus', startTime: r.startTime, endTime: r.endTime, kind: 'reservation' }));
+    activeLabBookings.forEach((b) => attributed.push({ building: labBuildingById.get(b.labId) || 'Campus', startTime: b.startTime, endTime: b.endTime, kind: 'lab' }));
+    const buildingHourlyHeatmap = [...buildingMap.values()].map((bucket) => {
+      const hours = heatmapHours.map((hour) => {
+        const bs = hour * 60;
+        const be = (hour + 1) * 60;
+        const count = attributed.filter((item) =>
+          String(item.building || 'Campus').toLowerCase() === bucket.building.toLowerCase() &&
+          intervalsOverlap(bs, be, minuteOfDay(item.startTime) ?? -1, minuteOfDay(item.endTime) ?? -1)
+        ).length;
+        return { hour: `${String(hour).padStart(2, '0')}:00`, label: hourlyDemand.find((h) => h.hour === `${String(hour).padStart(2, '0')}:00`)?.label || `${hour}:00`, count };
+      });
+      const peak = hours.reduce((best, cur) => (cur.count > (best?.count ?? -1) ? cur : best), null);
+      return { building: bucket.building, totalActivity: bucket.totalActivity, hours, peakHour: peak ? peak.hour : null, peakCount: peak ? peak.count : 0 };
+    }).sort((a, b) => b.peakCount - a.peakCount || a.building.localeCompare(b.building));
+    const bottlenecks = buildingHourlyHeatmap
+      .filter((row) => row.peakCount > 0)
+      .map((row) => ({ building: row.building, peakHour: row.peakHour, peakCount: row.peakCount, totalActivity: row.totalActivity }))
+      .sort((a, b) => b.peakCount - a.peakCount);
+    const underusedClassrooms = [...classroomUtilization]
+      .sort((a, b) => a.totalBookings - b.totalBookings || a.name.localeCompare(b.name))
+      .slice(0, 10);
+
     res.json({
       generatedAt: now.toISOString(),
       totals: {
@@ -856,6 +884,9 @@ export function createExtendedRouter({
       labUtilization,
       buildingUtilization,
       hourlyDemand,
+      buildingHourlyHeatmap,
+      bottlenecks,
+      underusedClassrooms,
     });
   }));
 
@@ -1540,6 +1571,24 @@ export function createExtendedRouter({
     const pauseClasses = Boolean(activeBlackout?.pauseRegularClasses);
     const timetable = applyTimetableOverridesForDate(rawTimetable, timetableOverrides, today);
     const requirePhysicalQrToken = Boolean(settings?.reservations?.requirePhysicalQrToken);
+    const noShowGraceMinutes = Math.max(1, Math.min(120, Number(settings?.reservations?.noShowGraceMinutes ?? 15) || 15));
+    const serializeMyBooking = (b, kind) => {
+      const deadlineMs = noShowDeadlineMs(b, noShowGraceMinutes);
+      return {
+        id: b.id,
+        kind,
+        date: b.date,
+        startTime: b.startTime,
+        endTime: b.endTime,
+        computerName: b.computerName || '',
+        checkedInAt: b.checkedInAt || null,
+        extensionCount: Number(b.extensionCount || 0),
+        noShowExpiresAt: deadlineMs ? new Date(deadlineMs).toISOString() : null,
+        expiresInSeconds: deadlineMs ? Math.max(0, Math.round((deadlineMs - now.getTime()) / 1000)) : null,
+        canExtend: Number(b.extensionCount || 0) < 2,
+        canReleaseEarly: true,
+      };
+    };
     const canSeeQrToken = Boolean(viewer && ['admin', 'teacher'].includes(viewer.role));
 
     const classroom = (classrooms || []).find((c) => c && c.id === id && c.active !== false);
@@ -1591,7 +1640,16 @@ export function createExtendedRouter({
               String(r.status || '').toLowerCase() === 'confirmed' && !r.checkedInAt &&
               (viewer.role === 'admin' || viewer.role === 'teacher' || r.studentId === viewer.id)
             )
-            .map((r) => ({ id: r.id, kind: 'classroom', startTime: r.startTime, endTime: r.endTime }))
+            .map((r) => serializeMyBooking(r, 'classroom'))
+        : [];
+      const myActiveBookings = viewer
+        ? (reservations || [])
+            .filter((r) =>
+              r && r.active !== false && r.classroomId === id && r.date === today &&
+              String(r.status || '').toLowerCase() === 'confirmed' && r.checkedInAt &&
+              (viewer.role === 'admin' || viewer.role === 'teacher' || r.studentId === viewer.id)
+            )
+            .map((r) => serializeMyBooking(r, 'classroom'))
         : [];
 
       let currentStatus = 'free';
@@ -1617,6 +1675,8 @@ export function createExtendedRouter({
         requirePhysicalQrToken,
         ...(canSeeQrToken ? { qrToken: createRoomQrToken('classroom', classroom.id) } : {}),
         myEligibleBookings,
+        myActiveBookings,
+        noShowGraceMinutes,
         resource: {
           id: classroom.id,
           name: classroom.name || classroom.roomNumber || 'Classroom',
@@ -1656,7 +1716,16 @@ export function createExtendedRouter({
               ['confirmed', 'approved'].includes(String(b.status || '').toLowerCase()) && !b.checkedInAt &&
               (viewer.role === 'admin' || viewer.role === 'teacher' || b.userId === viewer.id || b.studentId === viewer.id)
             )
-            .map((b) => ({ id: b.id, kind: 'lab', startTime: b.startTime, endTime: b.endTime, computerName: b.computerName || '' }))
+            .map((b) => serializeMyBooking(b, 'lab'))
+        : [];
+      const myActiveBookings = viewer
+        ? (labBookings || [])
+            .filter((b) =>
+              b && b.active !== false && b.labId === id && b.date === today &&
+              ['confirmed', 'approved'].includes(String(b.status || '').toLowerCase()) && b.checkedInAt &&
+              (viewer.role === 'admin' || viewer.role === 'teacher' || b.userId === viewer.id || b.studentId === viewer.id)
+            )
+            .map((b) => serializeMyBooking(b, 'lab'))
         : [];
 
       const labMaint = (maintenance || []).filter((m) => {
@@ -1684,6 +1753,8 @@ export function createExtendedRouter({
         requirePhysicalQrToken,
         ...(canSeeQrToken ? { qrToken: createRoomQrToken('lab', lab.id) } : {}),
         myEligibleBookings,
+        myActiveBookings,
+        noShowGraceMinutes,
         resource: {
           id: lab.id,
           name: lab.name || 'Computer Laboratory',

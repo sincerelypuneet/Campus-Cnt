@@ -111,19 +111,45 @@ export async function saveCampusSettings(patch) {
   return validation;
 }
 
-export function findActiveBlackoutForDate(dateKey, blackouts = [], { requireBookingBlock = false, requireClassPause = false } = {}) {
+export function findActiveBlackoutForDate(dateKey, blackouts = [], { requireBookingBlock = false, requireClassPause = false, building = '', includeScoped = false } = {}) {
   if (!isValidDateKey(dateKey)) return null;
+  const wantedBuilding = String(building || '').trim().toLowerCase();
   return (Array.isArray(blackouts) ? blackouts : []).find((b) => {
     if (!b || b.active === false) return false;
     if (!b.startDate || !b.endDate) return false;
     if (dateKey < b.startDate || dateKey > b.endDate) return false;
     if (requireBookingBlock && b.blockStudentBookings === false) return false;
     if (requireClassPause && !b.pauseRegularClasses) return false;
+    const scopedBuilding = String(b.building || '').trim().toLowerCase();
+    if (scopedBuilding) {
+      if (wantedBuilding) {
+        if (scopedBuilding !== wantedBuilding) return false;
+      } else if (!includeScoped) {
+        return false;
+      }
+    }
     return true;
   }) || null;
 }
 
-export async function checkStudentBookingPolicy({ resourceKind, date, startTime, endTime, userId, studentId, todayKey }) {
+export function listActiveBuildingModes(dateKey, blackouts = []) {
+  if (!isValidDateKey(dateKey)) return [];
+  return (Array.isArray(blackouts) ? blackouts : [])
+    .filter((b) => b && b.active !== false && b.building && b.startDate && b.endDate && dateKey >= b.startDate && dateKey <= b.endDate)
+    .map((b) => ({
+      id: b.id,
+      building: b.building,
+      mode: b.mode || b.kind || 'exam',
+      kind: b.kind || b.mode || 'exam',
+      title: b.title || '',
+      startDate: b.startDate,
+      endDate: b.endDate,
+      blockStudentBookings: b.blockStudentBookings !== false,
+      pauseRegularClasses: Boolean(b.pauseRegularClasses),
+    }));
+}
+
+export async function checkStudentBookingPolicy({ resourceKind, date, startTime, endTime, userId, studentId, todayKey, building = '' }) {
   const [settings, blackouts] = await Promise.all([
     getCampusSettings(),
     db.read('blackouts.json'),
@@ -135,7 +161,7 @@ export async function checkStudentBookingPolicy({ resourceKind, date, startTime,
     return { allowed: false, status: 403, message: 'Student computer lab bookings are currently disabled by administration.' };
   }
 
-  const activeBlackout = findActiveBlackoutForDate(date, blackouts, { requireBookingBlock: true });
+  const activeBlackout = findActiveBlackoutForDate(date, blackouts, { requireBookingBlock: true, building });
   if (activeBlackout) {
     return {
       allowed: false,

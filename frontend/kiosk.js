@@ -85,9 +85,11 @@
     }
 
     if (blackoutBannerEl) {
-      if (data.blackout) {
+      const modes = Array.isArray(data.buildingModes) ? data.buildingModes : [];
+      const modeText = modes.map((m) => `${m.mode === 'fest' ? '🎉 Fest Mode' : '📝 Exam Mode'} — ${m.building}: ${m.title}`).join(' · ');
+      if (modeText || data.blackout) {
         blackoutBannerEl.hidden = false;
-        blackoutBannerEl.textContent = `Active Campus Notice: ${data.blackout.title} (${data.blackout.kind || 'blackout'})`;
+        blackoutBannerEl.textContent = [modeText, data.blackout ? `Active Campus Notice: ${data.blackout.title} (${data.blackout.kind || 'blackout'})` : ''].filter(Boolean).join('  |  ');
       } else {
         blackoutBannerEl.hidden = true;
       }

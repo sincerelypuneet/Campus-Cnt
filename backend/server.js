@@ -1094,20 +1094,28 @@ app.get('/api/student/computer-labs', authenticate, requireRole('student'), hand
     if (validation.error) return res.status(400).json({ message: validation.error });
     slot = validation.value;
   }
-  const [laboratories, bookings, profile, maintenance] = await Promise.all([
+  const [laboratories, bookings, profile, maintenance, issues] = await Promise.all([
     db.read('laboratories.json'),
     db.read('lab_bookings.json'),
     getComputerLabStudent(req.user),
     db.read('maintenance.json'),
+    db.read('issues.json'),
   ]);
+  const openIssues = (Array.isArray(issues) ? issues : []).filter((i) =>
+    i && i.active !== false && ['open', 'in_progress'].includes(String(i.status || 'open').toLowerCase()));
+  const brokenIssueFor = (labId, computerId) => openIssues.find((i) =>
+    i.computerId === computerId ||
+    (String(i.resourceKind || '').toLowerCase() === 'computer' && i.resourceId === computerId) ||
+    (i.computerId === computerId && i.resourceId === labId));
   const labs = laboratories.filter(activeComputerLab).map((lab) => {
     const computers = Array.isArray(lab.computers) ? lab.computers : Array.isArray(lab.pcs) ? lab.pcs : [];
     return {
       ...lab,
       category: lab.category || lab.type || 'LPC',
       computers: computers.filter((computer) => computer.active !== false).map((computer) => {
+        const brokenIssue = brokenIssueFor(lab.id, computer.id);
         const inMaintenance = slot && isComputerUnderMaintenance(computer.id, lab.id, slot, maintenance);
-        const reservation = slot && !inMaintenance && bookings.find((booking) =>
+        const reservation = slot && !inMaintenance && !brokenIssue && bookings.find((booking) =>
           isComputerLabBooking(booking) &&
           booking.labId === lab.id &&
           booking.computerId === computer.id &&
@@ -1115,7 +1123,8 @@ app.get('/api/student/computer-labs', authenticate, requireRole('student'), hand
         );
         return {
           ...computer,
-          availability: slot ? (inMaintenance ? 'maintenance' : (reservation ? 'occupied' : 'available')) : 'unknown',
+          availability: brokenIssue ? 'broken' : slot ? (inMaintenance ? 'maintenance' : (reservation ? 'occupied' : 'available')) : 'unknown',
+          ...(brokenIssue ? { blockedByIssue: { issueId: brokenIssue.id, title: brokenIssue.title || 'Equipment issue', status: brokenIssue.status || 'open' } } : {}),
         };
       }),
     };
@@ -1143,10 +1152,11 @@ app.post('/api/student/computer-lab-bookings', authenticate, requireRole('studen
   if (typeof labId !== 'string' || !labId.trim() || typeof computerId !== 'string' || !computerId.trim()) {
     return res.status(400).json({ message: 'Choose a laboratory and an available computer.' });
   }
-  const [laboratories, profile, maintenance] = await Promise.all([
+  const [laboratories, profile, maintenance, issues] = await Promise.all([
     db.read('laboratories.json'),
     getComputerLabStudent(req.user),
     db.read('maintenance.json'),
+    db.read('issues.json'),
   ]);
   const lab = laboratories.find((item) => item.id === labId && activeComputerLab(item));
   if (!lab) return res.status(404).json({ message: 'Computer laboratory not found.' });
@@ -1157,6 +1167,12 @@ app.post('/api/student/computer-lab-bookings', authenticate, requireRole('studen
   const computer = computers.find((item) => item.id === computerId && item.active !== false);
   if (!computer) return res.status(404).json({ message: 'Computer not found in this laboratory.' });
 
+  const blockingIssue = (Array.isArray(issues) ? issues : []).find((i) =>
+    i && i.active !== false && ['open', 'in_progress'].includes(String(i.status || 'open').toLowerCase()) &&
+    (i.computerId === computer.id || (String(i.resourceKind || '').toLowerCase() === 'computer' && i.resourceId === computer.id)));
+  if (blockingIssue) {
+    return res.status(409).json({ message: `That computer is blocked by an open equipment issue: ${blockingIssue.title || 'Equipment fault'}. Choose another workstation.` });
+  }
   if (isComputerUnderMaintenance(computer.id, lab.id, validation.value, maintenance)) {
     return res.status(409).json({ message: 'That computer is currently scheduled for maintenance during the requested time.' });
   }
@@ -1166,6 +1182,7 @@ app.post('/api/student/computer-lab-bookings', authenticate, requireRole('studen
     userId: req.user.id,
     studentId: profile.studentId,
     todayKey: localDateKey(new Date()),
+    building: lab.building || '',
   });
   if (!policy.allowed) {
     return res.status(policy.status).json({ message: policy.message });
@@ -1274,6 +1291,7 @@ app.post('/api/student/computer-lab-requests', authenticate, requireRole('studen
     userId: req.user.id,
     studentId: profile.studentId || studentId.trim(),
     todayKey: localDateKey(new Date()),
+    building: lab.building || '',
   });
   if (!policy.allowed) {
     return res.status(policy.status).json({ message: policy.message });
@@ -1633,6 +1651,7 @@ app.post('/api/student/classroom-reservations', authenticate, requireRole('stude
     userId: req.user.id,
     studentId: studentIdentity.studentId,
     todayKey: localDateKey(new Date()),
+    building: (rooms || []).find((r) => r && r.id === classroomId)?.building || '',
   });
   if (!policy.allowed) {
     return res.status(policy.status).json({ message: policy.message });

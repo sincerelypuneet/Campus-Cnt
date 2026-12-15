@@ -44,16 +44,21 @@
 
     const cardsHtml = (payload.recommendations || []).map((rec, index) => {
       let actionHtml = '';
+      const mapHref = window.CampusMapHelpers?.buildMapHref
+        ? window.CampusMapHelpers.buildMapHref({ from: portal, building: rec.building || p.building || '', floor: rec.floor ?? '', room: rec.title || '', roomId: rec.labId || rec.id || '' })
+        : `campus-map.html?building=${encodeURIComponent(rec.building || p.building || '')}&room=${encodeURIComponent(rec.title || '')}&roomId=${encodeURIComponent(rec.labId || rec.id || '')}`;
+      const mapBtn = rec.kind !== 'teacher' && (rec.id || rec.labId || rec.building)
+        ? `<a class="text-button" href="${escapeHtml(mapHref)}">📍 Show on Map</a>` : '';
       if (rec.kind === 'teacher') {
         actionHtml = `<button type="button" class="button button--primary" data-smart-teacher="${escapeHtml(rec.teacherId)}">View Profile &amp; Slots</button>`;
       } else if (portal === 'student' && rec.canInstantBookClassroom) {
-        actionHtml = `<button type="button" class="button button--primary" data-smart-book-room="${index}">Reserve Room</button>
-          <a class="text-button" href="room.html?id=${encodeURIComponent(rec.id)}">Live status</a>`;
+        actionHtml = `<button type="button" class="button button--primary" data-smart-book-room="${index}">Book Now</button>
+          <a class="text-button" href="room.html?id=${encodeURIComponent(rec.id)}">Live status</a>${mapBtn}`;
       } else if (portal === 'student' && rec.canInstantBookLpc && rec.labId && rec.computerId) {
-        actionHtml = `<button type="button" class="button button--primary" data-smart-book-pc="${index}">Book PC</button>
-          <a class="text-button" href="room.html?id=${encodeURIComponent(rec.labId)}">Lab status</a>`;
+        actionHtml = `<button type="button" class="button button--primary" data-smart-book-pc="${index}">Book Now</button>
+          <a class="text-button" href="room.html?id=${encodeURIComponent(rec.labId)}">Lab status</a>${mapBtn}`;
       } else if (rec.id) {
-        actionHtml = `<a class="button button--quiet" href="room.html?id=${encodeURIComponent(rec.labId || rec.id)}">Inspect Space →</a>`;
+        actionHtml = `<a class="button button--quiet" href="room.html?id=${encodeURIComponent(rec.labId || rec.id)}">Inspect Space →</a>${mapBtn}`;
       }
 
       return `<article class="smart-ask-card">

@@ -424,7 +424,15 @@
           <button id="refresh-reports-btn" type="button" class="action-btn">Refresh Reports</button>
           <button id="export-reports-csv" type="button" class="button button--quiet">Download Classroom CSV</button>
           <button id="print-reports-btn" type="button" class="button button--quiet">Print / Save PDF</button>
+          <button id="export-heatmap-csv" type="button" class="button button--quiet">Download Heatmap CSV</button>
         </div>
+        <link rel="stylesheet" href="shared-nav.css" />
+        <section class="management-card management-table-card">
+          <h2>Building × Hour Occupancy Heatmap</h2>
+          <p class="management-intro">Peak lab congestion vs. quiet hours per building. Bottlenecks surface first in the API payload; export CSV/PDF for department heads.</p>
+          <div class="heatmap-wrap"><div id="reports-heatmap"></div></div>
+          <div id="reports-bottlenecks"></div>
+        </section>
         <div class="stats-grid" id="reports-stats-grid"></div>
         <div class="report-charts-grid">
           <div class="report-chart-card">
@@ -620,6 +628,19 @@
               </div>
             </form>
             <div id="admin-blackouts-list" class="qa-inline-45"></div>
+          </section>
+
+          <section class="admin-lab-panel">
+            <h2>One-Click Exam / Fest Mode</h2>
+            <p class="admin-lab-muted">Switch a single building into Exam or Fest mode: student bookings there are blocked, affected bookings are notified, and the notice appears on the Live Kiosk Board.</p>
+            <form id="admin-building-mode-form" class="admin-lab-form">
+              <label>Building<input type="text" name="building" maxlength="120" placeholder="e.g. Main Building" required /></label>
+              <label>Mode<select name="mode"><option value="exam">Exam Mode</option><option value="fest">Fest Mode</option></select></label>
+              <label>Start Date<input type="date" name="startDate" required /></label>
+              <label>End Date<input type="date" name="endDate" required /></label>
+              <label class="admin-lab-wide">Notice title (optional)<input type="text" name="title" maxlength="120" placeholder="e.g. End-Semester Exams — Main Building" /></label>
+              <div class="admin-lab-wide"><button type="submit" class="action-btn">Enable Building Mode</button></div>
+            </form>
           </section>
 
           <section class="admin-lab-panel">
@@ -899,8 +920,8 @@
   <script src="teachers.js?v=4"></script>
   <script src="timetable-grid.js?v=4"></script>
   <script src="timetable.js?v=4"></script>
-  <script src="classrooms-admin.js?v=4"></script>
-  <script src="admin-extra.js?v=4"></script>
-  <script src="computer-labs-admin.js?v=4"></script>
+  <script src="classrooms-admin.js?v=4" defer></script>
+  <script src="admin-extra.js?v=4" defer></script>
+  <script src="computer-labs-admin.js?v=4" defer></script>
 </body>
 </html>

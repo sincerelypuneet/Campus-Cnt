@@ -2,6 +2,15 @@
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id') || params.get('classroomId') || params.get('labId') || '';
   const urlQrToken = params.get('qrToken') || '';
+  const sharedBooking = {
+    date: params.get('date') || '',
+    start: params.get('start') || '',
+    end: params.get('end') || '',
+    building: params.get('building') || '',
+    room: params.get('room') || '',
+    pc: params.get('pc') || '',
+  };
+  const hasSharedBooking = Boolean(sharedBooking.date || sharedBooking.start || sharedBooking.building || sharedBooking.room);
   let qrToken = urlQrToken;
   try {
     const key = id ? `campus_qr_${id}` : '';
@@ -28,6 +37,28 @@
   const issueFormEl = document.getElementById('room-issue-form');
   const issueFeedbackEl = document.getElementById('room-issue-feedback');
   let activePayload = null;
+  let countdownTimer = null;
+
+  function formatCountdown(expiresAtIso) {
+    if (!expiresAtIso) return '--:--';
+    const diffMs = Date.parse(expiresAtIso) - Date.now();
+    if (!Number.isFinite(diffMs) || diffMs <= 0) return '00:00';
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const ss = String(totalSeconds % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  function startCountdownTick() {
+    if (countdownTimer) clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      document.querySelectorAll('[data-noshow-expires]').forEach((el) => {
+        const label = formatCountdown(el.dataset.noshowExpires);
+        el.textContent = `Expires in ${label}`;
+        if (label === '00:00') loadRoomStatus();
+      });
+    }, 1000);
+  }
 
   const escapeHtml = (value) => String(value == null ? '' : value)
     .replace(/[&<>"']/g, (character) => ({
@@ -90,7 +121,9 @@
       const bookLabel = payload.kind === 'lab' ? 'Book Lab / Check PCs' : 'Reserve Classroom';
       actionsEl.innerHTML = `
         <a class="button button--primary" href="${bookHref}">${bookLabel}</a>
-        <a class="button button--quiet" href="${escapeHtml(mapHref)}">Locate on Campus Map</a>`;
+        <a class="button button--quiet" href="${escapeHtml(mapHref)}">Locate on Campus Map</a>
+        <button type="button" class="button button--quiet" data-share-booking="${escapeHtml(r.id)}" data-share-date="${escapeHtml(payload.date || '')}" data-share-building="${escapeHtml(r.building || '')}" data-share-room="${escapeHtml(r.name || r.roomNumber || 'Room')}">Share Booking</button>
+        ${hasSharedBooking ? `<span class="read-only" role="status">Shared booking: ${escapeHtml([sharedBooking.room, sharedBooking.building, sharedBooking.date, sharedBooking.start && sharedBooking.end ? `${sharedBooking.start}–${sharedBooking.end}` : '', sharedBooking.pc].filter(Boolean).join(' · '))}</span>` : ''}`;
 
       cardEl.hidden = false;
       scheduleDateEl.textContent = `${payload.weekday || ''} · ${payload.date || ''}`;
@@ -106,16 +139,30 @@
 
       if (checkinPanelEl) {
         const eligible = Array.isArray(payload.myEligibleBookings) ? payload.myEligibleBookings : [];
-        if (eligible.length) {
+        const activeMine = Array.isArray(payload.myActiveBookings) ? payload.myActiveBookings : [];
+        const eligibleHtml = eligible.map((b) => `
+            <div class="room-time" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <span><strong>Your reservation (${escapeHtml(b.startTime)}–${escapeHtml(b.endTime)})</strong>${b.computerName ? ` · ${escapeHtml(b.computerName)}` : ''} ${b.noShowExpiresAt ? `<span class="room-capacity" data-noshow-expires="${escapeHtml(b.noShowExpiresAt)}">Expires in ${escapeHtml(formatCountdown(b.noShowExpiresAt))}</span>` : ''}</span>
+              <span style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="button button--primary" data-checkin-id="${escapeHtml(b.id)}" data-checkin-kind="${escapeHtml(b.kind || payload.kind)}">${qrToken ? 'Verify QR &amp; Check In' : '1-Tap Check-In'}</button>
+                <button type="button" class="button button--quiet" data-release-id="${escapeHtml(b.id)}" data-release-kind="${escapeHtml(b.kind || payload.kind)}">Release Early</button>
+              </span>
+            </div>`).join('');
+        const activeHtml = activeMine.map((b) => `
+            <div class="room-time" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <span><strong>Checked in (${escapeHtml(b.startTime)}–${escapeHtml(b.endTime)})</strong>${b.computerName ? ` · ${escapeHtml(b.computerName)}` : ''}${b.extensionCount ? ` · Extended ×${escapeHtml(b.extensionCount)}` : ''}</span>
+              <span style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${b.canExtend === false ? '' : `<button type="button" class="button button--quiet" data-extend-id="${escapeHtml(b.id)}" data-extend-kind="${escapeHtml(b.kind || payload.kind)}">Extend +30 min</button>`}
+                <button type="button" class="button button--quiet" data-release-id="${escapeHtml(b.id)}" data-release-kind="${escapeHtml(b.kind || payload.kind)}">Release Early</button>
+              </span>
+            </div>`).join('');
+        if (eligible.length || activeMine.length) {
           checkinPanelEl.hidden = false;
           const qrMissingHint = payload.requirePhysicalQrToken && !qrToken
             ? '<p class="message" style="margin:0 0 8px;">Physical QR verification is enabled: scan the QR poster at the room door to check in.</p>'
             : '';
-          checkinPanelEl.innerHTML = qrMissingHint + eligible.map((b) => `
-            <div class="room-time" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
-              <span><strong>Your reservation (${escapeHtml(b.startTime)}–${escapeHtml(b.endTime)})</strong>${b.computerName ? ` · ${escapeHtml(b.computerName)}` : ''}</span>
-              <button type="button" class="button button--primary" data-checkin-id="${escapeHtml(b.id)}" data-checkin-kind="${escapeHtml(b.kind || payload.kind)}">${qrToken ? 'Verify QR & Check In' : 'QR Check In Now'}</button>
-            </div>`).join('');
+          checkinPanelEl.innerHTML = qrMissingHint + eligibleHtml + activeHtml;
+          startCountdownTick();
         } else {
           checkinPanelEl.hidden = true;
           checkinPanelEl.innerHTML = '';
@@ -132,6 +179,46 @@
   }
 
   checkinPanelEl?.addEventListener('click', async (event) => {
+    const releaseBtn = event.target.closest('[data-release-id]');
+    if (releaseBtn) {
+      if (!window.confirm('Release this room early? It will immediately appear as free in Classroom Finder.')) return;
+      releaseBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/bookings/${encodeURIComponent(releaseBtn.dataset.releaseId)}/release`, {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: releaseBtn.dataset.releaseKind }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.message || 'Could not release booking.');
+        await loadRoomStatus();
+      } catch (err) {
+        releaseBtn.disabled = false;
+        errorEl.textContent = err.message || 'Release failed.';
+        errorEl.hidden = false;
+      }
+      return;
+    }
+    const extendBtn = event.target.closest('[data-extend-id]');
+    if (extendBtn) {
+      extendBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/bookings/${encodeURIComponent(extendBtn.dataset.extendId)}/extend`, {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: extendBtn.dataset.extendKind, minutes: 30 }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.message || 'Could not extend booking.');
+        extendBtn.textContent = '✓ Extended';
+        await loadRoomStatus();
+      } catch (err) {
+        extendBtn.disabled = false;
+        errorEl.textContent = err.message || 'Extend failed.';
+        errorEl.hidden = false;
+      }
+      return;
+    }
     const btn = event.target.closest('[data-checkin-id]');
     if (!btn) return;
     btn.disabled = true;

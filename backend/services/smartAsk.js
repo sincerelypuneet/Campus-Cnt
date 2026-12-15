@@ -530,6 +530,8 @@ export async function executeSmartAsk({ query, actor = null, now = new Date() })
     labId: item.labId || (item.resourceType === 'computer_lab' ? item.id : ''),
     computerId: item.computerId || '',
     title: item.name,
+    building: item.building || '',
+    floor: item.floor ?? '',
     subtitle: [item.building, item.floor !== '' && item.floor !== undefined ? `Floor ${item.floor}` : '', item.capacity ? `${item.capacity} seats` : ''].filter(Boolean).join(' · '),
     detail: (item.facilities || []).slice(0, 4).join(' · ') || item.statusDetail || 'Available',
     status: item.statusLabel || 'Available',

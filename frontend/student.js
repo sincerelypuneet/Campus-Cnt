@@ -384,7 +384,7 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="status ${['cancelled', 'released'].includes(status) ? 'status--busy' : ''}">${escapeHtml(item.status || 'confirmed')}</span>
           ${canCancel && !item.checkedInAt ? `<button type="button" class="text-button" data-checkin-booking="classroom:${escapeHtml(item.id)}">Check In</button>` : ''}
-          ${!['cancelled', 'released'].includes(status) ? `<button type="button" class="text-button" data-ics-room="${escapeHtml(item.id)}">.ics</button>` : ''}
+          ${!['cancelled', 'released'].includes(status) ? `<button type="button" class="text-button" data-share-booking="${escapeHtml(item.classroomId || '')}" data-share-date="${escapeHtml(item.date || '')}" data-share-start="${escapeHtml(item.startTime || '')}" data-share-end="${escapeHtml(item.endTime || '')}" data-share-building="${escapeHtml(item.building || '')}" data-share-room="${escapeHtml(item.roomName || item.roomNumber || 'Classroom')}">Share Booking</button><button type="button" class="text-button" data-ics-room="${escapeHtml(item.id)}">.ics</button>` : ''}
           ${canCancel ? `<button type="button" class="text-button" data-cancel-room="${escapeHtml(item.id)}">Cancel</button>` : ''}
         </div>
       </div>`;
@@ -402,7 +402,7 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="status ${['rejected', 'cancelled', 'released'].includes(st) ? 'status--busy' : 'status--neutral'}">${escapeHtml(item.status || 'Pending')}</span>
           ${canCheckIn ? `<button type="button" class="text-button" data-checkin-booking="lab:${escapeHtml(item.id)}">Check In</button>` : ''}
-          ${item.startTime && !['cancelled', 'rejected', 'released'].includes(st) ? `<button type="button" class="text-button" data-ics-lab="${escapeHtml(item.id)}">.ics</button>` : ''}
+          ${item.startTime && !['cancelled', 'rejected', 'released'].includes(st) ? `<button type="button" class="text-button" data-share-booking="${escapeHtml(item.labId || '')}" data-share-date="${escapeHtml(item.date || '')}" data-share-start="${escapeHtml(item.startTime || '')}" data-share-end="${escapeHtml(item.endTime || '')}" data-share-building="${escapeHtml(item.building || '')}" data-share-room="${escapeHtml(item.labName || 'Computer Lab')}" data-share-pc="${escapeHtml(item.computerName || '')}">Share Booking</button><button type="button" class="text-button" data-ics-lab="${escapeHtml(item.id)}">.ics</button>` : ''}
           ${canCancel ? `<button type="button" class="text-button" data-cancel-lab="${escapeHtml(item.id)}">Cancel</button>` : ''}
         </div>
       </div>`;

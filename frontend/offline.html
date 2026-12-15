@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1769aa" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>You're Offline | CampusSpace</title>
+  <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="theme.css?v=4" />
+  <style>
+    .skip-link{position:absolute;left:-9999px;top:0;background:#1769aa;color:#fff;padding:10px 16px;z-index:999;text-decoration:none;font-weight:700;border-radius:0 0 10px 0}
+    .skip-link:focus{left:0}
+    body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:#e9f2fc;color:#102a47;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card{max-width:460px;background:#fff;border-radius:20px;padding:32px 28px;text-align:center;box-shadow:0 18px 44px rgba(15,41,74,.14)}
+    h1{font-size:24px;margin:10px 0 8px}
+    p{color:#4b617a;line-height:1.6}
+    a.button{display:inline-block;margin-top:14px;background:#1769aa;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:11px}
+    .icon{font-size:44px}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <main class="card" id="main-content" tabindex="-1">
+    <div class="icon" aria-hidden="true">📶</div>
+    <h1>You're offline</h1>
+    <p>Campus Wi-Fi seems to have dropped. Pages you've already visited may still be available from the app shell — reconnect and tap Retry to load live room and lab status.</p>
+    <a class="button" href="/" onclick="window.location.reload()">Retry connection</a>
+    <p><a href="index.html">Back to CampusSpace home</a></p>
+  </main>
+  <script>
+    window.addEventListener('online', function () { window.location.reload(); });
+  </script>
+</body>
+</html>

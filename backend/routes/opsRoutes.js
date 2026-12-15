@@ -30,6 +30,8 @@ import { publishCampusEvent, readEventSyncState, subscribeEventStream } from '..
 import { listAuditLogs, recordAuditLog } from '../services/auditService.js';
 import {
   checkInBooking,
+  extendBooking,
+  releaseBookingEarly,
   enumerateDateRange,
   expandApprovedEventsToReservations,
   intervalsOverlap,
@@ -89,6 +91,29 @@ export function createOpsRouter({
       bookingId: bookingId.trim(),
       actor: { ...actor, email: req.user.email },
       qrToken: typeof qrToken === 'string' ? qrToken.trim() : '',
+    });
+    res.status(outcome.status).json(outcome.body);
+  }));
+
+  router.post('/bookings/:id/extend', authenticate, handleAsync(async (req, res) => {
+    const kind = req.body?.kind === 'lab' ? 'lab' : 'classroom';
+    const actor = await resolveActor(req);
+    const outcome = await extendBooking({
+      kind,
+      bookingId: req.params.id,
+      actor: { ...actor, email: req.user.email },
+      minutes: req.body?.minutes !== undefined ? Number(req.body.minutes) : 30,
+    });
+    res.status(outcome.status).json(outcome.body);
+  }));
+
+  router.post('/bookings/:id/release', authenticate, handleAsync(async (req, res) => {
+    const kind = req.body?.kind === 'lab' ? 'lab' : 'classroom';
+    const actor = await resolveActor(req);
+    const outcome = await releaseBookingEarly({
+      kind,
+      bookingId: req.params.id,
+      actor: { ...actor, email: req.user.email },
     });
     res.status(outcome.status).json(outcome.body);
   }));
@@ -649,10 +674,14 @@ export function createOpsRouter({
       blockStudentBookings = true,
       pauseRegularClasses = true,
       notes = '',
+      building = '',
+      mode = '',
     } = req.body || {};
 
     const cleanTitle = sanitizeText(title, 120);
-    const cleanKind = ['holiday', 'exam', 'maintenance_block'].includes(kind) ? kind : 'holiday';
+    const cleanKind = ['holiday', 'exam', 'fest', 'maintenance_block'].includes(kind) ? kind : 'holiday';
+    const cleanBuilding = sanitizeText(building, 120);
+    const cleanMode = ['exam', 'fest'].includes(String(mode).toLowerCase()) ? String(mode).toLowerCase() : '';
     if (!cleanTitle) return res.status(400).json({ message: 'Enter a blackout/holiday title.' });
     if (!isValidDateKey(startDate) || !isValidDateKey(endDate) || endDate < startDate) {
       return res.status(400).json({ message: 'Enter valid startDate and endDate (YYYY-MM-DD).' });
@@ -661,6 +690,8 @@ export function createOpsRouter({
     const record = await db.add('blackouts.json', {
       title: cleanTitle,
       kind: cleanKind,
+      ...(cleanMode ? { mode: cleanMode } : {}),
+      ...(cleanBuilding ? { building: cleanBuilding } : {}),
       startDate,
       endDate,
       blockStudentBookings: Boolean(blockStudentBookings),
@@ -684,6 +715,85 @@ export function createOpsRouter({
     publishCampusEvent('floor-status', { reason: 'blackout_created' });
 
     res.status(201).json({ blackout: record });
+  }));
+
+  router.post('/admin/building-modes', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
+    const { building = '', mode = 'exam', startDate, endDate, title = '', notes = '' } = req.body || {};
+    const cleanBuilding = sanitizeText(building, 120);
+    const cleanMode = ['exam', 'fest'].includes(String(mode).toLowerCase()) ? String(mode).toLowerCase() : 'exam';
+    if (!cleanBuilding) return res.status(400).json({ message: 'Select a building for Exam/Fest Mode.' });
+    const today = localDateKey(new Date());
+    const cleanStart = isValidDateKey(startDate) ? startDate : today;
+    const cleanEnd = isValidDateKey(endDate) ? endDate : cleanStart;
+    if (cleanEnd < cleanStart) return res.status(400).json({ message: 'End date must be on or after start date.' });
+    const cleanTitle = sanitizeText(title, 120) || `${cleanBuilding} ${cleanMode === 'exam' ? 'Exam Mode' : 'Fest Mode'}`;
+
+    const [rooms, labs] = await Promise.all([db.read('classrooms.json'), db.read('laboratories.json')]);
+    const knownBuildings = new Set([...(rooms || []), ...(labs || [])].map((r) => String(r?.building || '').trim()).filter(Boolean));
+    if (knownBuildings.size && ![...knownBuildings].some((b) => b.toLowerCase() === cleanBuilding.toLowerCase())) {
+      return res.status(400).json({ message: `Building "${cleanBuilding}" was not found. Choose an existing campus building.` });
+    }
+    const canonicalBuilding = [...knownBuildings].find((b) => b.toLowerCase() === cleanBuilding.toLowerCase()) || cleanBuilding;
+
+    const record = await db.add('blackouts.json', {
+      title: cleanTitle,
+      kind: cleanMode === 'exam' ? 'exam' : 'fest',
+      mode: cleanMode,
+      building: canonicalBuilding,
+      startDate: cleanStart,
+      endDate: cleanEnd,
+      blockStudentBookings: true,
+      pauseRegularClasses: cleanMode === 'exam',
+      notes: sanitizeText(notes, 400),
+      createdBy: req.user.id,
+      active: true,
+      createdAt: new Date().toISOString(),
+    });
+
+    const [reservations, labBookings] = await Promise.all([
+      db.read('classroom_reservations.json'),
+      db.read('lab_bookings.json'),
+    ]);
+    const roomBuilding = new Map((rooms || []).map((r) => [r.id, String(r.building || '')]));
+    const labBuilding = new Map((labs || []).map((l) => [l.id, String(l.building || '')]));
+    const affected = [];
+    (reservations || []).forEach((r) => {
+      if (!r || r.active === false) return;
+      if (!['confirmed', 'approved'].includes(String(r.status || '').toLowerCase())) return;
+      if (r.date < cleanStart || r.date > cleanEnd) return;
+      if (roomBuilding.get(r.classroomId)?.toLowerCase() !== canonicalBuilding.toLowerCase()) return;
+      affected.push({ kind: 'classroom', booking: r, label: r.roomName || r.roomNumber || 'Classroom' });
+    });
+    (labBookings || []).forEach((b) => {
+      if (!b || b.active === false) return;
+      if (!['confirmed', 'approved', 'pending'].includes(String(b.status || '').toLowerCase())) return;
+      if (b.date < cleanStart || b.date > cleanEnd) return;
+      if (labBuilding.get(b.labId)?.toLowerCase() !== canonicalBuilding.toLowerCase()) return;
+      affected.push({ kind: 'lab', booking: b, label: b.labName || 'Computer Lab' });
+    });
+
+    await Promise.all(affected.map((item) => pushNotification({
+      userId: item.booking.userId || item.booking.studentId || '',
+      studentId: item.booking.studentId || '',
+      type: 'building_mode',
+      title: `${canonicalBuilding} entered ${cleanMode === 'exam' ? 'Exam' : 'Fest'} Mode`,
+      message: `${cleanTitle} (${cleanStart} to ${cleanEnd}) affects your booking: ${item.label} on ${item.booking.date} (${item.booking.startTime}–${item.booking.endTime}). Please check the Live Kiosk Board / Classroom Finder for updated arrangements.`,
+      meta: { blackoutId: record.id, bookingId: item.booking.id, building: canonicalBuilding, mode: cleanMode },
+    })));
+
+    await recordAuditLog({
+      actorId: req.user.id,
+      actorEmail: req.user.email,
+      actorRole: req.user.role,
+      action: 'building_mode.enabled',
+      targetType: 'building',
+      targetId: record.id,
+      summary: `Enabled ${cleanMode} mode for ${canonicalBuilding} (${cleanStart} to ${cleanEnd}); notified ${affected.length} affected booking(s).`,
+    });
+    publishCampusEvent('blackouts', { action: 'building_mode_created', blackout: record });
+    publishCampusEvent('floor-status', { reason: 'building_mode_created', building: canonicalBuilding });
+
+    res.status(201).json({ blackout: record, buildingMode: record, notifiedCount: affected.length, affectedBookings: affected.map((a) => a.booking.id) });
   }));
 
   router.delete('/admin/blackouts/:id', authenticate, requireRole('admin'), handleAsync(async (req, res) => {

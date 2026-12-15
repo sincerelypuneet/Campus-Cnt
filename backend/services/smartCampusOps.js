@@ -413,6 +413,163 @@ export async function checkInBooking({
   return outcome;
 }
 
+export function noShowDeadlineMs(booking, graceMinutes = 15, timeZone = defaultCampusTimeZone()) {
+  if (!booking) return null;
+  const startMs = campusDateTimeMs(booking.date, booking.startTime, timeZone);
+  if (startMs === null) return null;
+  const grace = Math.max(1, Math.min(120, Number(graceMinutes ?? 15) || 15));
+  return startMs + grace * 60000;
+}
+
+function formatMinuteOfDay(totalMinutes) {
+  const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+  const mm = String(totalMinutes % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function isBookingOwner(target, actor) {
+  return target.userId === actor.userId ||
+    target.studentId === actor.userId ||
+    (actor.studentId && target.studentId === actor.studentId);
+}
+
+export async function extendBooking({
+  kind,
+  bookingId,
+  actor,
+  minutes = 30,
+  now = new Date(),
+  timeZone = defaultCampusTimeZone(),
+}) {
+  const cleanKind = kind === 'lab' ? 'lab' : 'classroom';
+  const file = cleanKind === 'lab' ? 'lab_bookings.json' : 'classroom_reservations.json';
+  const addMinutes = Math.max(5, Math.min(120, Number(minutes) || 30));
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+
+  const competitors = (await db.read(file)) || [];
+  const outcome = await db.mutate(file, (records) => {
+    const target = records.find((r) => r && r.id === bookingId);
+    if (!target || target.active === false) {
+      return { changed: false, value: { status: 404, body: { message: 'Reservation not found.' } } };
+    }
+    const isStaff = ['admin', 'teacher'].includes(actor.role);
+    if (!isBookingOwner(target, actor) && !isStaff) {
+      return { changed: false, value: { status: 403, body: { message: 'You can only extend your own reservation.' } } };
+    }
+    const st = String(target.status || '').toLowerCase();
+    if (!['confirmed', 'approved'].includes(st)) {
+      return { changed: false, value: { status: 409, body: { message: `Cannot extend a ${st || 'inactive'} booking.` } } };
+    }
+    if (Number(target.extensionCount || 0) >= 2) {
+      return { changed: false, value: { status: 409, body: { message: 'This booking has reached the maximum of 2 extensions.' } } };
+    }
+    const endMs = campusDateTimeMs(target.date, target.endTime, timeZone);
+    if (endMs !== null && nowMs > endMs) {
+      return { changed: false, value: { status: 409, body: { message: 'This booking window has already ended and cannot be extended.' } } };
+    }
+    const currentEnd = minuteOfDay(target.endTime);
+    if (currentEnd === null) {
+      return { changed: false, value: { status: 400, body: { message: 'Booking end time is invalid.' } } };
+    }
+    const newEnd = currentEnd + addMinutes;
+    if (newEnd >= 24 * 60) {
+      return { changed: false, value: { status: 409, body: { message: 'Extension would cross midnight. Book a new slot after midnight instead.' } } };
+    }
+    const newEndTime = formatMinuteOfDay(newEnd);
+    const conflict = competitors.some((other) => {
+      if (!other || other.id === target.id || other.active === false) return false;
+      if (!['confirmed', 'approved'].includes(String(other.status || '').toLowerCase())) return false;
+      if (other.date !== target.date) return false;
+      if (cleanKind === 'lab') {
+        if (other.labId !== target.labId || other.computerId !== target.computerId) return false;
+      } else if (other.classroomId !== target.classroomId) return false;
+      const os = minuteOfDay(other.startTime);
+      const oe = minuteOfDay(other.endTime);
+      return os !== null && oe !== null && intervalsOverlap(currentEnd, newEnd, os, oe);
+    });
+    if (conflict) {
+      return { changed: false, value: { status: 409, body: { message: 'The extended time overlaps another booking on this resource.' } } };
+    }
+    target.endTime = newEndTime;
+    target.extensionCount = Number(target.extensionCount || 0) + 1;
+    target.extendedAt = new Date(nowMs).toISOString();
+    target.updatedAt = new Date(nowMs).toISOString();
+    return { changed: true, value: { status: 200, body: { message: `Booking extended by ${addMinutes} minutes to ${newEndTime}.`, booking: { ...target } } } };
+  });
+
+  if (outcome.status === 200) {
+    await recordAuditLog({
+      actorId: actor.userId,
+      actorEmail: actor.email || '',
+      actorRole: actor.role || 'student',
+      action: 'booking.extended',
+      targetType: cleanKind,
+      targetId: bookingId,
+      summary: `Extended ${cleanKind} booking ${bookingId} by ${addMinutes} min to ${outcome.body.booking.endTime}`,
+    });
+    publishCampusEvent('floor-status', { reason: 'booking_extended', bookingId });
+  }
+  return outcome;
+}
+
+export async function releaseBookingEarly({
+  kind,
+  bookingId,
+  actor,
+  now = new Date(),
+}) {
+  const cleanKind = kind === 'lab' ? 'lab' : 'classroom';
+  const file = cleanKind === 'lab' ? 'lab_bookings.json' : 'classroom_reservations.json';
+  const nowDate = now instanceof Date ? now : new Date(now);
+  const nowIso = nowDate.toISOString();
+
+  const outcome = await db.mutate(file, (records) => {
+    const target = records.find((r) => r && r.id === bookingId);
+    if (!target || target.active === false) {
+      return { changed: false, value: { status: 404, body: { message: 'Reservation not found.' } } };
+    }
+    const isStaff = ['admin', 'teacher'].includes(actor.role);
+    if (!isBookingOwner(target, actor) && !isStaff) {
+      return { changed: false, value: { status: 403, body: { message: 'You can only release your own reservation.' } } };
+    }
+    const st = String(target.status || '').toLowerCase();
+    if (!['confirmed', 'approved', 'pending'].includes(st)) {
+      return { changed: false, value: { status: 409, body: { message: `Cannot release a ${st || 'inactive'} booking.` } } };
+    }
+    target.status = 'released';
+    target.active = false;
+    target.releasedReason = 'early_release';
+    target.releasedAt = nowIso;
+    return { changed: true, value: { status: 200, body: { message: 'Room released early. It is available again in Classroom Finder.', booking: { ...target } } } };
+  });
+
+  if (outcome.status === 200) {
+    const booking = outcome.body.booking;
+    await Promise.all([
+      notifyWaitlistForFreedSlot({
+        resourceKind: cleanKind,
+        resourceId: cleanKind === 'lab' ? booking.labId : booking.classroomId,
+        date: booking.date,
+        startTime: booking.startTime,
+        endTime: booking.endTime,
+        resourceLabel: booking.labName || '',
+        now: nowDate,
+      }),
+      recordAuditLog({
+        actorId: actor.userId,
+        actorEmail: actor.email || '',
+        actorRole: actor.role || 'student',
+        action: 'booking.released_early',
+        targetType: cleanKind,
+        targetId: bookingId,
+        summary: `Released ${cleanKind} booking ${bookingId} early (${booking.date} ${booking.startTime}–${booking.endTime})`,
+      }),
+    ]);
+    publishCampusEvent('floor-status', { reason: 'booking_released_early', bookingId });
+  }
+  return outcome;
+}
+
 export async function releaseExpiredNoShows({
   now = new Date(),
   graceMinutes,

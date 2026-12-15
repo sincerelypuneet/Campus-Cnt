@@ -1,0 +1,45 @@
+/* shared-nav.css — Unified CampusSpace navigation + mobile PWA bottom bar */
+.shared-topnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px;background:rgba(255,255,255,.92);border-bottom:1px solid #e3e8f2;backdrop-filter:blur(12px);font-family:Inter,"Segoe UI",Arial,sans-serif}
+.shared-topnav .shared-brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#20283a;text-decoration:none;font-size:15px}
+.shared-topnav nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.shared-topnav nav a{padding:7px 12px;border-radius:999px;color:#4b617a;text-decoration:none;font-size:13px;font-weight:600}
+.shared-topnav nav a:hover{background:#eef2ff;color:#1769aa}
+.shared-topnav nav a.is-active{background:#1769aa;color:#fff}
+.shared-bottombar{display:none}
+body.has-shared-bottombar{padding-bottom:0}
+@media (max-width:760px){
+ .shared-topnav nav{display:none}
+ .shared-bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(255,255,255,.97);border-top:1px solid #e3e8f2;backdrop-filter:blur(14px);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .shared-bottombar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;color:#5b6b82;text-decoration:none;font-size:11px;font-weight:700;font-family:Inter,"Segoe UI",Arial,sans-serif;min-height:52px;justify-content:center}
+ .shared-bottombar a .shared-bb-icon{font-size:19px;line-height:1}
+ .shared-bottombar a.is-active{color:#1769aa;background:#e9f1fb}
+ body.has-shared-bottombar{padding-bottom:76px}
+}
+.pwa-install-banner{position:fixed;left:12px;right:12px;bottom:86px;z-index:80;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#1769aa;color:#fff;font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:13px;box-shadow:0 12px 32px rgba(15,41,74,.35)}
+.pwa-install-banner button{border:0;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;background:#fff;color:#1769aa}
+.pwa-install-banner .pwa-install-dismiss{background:transparent;color:#dbeafe;font-size:16px;padding:8px}
+@media (min-width:761px){.pwa-install-banner{left:auto;right:18px;bottom:18px;max-width:420px}}
+.quick-links-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;margin:0 0 1.4rem}
+.quick-links-bar a{display:inline-flex;align-items:center;gap:8px;padding:.6rem 1rem;border-radius:999px;border:1px solid rgba(23,105,170,.3);background:rgba(255,255,255,.78);color:#135185;text-decoration:none;font-size:.86rem;font-weight:700;box-shadow:0 4px 14px rgba(18,43,73,.07)}
+.quick-links-bar a:hover{background:#1769aa;color:#fff}
+.seat-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:10px}
+.seat{border:1px solid #dfe4ed;border-radius:10px;padding:8px 6px;text-align:center;background:#f4faf6;font-size:11px}
+.seat strong{display:block;font-size:11px;color:#414a5d}
+.seat small{display:block;color:#788196;font-size:9px;margin-top:2px}
+.seat.is-available{border-color:#9fd8bd;background:#eefaf3}
+.seat.is-occupied{border-color:#f2c1c1;background:#fdf1f1;color:#a64b51}
+.seat.is-maintenance,.seat.is-broken{border-color:#d4d8e2;background:#eceff4;color:#8a93a6;text-decoration:line-through}
+.seat.is-unknown{border-color:#dfe4ed;background:#f7f9fc}
+.seat button{margin-top:6px;width:100%;min-height:28px;border:1px solid #1769aa;border-radius:7px;background:#1769aa;color:#fff;font-size:10px;font-weight:700;cursor:pointer}
+.seat button:disabled{background:#c3ccd9;border-color:#c3ccd9;cursor:not-allowed}
+.seat .seat-report{background:transparent;border-color:transparent;color:#a64b51;text-decoration:underline}
+.seat-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#788196;margin-top:8px}
+.heatmap-wrap{overflow-x:auto}
+.heatmap{border-collapse:collapse;min-width:640px;width:100%;font-size:12px}
+.heatmap th,.heatmap td{border:1px solid #e3e8f2;padding:6px 8px;text-align:center}
+.heatmap th{background:#f0f4fa}
+.heatmap td[data-level="0"]{background:#f7f9fc}
+.heatmap td[data-level="1"]{background:#dbeafe}
+.heatmap td[data-level="2"]{background:#93c5fd}
+.heatmap td[data-level="3"]{background:#f59e0b;color:#fff}
+.heatmap td[data-level="4"]{background:#dc2626;color:#fff;font-weight:700}

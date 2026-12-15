@@ -1,8 +1,12 @@
 // frontend/sw.js — Lightweight PWA shell service worker
-const CACHE_NAME = 'campusspace-shell-v6';
+const CACHE_NAME = 'campusspace-shell-v7';
+const OFFLINE_URL = '/offline.html';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
+  '/offline.html',
+  '/shared-nav.js?v=4',
+  '/shared-nav.css?v=4',
   '/styles.css?v=4',
   '/theme.css?v=4',
   '/theme.js?v=4',
@@ -56,7 +60,14 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request, { ignoreSearch: true }))
+      .catch(async () => {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        if (request.mode === 'navigate') {
+          return caches.match(OFFLINE_URL, { ignoreSearch: true });
+        }
+        return Response.error();
+      })
   );
 });
 
