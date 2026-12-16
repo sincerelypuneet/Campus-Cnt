@@ -71,6 +71,7 @@ The application listens on `http://localhost:3000` by default. Environment varia
 - **Server Entry Point**: `backend/server.js` (ES Modules) serves the static frontend from `frontend/` and provides API endpoints under `/api`.
 - **Database Engine**: `backend/db.js` provides atomic, serial, queued read/write operations for JSON data files stored in `backend/data/`.
 - **Authentication**: JWT stored in an HTTP-only cookie (`token`) or provided via `Authorization: Bearer <token>` header, with role-based access control (`admin`, `student`, `teacher`).
+- **Live Notifications**: Authenticated Server-Sent Events deliver notifications and campus status changes to connected portals. When persistent SSE connections are unavailable, clients poll the event version and refresh their role-scoped notification inbox.
 
 ## Verify
 

@@ -898,6 +898,18 @@
     }
   }
 
+  async function refreshLiveNotifications() {
+    const previousIds = new Set((data?.notifications || []).map((item) => item.id));
+    const result = await requestJson('/api/student/notifications');
+    if (!data) return;
+    data.notifications = result.notifications || [];
+    updateHeader();
+    if (activeView === 'notifications' || activeView === 'dashboard') render();
+
+    const newest = data.notifications.find((item) => !previousIds.has(item.id));
+    if (newest) showToast(newest.title || 'New campus notification');
+  }
+
   async function completeStudentLogin(result) {
     if (result.role !== 'student') {
       await requestJson('/api/logout', { method: 'POST' });
@@ -911,6 +923,10 @@
     await loadDashboard();
     if (window.CampusLive?.subscribe) {
       window.CampusLive.subscribe('notification', (payload) => {
+        if (payload?.source === 'poll') {
+          refreshLiveNotifications().catch((error) => console.error('Unable to refresh student notifications:', error));
+          return;
+        }
         if (data && payload?.notification) {
           data.notifications = [payload.notification, ...(data.notifications || []).filter((n) => n.id !== payload.notification.id)];
           updateHeader();

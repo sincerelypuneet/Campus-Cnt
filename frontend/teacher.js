@@ -440,6 +440,10 @@
       render();
       if (window.CampusLive?.subscribe) {
         window.CampusLive.subscribe('notification', (payload) => {
+          if (payload?.source === 'poll') {
+            refreshLiveNotifications().catch((error) => console.error('Unable to refresh faculty notifications:', error));
+            return;
+          }
           if (data && payload?.notification) {
             data.notifications = [payload.notification, ...(data.notifications || []).filter((n) => n.id !== payload.notification.id)];
             updateHeader();
@@ -455,6 +459,18 @@
       }
       showToast(err.message || 'Could not load faculty dashboard.');
     }
+  }
+
+  async function refreshLiveNotifications() {
+    const previousIds = new Set((data?.notifications || []).map((item) => item.id));
+    const result = await requestJson('/api/teacher/notifications');
+    if (!data) return;
+    data.notifications = result.notifications || [];
+    updateHeader();
+    if (activeView === 'notifications' || activeView === 'dashboard') render();
+
+    const newest = data.notifications.find((item) => !previousIds.has(item.id));
+    if (newest) showToast(newest.title || 'New notification');
   }
 
   document.querySelector('.navigation').addEventListener('click', (event) => {
