@@ -66,10 +66,39 @@ ADMIN_EMAIL=admin@campusspace.local ADMIN_PASSWORD=YourSecurePassword node backe
 
 The application listens on `http://localhost:3000` by default. Environment variables can be configured in `.env` (see `.env.example`). Set the `PORT` environment variable to use a different port.
 
+### Cloudflare Workers & D1 Deployment
+
+CampusSpace runs natively on Cloudflare Workers using `backend/worker.js` (`cloudflare:node` `handleAsNodeRequest`), Workers Static Assets (`./frontend-dist`), a native D1 database binding (`env.DB`), and a 15-minute Cron Trigger for automated no-show sweeps (`wrangler.jsonc`).
+
+1. Authenticate Wrangler and create your D1 database:
+   ```sh
+   npx wrangler login
+   npx wrangler d1 create campusspace-db
+   ```
+   Copy the returned `database_id` into `d1_databases[0].database_id` in `wrangler.jsonc`.
+2. Apply the SQLite schema to D1 and seed initial data:
+   ```sh
+   npm run cf:d1:schema:remote
+   npm run cf:d1:seed:sql
+   npx wrangler d1 execute campusspace-db --remote --file=.wrangler/d1-seed.sql
+   ```
+   (Alternatively, upload via D1 HTTP API with `CLOUDFLARE_ACCOUNT_ID=<account_id> CLOUDFLARE_D1_DATABASE_ID=<database_id> CLOUDFLARE_API_TOKEN=<api_token> npm run cloudflare:migrate`.)
+3. Set required Worker secrets:
+   ```sh
+   npx wrangler secret put JWT_SECRET
+   npx wrangler secret put CRON_SECRET
+   ```
+4. Test locally or deploy:
+   ```sh
+   npm run cf:d1:schema:local
+   npm run cf:dev
+   npm run cf:deploy
+   ```
+
 ## Active Backend Setup
 
-- **Server Entry Point**: `backend/server.js` (ES Modules) serves the static frontend from `frontend/` and provides API endpoints under `/api`.
-- **Database Engine**: `backend/db.js` provides atomic, serial, queued read/write operations for JSON data files stored in `backend/data/`.
+- **Server Entry Point**: `backend/server.js` (ES Modules) serves the static frontend from `frontend/` (or built `frontend-dist/`) and provides API endpoints under `/api`.
+- **Database Engine**: `backend/db.js` provides atomic, serial, queued read/write operations for local JSON files stored in `backend/data/`, or persistent Cloudflare D1 storage (`collections` or `relational` mode) via `backend/cloudflare-d1-schema.sql` and `npm run cloudflare:migrate`.
 - **Authentication**: JWT stored in an HTTP-only cookie (`token`) or provided via `Authorization: Bearer <token>` header, with role-based access control (`admin`, `student`, `teacher`).
 - **Live Notifications**: Authenticated Server-Sent Events deliver notifications and campus status changes to connected portals. When persistent SSE connections are unavailable, clients poll the event version and refresh their role-scoped notification inbox.
 

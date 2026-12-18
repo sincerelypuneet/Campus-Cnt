@@ -1,12 +1,19 @@
 // backend/services/eventBus.js — Server-Sent Events pub/sub bus with serverless watermark fallback
 import db from '../db.js';
+import { getWorkerEnv, trackBackgroundTask } from '../runtimeEnv.js';
 
 const subscribers = new Set();
 let eventVersion = 0;
 let lastEventAt = null;
 let recentTopics = [];
 const isServerlessWatermarkEnabled = () =>
-  Boolean(process.env.VERCEL || (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY));
+  Boolean(
+    process.env.VERCEL ||
+      getWorkerEnv() ||
+      (process.env.CLOUDFLARE_ACCOUNT_ID &&
+        process.env.CLOUDFLARE_D1_DATABASE_ID &&
+        process.env.CLOUDFLARE_API_TOKEN)
+  );
 
 function writeSseFrame(res, eventName, payload) {
   try {
@@ -24,11 +31,13 @@ export function publishCampusEvent(topic, payload = {}) {
   recentTopics = [topic, ...recentTopics.filter((t) => t !== topic)].slice(0, 6);
 
   if (isServerlessWatermarkEnabled()) {
-    db.write('event_sync.json', {
-      version: Date.now(),
-      lastEventAt: nowIso,
-      topics: recentTopics,
-    }).catch(() => {});
+    trackBackgroundTask(
+      db.write('event_sync.json', {
+        version: Date.now(),
+        lastEventAt: nowIso,
+        topics: recentTopics,
+      })
+    );
   }
 
   const framePayload = {

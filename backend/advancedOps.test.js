@@ -454,51 +454,71 @@ test('Security: Brute-force lock, tokenVersion session revocation, and Admin Aud
   assert.ok((auditBody.logs || []).some((l) => l.action === 'auth.logout_all'));
 });
 
-test('Supabase storage adapter mode in db.js reads, writes, and reports status using REST API', async () => {
-  const prevUrl = process.env.SUPABASE_URL;
-  const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+test('Cloudflare D1 storage adapter mode in db.js reads, writes, and reports status using REST API', async () => {
+  const prevAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const prevDbId = process.env.CLOUDFLARE_D1_DATABASE_ID;
+  const prevToken = process.env.CLOUDFLARE_API_TOKEN;
   const origFetch = global.fetch;
   const memoryStore = new Map();
   const calls = [];
 
-  process.env.SUPABASE_URL = 'https://mock-project.supabase.co/';
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'mock-service-role-key';
+  process.env.CLOUDFLARE_ACCOUNT_ID = 'mock-account-id';
+  process.env.CLOUDFLARE_D1_DATABASE_ID = 'mock-d1-db-id';
+  process.env.CLOUDFLARE_API_TOKEN = 'mock-cf-api-token';
 
   global.fetch = async (url, options = {}) => {
     calls.push({ url: String(url), method: options.method || 'GET', headers: options.headers || {} });
-    const parsedUrl = new URL(String(url));
-    const col = parsedUrl.searchParams.get('collection_name')?.replace(/^eq\./, '');
-    if ((options.method || 'GET') === 'GET') {
+    const body = JSON.parse(options.body || '{}');
+    const sql = String(body.sql || '');
+    const params = Array.isArray(body.params) ? body.params : [];
+
+    if (/^SELECT\s+records\s+FROM/i.test(sql)) {
+      const col = params[0];
       const records = memoryStore.has(col) ? memoryStore.get(col) : [];
-      return new Response(JSON.stringify([{ records }]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response(
+        JSON.stringify({ success: true, result: [{ success: true, results: [{ records: JSON.stringify(records) }] }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
     }
-    const bodyArr = JSON.parse(options.body || '[]');
-    if (Array.isArray(bodyArr) && bodyArr[0]) {
-      memoryStore.set(bodyArr[0].collection_name, bodyArr[0].records);
+
+    if (/^INSERT\s+INTO/i.test(sql)) {
+      const [col, recordsJson] = params;
+      memoryStore.set(col, JSON.parse(recordsJson));
+      return new Response(
+        JSON.stringify({ success: true, result: [{ success: true, results: [], meta: { changes: 1 } }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
     }
-    return new Response(null, { status: 204 });
+
+    return new Response(JSON.stringify({ success: true, result: [{ success: true, results: [] }] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
   };
 
   try {
     const info = db.getStorageInfo();
-    assert.equal(info.mode, 'supabase');
+    assert.equal(info.mode, 'cloudflare-d1');
     assert.equal(info.persistent, true);
 
-    const added = await db.add('audit_logs.json', { id: 'sup-1', action: 'test' });
-    assert.equal(added.id, 'sup-1');
+    const added = await db.add('audit_logs.json', { id: 'cf-1', action: 'test' });
+    assert.equal(added.id, 'cf-1');
     const items = await db.read('audit_logs.json');
     assert.equal(items.length, 1);
     assert.equal(items[0].action, 'test');
 
-    const updated = await db.update('audit_logs.json', 'sup-1', { action: 'updated' });
+    const updated = await db.update('audit_logs.json', 'cf-1', { action: 'updated' });
     assert.equal(updated.action, 'updated');
-    assert.ok(calls.some((c) => c.headers.apikey === 'mock-service-role-key'));
+    assert.ok(calls.some((c) => c.url.includes('/accounts/mock-account-id/d1/database/mock-d1-db-id/query')));
+    assert.ok(calls.some((c) => c.headers.Authorization === 'Bearer mock-cf-api-token'));
   } finally {
     global.fetch = origFetch;
-    if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
-    else delete process.env.SUPABASE_URL;
-    if (prevKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
-    else delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (prevAccountId !== undefined) process.env.CLOUDFLARE_ACCOUNT_ID = prevAccountId;
+    else delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    if (prevDbId !== undefined) process.env.CLOUDFLARE_D1_DATABASE_ID = prevDbId;
+    else delete process.env.CLOUDFLARE_D1_DATABASE_ID;
+    if (prevToken !== undefined) process.env.CLOUDFLARE_API_TOKEN = prevToken;
+    else delete process.env.CLOUDFLARE_API_TOKEN;
   }
 });
 

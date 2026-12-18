@@ -72,48 +72,63 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { campusLocalDateKey, defaultCampusTimeZone, getCampusNowParts } from './utils/campusTime.js';
+import { getEnvVar, getWorkerEnv, isWorkersRuntime } from './runtimeEnv.js';
 
-dotenv.config();
+try {
+  dotenv.config();
+} catch (_) {}
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __filename = import.meta.url && import.meta.url.startsWith('file:')
+  ? fileURLToPath(import.meta.url)
+  : '';
+const __dirname = __filename ? path.dirname(__filename) : process.cwd();
 
 const app = express();
 app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || 'change_this_secret';
 const JWT_EXPIRES_IN = '2h';
 
+function getJwtSecret() {
+  return getEnvVar('JWT_SECRET').trim() || 'change_this_secret';
+}
+
 export function validateProductionSecurityEnv(env = process.env) {
-  const jwtSecret = String(env.JWT_SECRET || '').trim();
+  const jwtSecret = String(env?.JWT_SECRET || '').trim();
   const isWeak =
     !jwtSecret ||
     jwtSecret === 'change_this_secret' ||
     jwtSecret.includes('development_secret') ||
     jwtSecret.length < 16;
   const isNodeTestRunner =
-    Boolean(env.NODE_TEST_CONTEXT) || process.execArgv.includes('--test');
+    Boolean(env?.NODE_TEST_CONTEXT) || (Array.isArray(process.execArgv) && process.execArgv.includes('--test'));
   const requireStrict =
-    env.REQUIRE_STRONG_JWT_SECRET === 'true' ||
-    Boolean(env.VERCEL) ||
-    (env.NODE_ENV === 'production' && !env.VERCEL && !isNodeTestRunner);
+    env?.REQUIRE_STRONG_JWT_SECRET === 'true' ||
+    Boolean(env?.VERCEL) ||
+    (env?.NODE_ENV === 'production' && !env?.VERCEL && !isNodeTestRunner);
 
-  if (isWeak && requireStrict && env.ALLOW_WEAK_JWT_SECRET !== 'true') {
+  if (isWeak && requireStrict && env?.ALLOW_WEAK_JWT_SECRET !== 'true') {
     throw new Error('Production startup aborted: set a strong JWT_SECRET (>= 16 characters).');
   }
-  if (isWeak && env.VERCEL && !isNodeTestRunner) {
+  if (isWeak && env?.VERCEL && !isNodeTestRunner) {
     console.error('[SECURITY] Fallback JWT_SECRET is active on Vercel. Configure JWT_SECRET (>= 32 chars) in Vercel Environment Variables.');
   }
   return { ok: !isWeak, usingDefaultJwtSecret: isWeak };
 }
 
 validateProductionSecurityEnv();
-const cookieOptions = {
-  httpOnly: true,
-  sameSite: 'lax',
-  path: '/',
-  secure: Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production',
-};
+
+function getCookieOptions(req) {
+  const proto = String(req?.headers?.['x-forwarded-proto'] || req?.protocol || '').toLowerCase();
+  const isHttps = Boolean(req?.secure || proto === 'https');
+  const host = String(req?.get?.('host') || '');
+  const isLocalhost = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(host);
+  return {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    secure: isHttps || (!isLocalhost && (Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production')),
+  };
+}
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -149,26 +164,39 @@ app.use('/api', (req, res, next) => {
   return next();
 });
 const builtFrontendDir = path.join(__dirname, '..', 'frontend-dist');
-const frontendDir = fs.existsSync(builtFrontendDir) ? builtFrontendDir : path.join(__dirname, '..', 'frontend');
+let frontendDir = path.join(__dirname, '..', 'frontend');
+let hasLocalStaticDir = false;
+try {
+  if (fs.existsSync(builtFrontendDir)) {
+    frontendDir = builtFrontendDir;
+    hasLocalStaticDir = true;
+  } else if (fs.existsSync(frontendDir)) {
+    hasLocalStaticDir = true;
+  }
+} catch (_) {
+  hasLocalStaticDir = false;
+}
 
-app.use(express.static(frontendDir, {
-  setHeaders(res, filePath) {
-    const requestUrl = res.req?.originalUrl || '';
-    if (/^\/sw\.js(?:\?|$)/.test(requestUrl)) {
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    } else if (/\.html$/i.test(filePath)) {
-      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-    } else if (/\.(css|js)(?:\?|$)/i.test(requestUrl) && /\?[^\s]*v=/.test(requestUrl)) {
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    } else if (/\.js$/i.test(filePath)) {
-      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
-    } else if (/\.css$/i.test(filePath)) {
-      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
-    } else if (/\.((jpg)|(jpeg)|(png)|(webp)|(svg)|(ico))$/i.test(filePath)) {
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    }
-  },
-}));
+if (hasLocalStaticDir) {
+  app.use(express.static(frontendDir, {
+    setHeaders(res, filePath) {
+      const requestUrl = res.req?.originalUrl || '';
+      if (/^\/sw\.js(?:\?|$)/.test(requestUrl)) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      } else if (/\.html$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+      } else if (/\.(css|js)(?:\?|$)/i.test(requestUrl) && /\?[^\s]*v=/.test(requestUrl)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (/\.js$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+      } else if (/\.css$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+      } else if (/\.((jpg)|(jpeg)|(png)|(webp)|(svg)|(ico))$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  }));
+}
 
 /** Health check endpoint */
 app.get('/api/health', (req, res) => {
@@ -182,7 +210,7 @@ app.get('/api/health', (req, res) => {
 
 /** Helper: generate JWT */
 function generateToken(payload) {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN });
 }
 
 async function resolveAuthenticatedAccount(req) {
@@ -192,7 +220,7 @@ async function resolveAuthenticatedAccount(req) {
   }
   if (!token) return { errorStatus: 401, errorMessage: 'Authentication required' };
   try {
-    const payload = jwt.verify(token, JWT_SECRET);
+    const payload = jwt.verify(token, getJwtSecret());
     if (!payload || !payload.id) {
       return { errorStatus: 401, errorMessage: 'Invalid or expired token' };
     }
@@ -491,7 +519,7 @@ app.post('/api/login', loginRateLimiter, async (req, res) => {
     email: user.email,
     tokenVersion: Number(user.tokenVersion || 0),
   });
-  res.cookie('token', token, cookieOptions);
+  res.cookie('token', token, getCookieOptions(req));
   await recordAuditLog({
     actorId: user.id,
     actorEmail: user.email,
@@ -516,7 +544,7 @@ app.post('/api/auth/register', registerRateLimiter, handleAsync(async (req, res)
     email: outcome.user.email,
     tokenVersion: Number(outcome.user.tokenVersion || 0),
   });
-  res.cookie('token', token, cookieOptions);
+  res.cookie('token', token, getCookieOptions(req));
   await recordAuditLog({
     actorId: outcome.user.id,
     actorEmail: outcome.user.email,
@@ -569,7 +597,7 @@ app.post('/api/auth/logout-all', authenticate, handleAsync(async (req, res) => {
       sessionsRevokedAt: new Date().toISOString(),
     });
   }
-  res.clearCookie('token', cookieOptions);
+  res.clearCookie('token', getCookieOptions(req));
   await recordAuditLog({
     actorId: req.user.id,
     actorEmail: req.user.email,
@@ -614,7 +642,7 @@ app.post('/api/auth/change-password', authenticate, handleAsync(async (req, res)
     email: user.email,
     tokenVersion: nextVersion,
   });
-  res.cookie('token', freshToken, cookieOptions);
+  res.cookie('token', freshToken, getCookieOptions(req));
   await recordAuditLog({
     actorId: req.user.id,
     actorEmail: req.user.email,
@@ -629,7 +657,7 @@ app.post('/api/auth/change-password', authenticate, handleAsync(async (req, res)
 
 /** Logout endpoint */
 app.post('/api/logout', (req, res) => {
-  res.clearCookie('token', cookieOptions);
+  res.clearCookie('token', getCookieOptions(req));
   res.json({ message: 'Logged out' });
 });
 
@@ -1216,7 +1244,7 @@ app.post('/api/student/computer-lab-bookings', authenticate, requireRole('studen
   };
   let result = null;
   const storageInfo = db.getStorageInfo();
-  if (storageInfo.mode === 'supabase' && storageInfo.storageMode === 'relational') {
+  if (storageInfo.mode === 'cloudflare-d1' && storageInfo.storageMode === 'relational') {
     const rpcRes = await db.rpc('book_lab_computer_atomic', {
       p_id: bookingId,
       p_lab_id: lab.id,
@@ -1692,7 +1720,7 @@ app.post('/api/student/classroom-reservations', authenticate, requireRole('stude
   };
   let result = null;
   const storageInfo = db.getStorageInfo();
-  if (storageInfo.mode === 'supabase' && storageInfo.storageMode === 'relational') {
+  if (storageInfo.mode === 'cloudflare-d1' && storageInfo.storageMode === 'relational') {
     const rpcRes = await db.rpc('reserve_classroom_atomic', {
       p_id: reservationId,
       p_classroom_id: classroomId,
@@ -2490,14 +2518,36 @@ app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Endpoint not found', path: req.originalUrl });
 });
 
-app.use((req, res) => {
-  res.status(404).sendFile(path.join(frontendDir, '404.html'));
+app.use(async (req, res) => {
+  const assets = getWorkerEnv()?.ASSETS;
+  if (assets && typeof assets.fetch === 'function') {
+    try {
+      const origin = `${req.protocol || 'https'}://${req.get('host') || 'localhost'}`;
+      const assetRes = await assets.fetch(new Request(`${origin}/404.html`));
+      if (assetRes && assetRes.status < 500) {
+        return res.status(404).type('html').send(await assetRes.text());
+      }
+    } catch (_) {}
+  }
+  const notFoundFile = path.join(frontendDir, '404.html');
+  try {
+    if (fs.existsSync(notFoundFile)) {
+      return res.status(404).sendFile(notFoundFile);
+    }
+  } catch (_) {}
+  return res.status(404).type('html').send('<!doctype html><html><body><h1>404 Not Found</h1></body></html>');
 });
 
 export { app };
 export default app;
 
-const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+const isMainModule =
+  !isWorkersRuntime() &&
+  typeof process !== 'undefined' &&
+  Array.isArray(process.argv) &&
+  process.argv[1] &&
+  __filename &&
+  __filename === path.resolve(process.argv[1]);
 if (isMainModule) {
   const noShowTimer = setInterval(() => {
     releaseExpiredNoShows().catch(() => {});

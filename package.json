@@ -12,7 +12,13 @@
     "build:frontend": "node scripts/build-frontend.mjs",
     "pretest": "npm run build",
     "test": "node scripts/run-tests.mjs",
-    "supabase:migrate": "node backend/migrate-to-supabase.js",
+    "cf:dev": "npm run build && wrangler dev",
+    "cf:deploy": "npm run build && wrangler deploy",
+    "cf:types": "wrangler types --include-runtime=false",
+    "cf:d1:schema:local": "wrangler d1 execute campusspace-db --local --file=backend/cloudflare-d1-schema.sql",
+    "cf:d1:schema:remote": "wrangler d1 execute campusspace-db --remote --file=backend/cloudflare-d1-schema.sql",
+    "cf:d1:seed:sql": "node backend/migrate-to-cloudflare.js --out=.wrangler/d1-seed.sql",
+    "cloudflare:migrate": "node backend/migrate-to-cloudflare.js",
     "init-db": "node backend/init.js",
     "admin:password": "node backend/reset-admin-password.js"
   },
@@ -25,11 +31,11 @@
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
-    "nodemailer": "^10.6.6",
-    "supabase": "^3.6.0"
+    "nodemailer": "^10.6.6"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.9",
+    "wrangler": "^4.176.0"
   }
 }

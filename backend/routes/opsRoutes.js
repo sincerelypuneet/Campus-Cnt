@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import db from '../db.js';
+import { getEnvVar } from '../runtimeEnv.js';
 import {
   findAvailableClassrooms,
   isValidDateKey,
@@ -136,7 +137,7 @@ export function createOpsRouter({
   }));
 
   async function handleCronNoShowSweep(req, res) {
-    const configuredSecret = String(process.env.CRON_SECRET || '').trim();
+    const configuredSecret = getEnvVar('CRON_SECRET').trim();
     if (configuredSecret.length < 16) {
       return res.status(503).json({ message: 'CRON_SECRET (>= 16 chars) is not configured.' });
     }

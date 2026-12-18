@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import db from '../db.js';
+import { getEnvVar } from '../runtimeEnv.js';
 import { computeFloorStatusSnapshot } from '../services/floorStatusService.js';
 import {
   cancelRecurringBookingSeries,
@@ -51,7 +52,7 @@ function sanitizeText(value, maxLen = 200) {
 }
 
 function calendarFeedSecret() {
-  return String(process.env.CALENDAR_FEED_SECRET || process.env.JWT_SECRET || 'change_this_secret');
+  return getEnvVar('CALENDAR_FEED_SECRET').trim() || getEnvVar('JWT_SECRET').trim() || 'change_this_secret';
 }
 
 export function createCalendarFeedToken(userId) {

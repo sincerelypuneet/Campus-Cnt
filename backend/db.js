@@ -4,12 +4,16 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import { fileURLToPath } from 'url';
+import { getEnvVar, getWorkerEnv } from './runtimeEnv.js';
 
-const bundledDataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'data');
+const moduleDir = import.meta.url && import.meta.url.startsWith('file:')
+  ? path.dirname(fileURLToPath(import.meta.url))
+  : process.cwd();
+const bundledDataDir = path.resolve(moduleDir, 'data');
 const pendingWrites = new Map(); // fileName -> promise chain
 const seededDirs = new Map(); // dirPath -> promise
 
-const SUPABASE_TABLE = process.env.SUPABASE_COLLECTION_TABLE || 'campusspace_collections';
+const SQL_IDENTIFIER_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 
 export const RELATIONAL_TABLE_MAP = {
   'users.json': 'campus_users',
@@ -43,33 +47,54 @@ const RELATIONAL_FILTER_COLUMNS = {
   'audit_logs.json': { actorId: 'actor_id', action: 'action' },
 };
 
+function getCollectionTableName() {
+  const configured = getEnvVar('CLOUDFLARE_D1_COLLECTION_TABLE').trim() || 'campusspace_collections';
+  return SQL_IDENTIFIER_RE.test(configured) ? configured : 'campusspace_collections';
+}
+
 function resolveDataDir() {
-  const configured = typeof process.env.CAMPUS_DATA_DIR === 'string' ? process.env.CAMPUS_DATA_DIR.trim() : '';
+  const configured = getEnvVar('CAMPUS_DATA_DIR').trim();
   if (configured) return path.resolve(configured);
   return process.env.VERCEL ? path.join('/tmp', 'campusspace-data') : bundledDataDir;
 }
 
-function getSupabaseConfig() {
-  const url = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  if (!url || !serviceKey) return null;
-  const storageMode = String(process.env.SUPABASE_STORAGE_MODE || 'collections').trim().toLowerCase() === 'relational'
+function getCloudflareD1Config() {
+  const workerEnv = getWorkerEnv();
+  const binding = workerEnv && workerEnv.DB && typeof workerEnv.DB.prepare === 'function' ? workerEnv.DB : null;
+  const storageMode = getEnvVar('CLOUDFLARE_STORAGE_MODE').trim().toLowerCase() === 'relational'
     ? 'relational'
     : 'collections';
-  return { url, serviceKey, storageMode };
+  if (binding) {
+    return { binding, storageMode };
+  }
+  const accountId = getEnvVar('CLOUDFLARE_ACCOUNT_ID').trim();
+  const databaseId = getEnvVar('CLOUDFLARE_D1_DATABASE_ID').trim();
+  const apiToken = getEnvVar('CLOUDFLARE_API_TOKEN').trim();
+  if (!accountId || !databaseId || !apiToken) return null;
+  return { accountId, databaseId, apiToken, storageMode };
 }
 
 function getStorageInfo() {
-  const supabase = getSupabaseConfig();
-  if (supabase) {
+  const d1 = getCloudflareD1Config();
+  if (d1) {
+    const via = d1.binding ? 'worker-binding' : 'rest-api';
+    const baseLabel = d1.binding ? 'Cloudflare D1 Binding' : 'Cloudflare D1';
     return {
-      mode: 'supabase',
-      storageMode: supabase.storageMode,
+      mode: 'cloudflare-d1',
+      via,
+      storageMode: d1.storageMode,
       persistent: true,
-      label: supabase.storageMode === 'relational'
-        ? 'Supabase Postgres (Relational)'
-        : 'Supabase Postgres',
-      table: SUPABASE_TABLE,
+      label: d1.storageMode === 'relational'
+        ? `${baseLabel} (Relational)`
+        : baseLabel,
+      table: getCollectionTableName(),
+    };
+  }
+  if (getWorkerEnv()) {
+    return {
+      mode: 'worker-unconfigured',
+      persistent: false,
+      label: 'Cloudflare Worker (D1 binding DB not configured)',
     };
   }
   if (process.env.VERCEL) {
@@ -90,6 +115,18 @@ function defaultValueFor(fileName) {
   return fileName === 'settings.json' ? {} : [];
 }
 
+function parseJsonValue(raw, fallback) {
+  if (raw === undefined || raw === null) return fallback;
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+  return raw;
+}
+
 async function readBundledSeed(fileName) {
   try {
     const raw = await fs.readFile(path.join(bundledDataDir, fileName), 'utf8');
@@ -99,51 +136,71 @@ async function readBundledSeed(fileName) {
   }
 }
 
-async function supabaseFetch(config, queryPath, options = {}) {
-  const response = await fetch(`${config.url}/rest/v1/${queryPath}`, {
-    ...options,
+async function d1Query(config, sql, params = []) {
+  const boundParams = (Array.isArray(params) ? params : []).map((v) => (v === undefined ? null : v));
+  if (config.binding) {
+    const stmt = config.binding.prepare(sql);
+    const bound = boundParams.length > 0 ? stmt.bind(...boundParams) : stmt;
+    const returnsRows = /^\s*SELECT\b/i.test(sql) || /\bRETURNING\b/i.test(sql);
+    const out = returnsRows ? await bound.all() : await bound.run();
+    if (out && out.success === false) {
+      throw new Error(`Cloudflare D1 storage error: ${out.error || 'Statement failed'}`);
+    }
+    return {
+      results: Array.isArray(out?.results) ? out.results : [],
+      meta: out?.meta || {},
+    };
+  }
+
+  const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(config.accountId)}/d1/database/${encodeURIComponent(config.databaseId)}/query`;
+  const response = await fetch(url, {
+    method: 'POST',
     headers: {
-      apikey: config.serviceKey,
-      Authorization: `Bearer ${config.serviceKey}`,
+      Authorization: `Bearer ${config.apiToken}`,
       'Content-Type': 'application/json',
-      ...(options.headers || {}),
     },
+    body: JSON.stringify({ sql, params: boundParams }),
   });
   if (!response.ok) {
     const text = await response.text().catch(() => '');
-    throw new Error(`Supabase storage error (${response.status}): ${text || response.statusText}`);
+    throw new Error(`Cloudflare D1 storage error (${response.status}): ${text || response.statusText}`);
   }
-  if (response.status === 204) return null;
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  const payload = await response.json().catch(() => null);
+  if (!payload || payload.success === false) {
+    const msg = payload?.errors?.[0]?.message || 'Cloudflare D1 query failed';
+    throw new Error(`Cloudflare D1 storage error: ${msg}`);
+  }
+  const first = Array.isArray(payload.result) ? payload.result[0] : payload.result;
+  if (first && first.success === false) {
+    throw new Error(`Cloudflare D1 storage error: ${first.error || 'Statement failed'}`);
+  }
+  return {
+    results: Array.isArray(first?.results) ? first.results : [],
+    meta: first?.meta || {},
+  };
 }
 
-async function readFromSupabase(config, fileName) {
-  const rows = await supabaseFetch(
+async function readFromD1(config, fileName) {
+  const table = getCollectionTableName();
+  const { results } = await d1Query(
     config,
-    `${encodeURIComponent(SUPABASE_TABLE)}?collection_name=eq.${encodeURIComponent(fileName)}&select=records`
+    `SELECT records FROM ${table} WHERE collection_name = ? LIMIT 1`,
+    [fileName]
   );
-  if (Array.isArray(rows) && rows.length > 0 && rows[0].records !== undefined) {
-    return rows[0].records;
+  if (results.length > 0 && results[0]?.records !== undefined) {
+    return parseJsonValue(results[0].records, defaultValueFor(fileName));
   }
   const initial = await readBundledSeed(fileName);
-  await writeToSupabase(config, fileName, initial);
+  await writeToD1(config, fileName, initial);
   return initial;
 }
 
-async function writeToSupabase(config, fileName, data) {
-  await supabaseFetch(
+async function writeToD1(config, fileName, data) {
+  const table = getCollectionTableName();
+  await d1Query(
     config,
-    `${encodeURIComponent(SUPABASE_TABLE)}?on_conflict=collection_name`,
-    {
-      method: 'POST',
-      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify([{
-        collection_name: fileName,
-        records: data,
-        updated_at: new Date().toISOString(),
-      }]),
-    }
+    `INSERT INTO ${table} (collection_name, records, updated_at) VALUES (?, ?, ?) ON CONFLICT(collection_name) DO UPDATE SET records = excluded.records, updated_at = excluded.updated_at`,
+    [fileName, JSON.stringify(data), new Date().toISOString()]
   );
 }
 
@@ -167,7 +224,7 @@ export function toRelationalRow(fileName, record) {
     id,
     created_at: asIsoOrNow(normalized.createdAt),
     updated_at: new Date().toISOString(),
-    data: normalized,
+    data: JSON.stringify(normalized),
   };
 
   switch (fileName) {
@@ -178,7 +235,7 @@ export function toRelationalRow(fileName, record) {
         role: normalized.role || null,
         student_id: normalized.studentId || null,
         teacher_id: normalized.teacherId || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'students.json':
       return {
@@ -188,14 +245,14 @@ export function toRelationalRow(fileName, record) {
         department: normalized.department || null,
         program: normalized.program || null,
         semester: normalized.semester || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'teachers.json':
       return {
         ...base,
         email: normalized.email || null,
         department_id: normalized.departmentId || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'classrooms.json':
       return {
@@ -203,7 +260,7 @@ export function toRelationalRow(fileName, record) {
         room_number: normalized.roomNumber || normalized.name || null,
         building: normalized.building || null,
         floor: normalized.floor !== undefined && normalized.floor !== null ? String(normalized.floor) : null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'laboratories.json':
       return {
@@ -211,7 +268,7 @@ export function toRelationalRow(fileName, record) {
         name: normalized.name || null,
         category: normalized.category || null,
         building: normalized.building || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'timetable.json':
       return {
@@ -219,7 +276,7 @@ export function toRelationalRow(fileName, record) {
         day: normalized.day || null,
         teacher_id: normalized.teacherId || null,
         classroom_id: normalized.classroomId || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'classroom_reservations.json':
       return {
@@ -228,7 +285,7 @@ export function toRelationalRow(fileName, record) {
         student_id: normalized.studentId || null,
         date: normalized.date || null,
         status: normalized.status || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'lab_bookings.json':
       return {
@@ -238,7 +295,7 @@ export function toRelationalRow(fileName, record) {
         user_id: normalized.userId || normalized.studentId || null,
         date: normalized.date || null,
         status: normalized.status || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'maintenance.json':
       return {
@@ -248,14 +305,14 @@ export function toRelationalRow(fileName, record) {
         classroom_id: normalized.classroomId || null,
         date: normalized.date || normalized.startDate || null,
         status: normalized.status || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'notifications.json':
       return {
         ...base,
         user_id: normalized.userId || null,
         target_role: normalized.targetRole || null,
-        read: Boolean(normalized.read),
+        read: normalized.read ? 1 : 0,
       };
     case 'timetable_overrides.json':
       return {
@@ -265,7 +322,7 @@ export function toRelationalRow(fileName, record) {
         start_date: normalized.startDate || normalized.date || null,
         end_date: normalized.endDate || normalized.date || null,
         mode: normalized.mode || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'push_subscriptions.json':
       return {
@@ -273,7 +330,7 @@ export function toRelationalRow(fileName, record) {
         user_id: normalized.userId || null,
         role: normalized.role || null,
         endpoint: normalized.endpoint || null,
-        active: normalized.active !== false,
+        active: normalized.active !== false ? 1 : 0,
       };
     case 'audit_logs.json':
       return {
@@ -286,51 +343,61 @@ export function toRelationalRow(fileName, record) {
   }
 }
 
-async function readAllRelational(config, tableName, selectCols = 'data', extraQuery = '') {
+async function readAllRelational(config, tableName, selectCols = 'data', whereSql = '', whereParams = []) {
+  const safeCols = selectCols === 'id' ? 'id' : 'data';
+  const whereClause = whereSql ? ` WHERE ${whereSql}` : '';
   const pageSize = 1000;
   let offset = 0;
   const allRows = [];
-  const suffix = extraQuery ? `&${extraQuery}` : '';
+
   while (true) {
-    const chunk = await supabaseFetch(
+    const { results: chunk } = await d1Query(
       config,
-      `${encodeURIComponent(tableName)}?select=${encodeURIComponent(selectCols)}${suffix}&order=created_at.asc,id.asc&limit=${pageSize}&offset=${offset}`,
-      { headers: { Range: `${offset}-${offset + pageSize - 1}` } }
+      `SELECT ${safeCols} FROM ${tableName}${whereClause} ORDER BY created_at ASC, id ASC LIMIT ? OFFSET ?`,
+      [...whereParams, pageSize, offset]
     );
     if (!Array.isArray(chunk) || chunk.length === 0) break;
     allRows.push(...chunk);
     if (chunk.length < pageSize) break;
     offset += pageSize;
   }
-  return selectCols === 'data'
-    ? allRows.map((row) => (row && row.data !== undefined ? row.data : row))
+
+  return safeCols === 'data'
+    ? allRows.map((row) => (row && row.data !== undefined ? parseJsonValue(row.data, row) : row))
     : allRows;
 }
 
 async function upsertRelationalRows(config, tableName, fileName, records) {
   const rows = (Array.isArray(records) ? records : []).map((r) => toRelationalRow(fileName, r));
-  for (let i = 0; i < rows.length; i += 500) {
-    const batch = rows.slice(i, i + 500);
-    await supabaseFetch(
+  if (rows.length === 0) return;
+
+  const cols = Object.keys(rows[0]);
+  const updateCols = cols.filter((c) => c !== 'id' && c !== 'created_at');
+  // Respect Cloudflare D1's 100 bound-parameter limit per SQL query
+  const maxRowsPerStmt = Math.max(1, Math.floor(90 / cols.length));
+  const rowPlaceholders = `(${cols.map(() => '?').join(', ')})`;
+  const updateSql = updateCols.map((c) => `${c} = excluded.${c}`).join(', ');
+
+  for (let i = 0; i < rows.length; i += maxRowsPerStmt) {
+    const batch = rows.slice(i, i + maxRowsPerStmt);
+    const valuesSql = batch.map(() => rowPlaceholders).join(', ');
+    const params = batch.flatMap((row) => cols.map((c) => row[c]));
+    await d1Query(
       config,
-      `${encodeURIComponent(tableName)}?on_conflict=id`,
-      {
-        method: 'POST',
-        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify(batch),
-      }
+      `INSERT INTO ${tableName} (${cols.join(', ')}) VALUES ${valuesSql} ON CONFLICT(id) DO UPDATE SET ${updateSql}`,
+      params
     );
   }
 }
 
 async function deleteRelationalIds(config, tableName, ids) {
   const uniqueIds = Array.from(new Set((Array.isArray(ids) ? ids : []).filter(Boolean)));
-  for (let i = 0; i < uniqueIds.length; i += 150) {
-    const slice = uniqueIds.slice(i, i + 150).map((id) => `"${String(id).replace(/"/g, '\\"')}"`);
-    await supabaseFetch(
+  for (let i = 0; i < uniqueIds.length; i += 500) {
+    const slice = uniqueIds.slice(i, i + 500);
+    await d1Query(
       config,
-      `${encodeURIComponent(tableName)}?id=in.(${encodeURIComponent(slice.join(','))})`,
-      { method: 'DELETE', headers: { Prefer: 'return=minimal' } }
+      `DELETE FROM ${tableName} WHERE id IN (SELECT value FROM json_each(?))`,
+      [JSON.stringify(slice)]
     );
   }
 }
@@ -338,11 +405,7 @@ async function deleteRelationalIds(config, tableName, ids) {
 async function writeFullRelational(config, tableName, fileName, records) {
   const list = Array.isArray(records) ? records : [];
   if (list.length === 0) {
-    await supabaseFetch(
-      config,
-      `${encodeURIComponent(tableName)}?id=not.is.null`,
-      { method: 'DELETE', headers: { Prefer: 'return=minimal' } }
-    );
+    await d1Query(config, `DELETE FROM ${tableName}`);
     return;
   }
   await upsertRelationalRows(config, tableName, fileName, list);
@@ -355,7 +418,7 @@ async function writeFullRelational(config, tableName, fileName, records) {
 }
 
 async function ensureStore() {
-  if (getSupabaseConfig()) return;
+  if (getCloudflareD1Config()) return;
   const activeDir = resolveDataDir();
   if (seededDirs.has(activeDir)) return seededDirs.get(activeDir);
 
@@ -393,13 +456,13 @@ function resolveFile(fileName) {
   return fullPath;
 }
 
-/** Load JSON, handling corrupted files or Supabase storage */
+/** Load JSON, handling corrupted files or Cloudflare D1 storage */
 async function read(fileName) {
-  const supabase = getSupabaseConfig();
-  if (supabase) {
-    const tableName = getRelationalTable(supabase, fileName);
-    if (tableName) return readAllRelational(supabase, tableName);
-    return readFromSupabase(supabase, fileName);
+  const d1 = getCloudflareD1Config();
+  if (d1) {
+    const tableName = getRelationalTable(d1, fileName);
+    if (tableName) return readAllRelational(d1, tableName);
+    return readFromD1(d1, fileName);
   }
   await ensureStore();
   const filePath = resolveFile(fileName);
@@ -421,16 +484,16 @@ async function read(fileName) {
   }
 }
 
-/** Atomic write with backup or Supabase upsert */
+/** Atomic write with backup or Cloudflare D1 upsert */
 async function write(fileName, data) {
-  const supabase = getSupabaseConfig();
-  if (supabase) {
-    const tableName = getRelationalTable(supabase, fileName);
+  const d1 = getCloudflareD1Config();
+  if (d1) {
+    const tableName = getRelationalTable(d1, fileName);
     if (tableName) {
-      await writeFullRelational(supabase, tableName, fileName, data);
+      await writeFullRelational(d1, tableName, fileName, data);
       return;
     }
-    await writeToSupabase(supabase, fileName, data);
+    await writeToD1(d1, fileName, data);
     return;
   }
   await ensureStore();
@@ -485,11 +548,11 @@ function generateId() {
 async function add(fileName, record) {
   const id = record?.id || generateId();
   const newRecord = { id, ...record };
-  const supabase = getSupabaseConfig();
-  const tableName = getRelationalTable(supabase, fileName);
-  if (supabase && tableName) {
+  const d1 = getCloudflareD1Config();
+  const tableName = getRelationalTable(d1, fileName);
+  if (d1 && tableName) {
     return queueWrite(fileName, async () => {
-      await upsertRelationalRows(supabase, tableName, fileName, [newRecord]);
+      await upsertRelationalRows(d1, tableName, fileName, [newRecord]);
       return newRecord;
     });
   }
@@ -504,15 +567,15 @@ async function add(fileName, record) {
 
 async function addIf(fileName, record, conflictsWith) {
   const newRecord = { id: record?.id || generateId(), ...record };
-  const supabase = getSupabaseConfig();
-  const tableName = getRelationalTable(supabase, fileName);
+  const d1 = getCloudflareD1Config();
+  const tableName = getRelationalTable(d1, fileName);
   return queueWrite(fileName, async () => {
     const data = await read(fileName);
     if (!Array.isArray(data)) throw new Error(`${fileName} is not an array`);
     const conflict = data.find(conflictsWith);
     if (conflict) return { inserted: false, conflict };
-    if (supabase && tableName) {
-      await upsertRelationalRows(supabase, tableName, fileName, [newRecord]);
+    if (d1 && tableName) {
+      await upsertRelationalRows(d1, tableName, fileName, [newRecord]);
       return { inserted: true, record: newRecord };
     }
     data.push(newRecord);
@@ -522,12 +585,12 @@ async function addIf(fileName, record, conflictsWith) {
 }
 
 async function mutate(fileName, operation) {
-  const supabase = getSupabaseConfig();
-  const tableName = getRelationalTable(supabase, fileName);
+  const d1 = getCloudflareD1Config();
+  const tableName = getRelationalTable(d1, fileName);
   return queueWrite(fileName, async () => {
     const data = await read(fileName);
     if (!Array.isArray(data)) throw new Error(`${fileName} is not an array`);
-    if (supabase && tableName) {
+    if (d1 && tableName) {
       const beforeById = new Map(data.map((r) => [r?.id, JSON.stringify(r)]));
       const outcome = operation(data);
       if (outcome.changed) {
@@ -538,10 +601,10 @@ async function mutate(fileName, operation) {
         });
         const removedIds = Array.from(beforeById.keys()).filter((id) => id && !afterIds.has(id));
         if (changedRecords.length > 0) {
-          await upsertRelationalRows(supabase, tableName, fileName, changedRecords);
+          await upsertRelationalRows(d1, tableName, fileName, changedRecords);
         }
         if (removedIds.length > 0) {
-          await deleteRelationalIds(supabase, tableName, removedIds);
+          await deleteRelationalIds(d1, tableName, removedIds);
         }
       }
       return outcome.value;
@@ -554,21 +617,20 @@ async function mutate(fileName, operation) {
 
 /** Update an existing record by id */
 async function update(fileName, id, patch) {
-  const supabase = getSupabaseConfig();
-  const tableName = getRelationalTable(supabase, fileName);
-  if (supabase && tableName) {
+  const d1 = getCloudflareD1Config();
+  const tableName = getRelationalTable(d1, fileName);
+  if (d1 && tableName) {
     return queueWrite(fileName, async () => {
       const existing = await getById(fileName, id);
       if (!existing) return null;
       const updated = { ...existing, ...patch };
-      await supabaseFetch(
-        supabase,
-        `${encodeURIComponent(tableName)}?id=eq.${encodeURIComponent(id)}`,
-        {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify(toRelationalRow(fileName, updated)),
-        }
+      const row = toRelationalRow(fileName, updated);
+      const updateCols = Object.keys(row).filter((c) => c !== 'id' && c !== 'created_at');
+      const setSql = updateCols.map((c) => `${c} = ?`).join(', ');
+      await d1Query(
+        d1,
+        `UPDATE ${tableName} SET ${setSql} WHERE id = ?`,
+        [...updateCols.map((c) => row[c]), id]
       );
       return updated;
     });
@@ -587,15 +649,11 @@ async function update(fileName, id, patch) {
 
 /** Delete a record by id */
 async function del(fileName, id) {
-  const supabase = getSupabaseConfig();
-  const tableName = getRelationalTable(supabase, fileName);
-  if (supabase && tableName) {
+  const d1 = getCloudflareD1Config();
+  const tableName = getRelationalTable(d1, fileName);
+  if (d1 && tableName) {
     return queueWrite(fileName, async () => {
-      await supabaseFetch(
-        supabase,
-        `${encodeURIComponent(tableName)}?id=eq.${encodeURIComponent(id)}`,
-        { method: 'DELETE', headers: { Prefer: 'return=minimal' } }
-      );
+      await d1Query(d1, `DELETE FROM ${tableName} WHERE id = ?`, [id]);
     });
   }
   return queueWrite(fileName, async () => {
@@ -608,15 +666,16 @@ async function del(fileName, id) {
 
 /** Find a record by id */
 async function getById(fileName, id) {
-  const supabase = getSupabaseConfig();
-  const tableName = getRelationalTable(supabase, fileName);
-  if (supabase && tableName) {
-    const rows = await supabaseFetch(
-      supabase,
-      `${encodeURIComponent(tableName)}?id=eq.${encodeURIComponent(id)}&select=data&limit=1`
+  const d1 = getCloudflareD1Config();
+  const tableName = getRelationalTable(d1, fileName);
+  if (d1 && tableName) {
+    const { results } = await d1Query(
+      d1,
+      `SELECT data FROM ${tableName} WHERE id = ? LIMIT 1`,
+      [id]
     );
-    if (Array.isArray(rows) && rows[0]) {
-      return rows[0].data !== undefined ? rows[0].data : rows[0];
+    if (results[0]) {
+      return results[0].data !== undefined ? parseJsonValue(results[0].data, results[0]) : results[0];
     }
     return null;
   }
@@ -639,22 +698,24 @@ async function query(fileName, filters = {}) {
   }
   const criteria = filters && typeof filters === 'object' ? filters : {};
   const entries = Object.entries(criteria).filter(([, v]) => v !== undefined);
-  const supabase = getSupabaseConfig();
-  const tableName = getRelationalTable(supabase, fileName);
+  const d1 = getCloudflareD1Config();
+  const tableName = getRelationalTable(d1, fileName);
 
-  if (supabase && tableName && entries.length > 0) {
+  if (d1 && tableName && entries.length > 0) {
     const colMap = RELATIONAL_FILTER_COLUMNS[fileName] || {};
-    const postgrestFilters = [];
+    const whereClauses = [];
+    const whereParams = [];
     const remainingEntries = [];
     for (const [key, val] of entries) {
       const col = colMap[key];
       if (col && (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean')) {
-        postgrestFilters.push(`${encodeURIComponent(col)}=eq.${encodeURIComponent(String(val))}`);
+        whereClauses.push(`${col} = ?`);
+        whereParams.push(typeof val === 'boolean' ? (val ? 1 : 0) : val);
       } else {
         remainingEntries.push([key, val]);
       }
     }
-    const records = await readAllRelational(supabase, tableName, 'data', postgrestFilters.join('&'));
+    const records = await readAllRelational(d1, tableName, 'data', whereClauses.join(' AND '), whereParams);
     if (remainingEntries.length === 0) return records;
     return records.filter((item) =>
       item &&
@@ -671,22 +732,137 @@ async function query(fileName, filters = {}) {
   );
 }
 
-/** Invoke a Supabase Postgres RPC when configured; returns { ok: false, skipped: true } locally */
+/** Execute atomic SQL operations in Cloudflare D1 when configured; returns { ok: false, skipped: true } locally */
 async function rpc(fnName, params = {}) {
-  const supabase = getSupabaseConfig();
-  if (!supabase) return { ok: false, skipped: true, data: null };
+  const d1 = getCloudflareD1Config();
+  if (!d1) return { ok: false, skipped: true, data: null };
+
   try {
-    const data = await supabaseFetch(
-      supabase,
-      `rpc/${encodeURIComponent(fnName)}`,
-      {
-        method: 'POST',
-        body: JSON.stringify(params || {}),
-      }
-    );
-    return { ok: true, skipped: false, data };
+    if (fnName === 'consume_rate_limit') {
+      const bucketKey = String(params.p_bucket_key || '');
+      const windowMs = Math.max(1000, Number(params.p_window_ms) || 60000);
+      const max = Math.max(1, Number(params.p_max) || 60);
+      const nowMs = Date.now();
+      const nextResetMs = nowMs + windowMs;
+      const nowIso = new Date(nowMs).toISOString();
+      const { results } = await d1Query(
+        d1,
+        `INSERT INTO campus_rate_limits (bucket_key, count, reset_at, updated_at)
+         VALUES (?, 1, ?, ?)
+         ON CONFLICT(bucket_key) DO UPDATE SET
+           count = CASE WHEN campus_rate_limits.reset_at <= ? THEN 1 ELSE campus_rate_limits.count + 1 END,
+           reset_at = CASE WHEN campus_rate_limits.reset_at <= ? THEN excluded.reset_at ELSE campus_rate_limits.reset_at END,
+           updated_at = excluded.updated_at
+         RETURNING count, reset_at`,
+        [bucketKey, nextResetMs, nowIso, nowMs, nowMs]
+      );
+      const row = results[0] || {};
+      const count = Number(row.count || 1);
+      const resetAt = Number(row.reset_at || nextResetMs);
+      return {
+        ok: true,
+        skipped: false,
+        data: {
+          allowed: count <= max,
+          count,
+          retry_after_seconds: Math.max(1, Math.ceil((resetAt - nowMs) / 1000)),
+        },
+      };
+    }
+
+    if (fnName === 'reserve_classroom_atomic') {
+      const id = String(params.p_id || '');
+      const classroomId = String(params.p_classroom_id || '');
+      const studentId = String(params.p_student_id || '');
+      const date = String(params.p_date || '');
+      const startTime = String(params.p_start_time || '');
+      const endTime = String(params.p_end_time || '');
+      const payload = params.p_payload && typeof params.p_payload === 'object' ? params.p_payload : {};
+      const nowIso = new Date().toISOString();
+      const { results, meta } = await d1Query(
+        d1,
+        `INSERT INTO campus_classroom_reservations (id, classroom_id, student_id, date, status, active, created_at, updated_at, data)
+         SELECT ?, ?, ?, ?, ?, 1, ?, ?, ?
+         WHERE NOT EXISTS (
+           SELECT 1 FROM campus_classroom_reservations
+           WHERE classroom_id = ?
+             AND date = ?
+             AND active = 1
+             AND lower(coalesce(status, 'confirmed')) NOT IN ('cancelled', 'canceled', 'rejected', 'denied', 'expired', 'completed', 'resolved', 'released')
+             AND json_extract(data, '$.startTime') < ?
+             AND json_extract(data, '$.endTime') > ?
+         )`,
+        [
+          id,
+          classroomId,
+          studentId,
+          date,
+          payload.status || 'confirmed',
+          asIsoOrNow(payload.createdAt),
+          nowIso,
+          JSON.stringify(payload),
+          classroomId,
+          date,
+          endTime,
+          startTime,
+        ]
+      );
+      const inserted = results[0]?.inserted !== undefined
+        ? Boolean(results[0].inserted)
+        : Number(meta?.changes || 0) > 0;
+      return { ok: true, skipped: false, data: { inserted, id } };
+    }
+
+    if (fnName === 'book_lab_computer_atomic') {
+      const id = String(params.p_id || '');
+      const labId = String(params.p_lab_id || '');
+      const computerId = String(params.p_computer_id || '');
+      const userId = String(params.p_user_id || '');
+      const date = String(params.p_date || '');
+      const startTime = String(params.p_start_time || '');
+      const endTime = String(params.p_end_time || '');
+      const payload = params.p_payload && typeof params.p_payload === 'object' ? params.p_payload : {};
+      const nowIso = new Date().toISOString();
+      const { results, meta } = await d1Query(
+        d1,
+        `INSERT INTO campus_lab_bookings (id, lab_id, computer_id, user_id, date, status, active, created_at, updated_at, data)
+         SELECT ?, ?, ?, ?, ?, ?, 1, ?, ?, ?
+         WHERE NOT EXISTS (
+           SELECT 1 FROM campus_lab_bookings
+           WHERE lab_id = ?
+             AND computer_id = ?
+             AND date = ?
+             AND active = 1
+             AND lower(coalesce(status, '')) IN ('confirmed', 'approved')
+             AND json_extract(data, '$.startTime') < ?
+             AND json_extract(data, '$.endTime') > ?
+         )`,
+        [
+          id,
+          labId,
+          computerId,
+          userId,
+          date,
+          payload.status || 'confirmed',
+          asIsoOrNow(payload.createdAt),
+          nowIso,
+          JSON.stringify(payload),
+          labId,
+          computerId,
+          date,
+          endTime,
+          startTime,
+        ]
+      );
+      const inserted = results[0]?.inserted !== undefined
+        ? Boolean(results[0].inserted)
+        : Number(meta?.changes || 0) > 0;
+      return { ok: true, skipped: false, data: { inserted, id } };
+    }
+
+    return { ok: false, skipped: false, error: `Unsupported D1 RPC: ${fnName}`, data: null };
   } catch (err) {
-    return { ok: false, skipped: false, error: err.message || 'RPC call failed', data: null };
+    return { ok: false, skipped: false, error: err.message || 'Cloudflare D1 operation failed', data: null };
   }
 }
 

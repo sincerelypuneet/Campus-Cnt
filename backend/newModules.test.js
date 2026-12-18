@@ -82,7 +82,7 @@ test('Settings API validates operating hours, diagnostics, and enforces student 
   const getRes = await fetch(`${baseUrl}/api/admin/settings`, { headers: { Cookie: adminCookie } });
   assert.equal(getRes.status, 200);
   const initial = await getRes.json();
-  assert.ok(['local-json', 'vercel-tmp-json', 'supabase'].includes(initial.diagnostics.storage.mode));
+  assert.ok(['local-json', 'vercel-tmp-json', 'cloudflare-d1'].includes(initial.diagnostics.storage.mode));
 
   const badRes = await fetch(`${baseUrl}/api/admin/settings`, {
     method: 'PUT',

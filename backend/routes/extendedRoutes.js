@@ -25,6 +25,7 @@ import {
 import { publishCampusEvent } from '../services/eventBus.js';
 import { recordAuditLog } from '../services/auditService.js';
 import { computeFloorStatusSnapshot } from '../services/floorStatusService.js';
+import { getEnvVar } from '../runtimeEnv.js';
 import {
   createRoomQrToken,
   expandApprovedEventsToReservations,
@@ -892,8 +893,8 @@ export function createExtendedRouter({
 
   router.get('/admin/settings', authenticate, requireRole('admin'), handleAsync(async (req, res) => {
     const settings = await getCampusSettings();
-    const jwtSecret = String(process.env.JWT_SECRET || '').trim();
-    const cronSecret = String(process.env.CRON_SECRET || '').trim();
+    const jwtSecret = getEnvVar('JWT_SECRET').trim();
+    const cronSecret = getEnvVar('CRON_SECRET').trim();
     res.json({
       settings,
       diagnostics: {

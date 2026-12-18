@@ -1,3 +1,5 @@
+import { getEnvVar } from '../runtimeEnv.js';
+
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const WEEKDAY_INDEX = new Map(WEEKDAYS.map((day, index) => [day.toLowerCase(), index]));
 const formatterCache = new Map();
@@ -27,12 +29,12 @@ function getFormatter(timeZone) {
  * semantics under `node --test` unless CAMPUS_TIMEZONE or VERCEL is set.
  */
 export function defaultCampusTimeZone() {
-  const configured = typeof process.env.CAMPUS_TIMEZONE === 'string' ? process.env.CAMPUS_TIMEZONE.trim() : '';
+  const configured = getEnvVar('CAMPUS_TIMEZONE').trim();
   if (configured) return configured;
 
   const isNodeTestRunner =
     !process.env.VERCEL &&
-    (Boolean(process.env.NODE_TEST_CONTEXT) || process.execArgv.includes('--test'));
+    (Boolean(process.env.NODE_TEST_CONTEXT) || (Array.isArray(process.execArgv) && process.execArgv.includes('--test')));
   if (isNodeTestRunner) return '';
 
   return 'Asia/Kolkata';

@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
 import db from '../db.js';
+import { getEnvVar } from '../runtimeEnv.js';
 
 const OTP_FILE = 'email_otps.json';
 const OTP_TTL_MS = 10 * 60 * 1000;
@@ -36,19 +37,20 @@ function verifyOtpHash(code, salt, expectedHash) {
   return crypto.timingSafeEqual(actual, expected);
 }
 
-export function getSmtpConfig(env = process.env) {
-  const service = String(env.SMTP_SERVICE || '').trim();
-  const host = String(env.SMTP_HOST || '').trim();
-  const user = String(env.SMTP_USER || '').trim();
-  const pass = String(env.SMTP_PASS || '').trim();
-  const port = Number(env.SMTP_PORT) || 587;
-  const secure = String(env.SMTP_SECURE || '').toLowerCase() === 'true' || port === 465;
-  const from = String(env.SMTP_FROM || '').trim() || (user ? `CampusSpace <${user}>` : 'CampusSpace <no-reply@campusspace.local>');
+export function getSmtpConfig(env) {
+  const readVar = (key) => (env ? String(env[key] || '') : getEnvVar(key));
+  const service = readVar('SMTP_SERVICE').trim();
+  const host = readVar('SMTP_HOST').trim();
+  const user = readVar('SMTP_USER').trim();
+  const pass = readVar('SMTP_PASS').trim();
+  const port = Number(readVar('SMTP_PORT')) || 587;
+  const secure = readVar('SMTP_SECURE').toLowerCase() === 'true' || port === 465;
+  const from = readVar('SMTP_FROM').trim() || (user ? `CampusSpace <${user}>` : 'CampusSpace <no-reply@campusspace.local>');
   const configured = Boolean((host || service) && user && pass);
   return { configured, service, host, port, secure, user, pass, from };
 }
 
-export function createMailTransporter(env = process.env) {
+export function createMailTransporter(env) {
   const config = getSmtpConfig(env);
   if (!config.configured) return null;
   const options = config.service

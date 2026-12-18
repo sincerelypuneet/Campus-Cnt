@@ -770,7 +770,7 @@
               <div class="storage-warning-banner" role="alert">
                 <div>
                   <strong>⚠ Ephemeral Storage Active (${escapeHtml(st.label || st.mode)})</strong>
-                  <div>Bookings and edits in serverless <code>/tmp</code> can reset on cold starts. Configure <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel, then redeploy.</div>
+                  <div>Bind a Cloudflare D1 database (<code>DB</code>) in <code>wrangler.jsonc</code> or configure <code>CLOUDFLARE_ACCOUNT_ID</code>, <code>CLOUDFLARE_D1_DATABASE_ID</code>, and <code>CLOUDFLARE_API_TOKEN</code>, then redeploy.</div>
                 </div>
                 <button type="button" class="action-btn" data-jump-settings-btn>View Setup Diagnostics</button>
               </div>`);
@@ -799,7 +799,7 @@
             <div class="admin-maintenance-card">
               <div class="admin-maintenance-info">
                 <strong>Database Storage: ${escapeHtml(d.storage?.label || d.storage?.mode || 'Local JSON')}</strong>
-                <small>Persistent across restarts: ${d.storage?.persistent ? 'Yes' : 'No — set SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY in Vercel'}</small>
+                <small>Persistent across restarts: ${d.storage?.persistent ? 'Yes' : 'No — bind D1 (DB) in wrangler.jsonc or set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID & CLOUDFLARE_API_TOKEN'}</small>
               </div>
               <span class="status-badge ${d.storage?.persistent ? 'status-active' : 'status-scheduled'}">${d.storage?.persistent ? 'Persistent' : 'Ephemeral'}</span>
             </div>

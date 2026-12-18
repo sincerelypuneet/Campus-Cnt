@@ -183,47 +183,86 @@ test('Timezone-safe campusDateTimeMs evaluates Asia/Kolkata check-in & no-show w
   assert.equal(due.released.some((r) => r.id === unchecked.id), true);
 });
 
-test('db.query pushes relational filters and db.rpc calls PostgREST RPCs cleanly', async () => {
+test('db.query pushes relational filters and db.rpc runs atomic Cloudflare D1 queries cleanly', async () => {
   const localRooms = await db.query('classrooms.json', { active: true });
   assert.ok(localRooms.length > 0);
   const localRpc = await db.rpc('reserve_classroom_atomic', {});
   assert.equal(localRpc.skipped, true);
 
-  const prevUrl = process.env.SUPABASE_URL;
-  const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const prevMode = process.env.SUPABASE_STORAGE_MODE;
+  const prevAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const prevDbId = process.env.CLOUDFLARE_D1_DATABASE_ID;
+  const prevToken = process.env.CLOUDFLARE_API_TOKEN;
+  const prevMode = process.env.CLOUDFLARE_STORAGE_MODE;
   const origFetch = global.fetch;
   const seen = [];
 
-  process.env.SUPABASE_URL = 'https://mock-query.supabase.co';
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'mock-key';
-  process.env.SUPABASE_STORAGE_MODE = 'relational';
+  process.env.CLOUDFLARE_ACCOUNT_ID = 'mock-acct';
+  process.env.CLOUDFLARE_D1_DATABASE_ID = 'mock-db';
+  process.env.CLOUDFLARE_API_TOKEN = 'mock-token';
+  process.env.CLOUDFLARE_STORAGE_MODE = 'relational';
 
   global.fetch = async (url, options = {}) => {
-    seen.push({ url: String(url), method: options.method || 'GET' });
-    if (String(url).includes('/rest/v1/rpc/')) {
-      return new Response(JSON.stringify({ inserted: true, id: 'rpc-1' }), { status: 200 });
+    const body = JSON.parse(options.body || '{}');
+    seen.push({ url: String(url), sql: String(body.sql || ''), params: body.params || [] });
+    if (/INSERT\s+INTO\s+campus_classroom_reservations/i.test(body.sql || '')) {
+      return new Response(
+        JSON.stringify({ success: true, result: [{ success: true, results: [], meta: { changes: 1 } }] }),
+        { status: 200 }
+      );
     }
-    return new Response(JSON.stringify([{ data: { id: 'res-q1', classroomId: 'room-1', date: '2026-12-25', active: true } }]), { status: 200 });
+    if (/INSERT\s+INTO\s+campus_rate_limits/i.test(body.sql || '')) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          result: [{ success: true, results: [{ count: 1, reset_at: Date.now() + 60000 }] }],
+        }),
+        { status: 200 }
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        success: true,
+        result: [{
+          success: true,
+          results: [{ data: JSON.stringify({ id: 'res-q1', classroomId: 'room-1', date: '2026-12-25', active: true }) }],
+        }],
+      }),
+      { status: 200 }
+    );
   };
 
   try {
     const queried = await db.query('classroom_reservations.json', { date: '2026-12-25', classroomId: 'room-1', active: true });
     assert.equal(queried.length, 1);
-    assert.match(seen[0].url, /date=eq\.2026-12-25/);
-    assert.match(seen[0].url, /classroom_id=eq\.room-1/);
+    assert.match(seen[0].sql, /WHERE date = \? AND classroom_id = \? AND active = \?/);
+    assert.deepEqual(seen[0].params.slice(0, 3), ['2026-12-25', 'room-1', 1]);
 
-    const rpcRes = await db.rpc('reserve_classroom_atomic', { p_id: 'rpc-1' });
+    const rpcRes = await db.rpc('reserve_classroom_atomic', {
+      p_id: 'rpc-1',
+      p_classroom_id: 'room-1',
+      p_student_id: 'stu-1',
+      p_date: '2026-12-25',
+      p_start_time: '10:00',
+      p_end_time: '11:00',
+      p_payload: { id: 'rpc-1', status: 'confirmed' },
+    });
     assert.equal(rpcRes.ok, true);
     assert.equal(rpcRes.data.inserted, true);
+
+    const rateRes = await db.rpc('consume_rate_limit', { p_bucket_key: 'rl:test', p_window_ms: 60000, p_max: 5 });
+    assert.equal(rateRes.ok, true);
+    assert.equal(rateRes.data.allowed, true);
+    assert.equal(rateRes.data.count, 1);
   } finally {
     global.fetch = origFetch;
-    if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
-    else delete process.env.SUPABASE_URL;
-    if (prevKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
-    else delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (prevMode !== undefined) process.env.SUPABASE_STORAGE_MODE = prevMode;
-    else delete process.env.SUPABASE_STORAGE_MODE;
+    if (prevAccountId !== undefined) process.env.CLOUDFLARE_ACCOUNT_ID = prevAccountId;
+    else delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    if (prevDbId !== undefined) process.env.CLOUDFLARE_D1_DATABASE_ID = prevDbId;
+    else delete process.env.CLOUDFLARE_D1_DATABASE_ID;
+    if (prevToken !== undefined) process.env.CLOUDFLARE_API_TOKEN = prevToken;
+    else delete process.env.CLOUDFLARE_API_TOKEN;
+    if (prevMode !== undefined) process.env.CLOUDFLARE_STORAGE_MODE = prevMode;
+    else delete process.env.CLOUDFLARE_STORAGE_MODE;
   }
 });
 

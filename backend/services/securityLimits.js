@@ -111,7 +111,7 @@ export async function clearAccountLoginLock(cleanEmail) {
 }
 
 /**
- * Sliding-window rate limiter with Postgres RPC support when Supabase is configured
+ * Sliding-window rate limiter with Cloudflare D1 SQL support when configured
  * and persistent/in-memory fallback for local & single-node environments.
  */
 export function createRateLimiter({
@@ -123,7 +123,7 @@ export function createRateLimiter({
 } = {}) {
   return async (req, res, next) => {
     const now = Date.now();
-    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    const ip = String(req.headers['cf-connecting-ip'] || req.ip || req.socket?.remoteAddress || 'unknown').trim();
     const key = `rl:${bucket}:${ip}:${req.path}`;
 
     const rpcResult = await db.rpc('consume_rate_limit', {

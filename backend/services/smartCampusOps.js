@@ -12,13 +12,14 @@ import {
   sendActorEmailAlert,
 } from './policyAndNotifications.js';
 import { campusDateTimeMs, defaultCampusTimeZone } from '../utils/campusTime.js';
+import { getEnvVar } from '../runtimeEnv.js';
 
 export { findActiveBlackoutForDate as findActiveBlackout };
 
 export const WAITLIST_HOLD_MINUTES = 10;
 
 function getQrSigningSecret() {
-  return String(process.env.QR_CHECKIN_SECRET || process.env.JWT_SECRET || 'change_this_secret');
+  return getEnvVar('QR_CHECKIN_SECRET').trim() || getEnvVar('JWT_SECRET').trim() || 'change_this_secret';
 }
 
 export function createRoomQrToken(kind, resourceId) {

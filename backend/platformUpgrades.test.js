@@ -593,69 +593,88 @@ test('Production security env validation, health timestamp, paginated students, 
   }
 });
 
-test('Supabase relational storage adapter mode performs row-level CRUD without rewriting collections', async () => {
-  const prevUrl = process.env.SUPABASE_URL;
-  const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const prevMode = process.env.SUPABASE_STORAGE_MODE;
+test('Cloudflare D1 relational storage adapter mode performs row-level CRUD without rewriting collections', async () => {
+  const prevAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const prevDbId = process.env.CLOUDFLARE_D1_DATABASE_ID;
+  const prevToken = process.env.CLOUDFLARE_API_TOKEN;
+  const prevMode = process.env.CLOUDFLARE_STORAGE_MODE;
   const origFetch = global.fetch;
   const tables = new Map();
   const calls = [];
 
-  process.env.SUPABASE_URL = 'https://mock-relational.supabase.co/';
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'mock-service-role-key';
-  process.env.SUPABASE_STORAGE_MODE = 'relational';
+  process.env.CLOUDFLARE_ACCOUNT_ID = 'mock-rel-acct';
+  process.env.CLOUDFLARE_D1_DATABASE_ID = 'mock-rel-db';
+  process.env.CLOUDFLARE_API_TOKEN = 'mock-rel-token';
+  process.env.CLOUDFLARE_STORAGE_MODE = 'relational';
 
   global.fetch = async (url, options = {}) => {
-    const parsedUrl = new URL(String(url));
-    const tableName = parsedUrl.pathname.replace(/^\/rest\/v1\//, '');
-    const method = options.method || 'GET';
-    calls.push({ tableName, method, query: parsedUrl.search });
+    const body = JSON.parse(options.body || '{}');
+    const sql = String(body.sql || '').trim();
+    const params = Array.isArray(body.params) ? body.params : [];
+    const tableMatch = /(?:FROM|INTO|UPDATE)\s+([a-zA-Z0-9_]+)/i.exec(sql);
+    const tableName = tableMatch ? tableMatch[1] : '';
+    calls.push({ url: String(url), tableName, sql });
     if (!tables.has(tableName)) tables.set(tableName, new Map());
     const table = tables.get(tableName);
 
-    if (method === 'GET') {
-      const eqId = parsedUrl.searchParams.get('id')?.replace(/^eq\./, '');
-      if (eqId) {
-        const hit = table.get(eqId);
-        return new Response(JSON.stringify(hit ? [{ data: hit.data }] : []), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
+    if (/^SELECT\s+data\s+FROM/i.test(sql)) {
+      if (/WHERE\s+id\s*=\s*\?/i.test(sql)) {
+        const hit = table.get(params[0]);
+        return new Response(
+          JSON.stringify({ success: true, result: [{ success: true, results: hit ? [{ data: hit.data }] : [] }] }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
       }
       const rows = Array.from(table.values()).map((r) => ({ data: r.data }));
-      return new Response(JSON.stringify(rows), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
+      return new Response(
+        JSON.stringify({ success: true, result: [{ success: true, results: rows }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (/^INSERT\s+INTO/i.test(sql)) {
+      const colsMatch = /\(([^)]+)\)\s+VALUES/i.exec(sql);
+      const cols = colsMatch ? colsMatch[1].split(',').map((c) => c.trim()) : [];
+      const row = {};
+      cols.forEach((c, idx) => {
+        row[c] = params[idx];
       });
+      table.set(row.id, row);
+      return new Response(
+        JSON.stringify({ success: true, result: [{ success: true, results: [], meta: { changes: 1 } }] }),
+        { status: 200 }
+      );
     }
 
-    if (method === 'POST') {
-      const payload = JSON.parse(options.body || '[]');
-      for (const row of payload) {
-        table.set(row.id, row);
-      }
-      return new Response(null, { status: 204 });
+    if (/^UPDATE\s+/i.test(sql)) {
+      const setMatch = /SET\s+(.+?)\s+WHERE\s+id\s*=\s*\?/i.exec(sql);
+      const setCols = setMatch ? setMatch[1].split(',').map((part) => part.split('=')[0].trim()) : [];
+      const id = params[setCols.length];
+      const existing = table.get(id) || { id };
+      setCols.forEach((c, idx) => {
+        existing[c] = params[idx];
+      });
+      table.set(id, existing);
+      return new Response(
+        JSON.stringify({ success: true, result: [{ success: true, results: [], meta: { changes: 1 } }] }),
+        { status: 200 }
+      );
     }
 
-    if (method === 'PATCH') {
-      const eqId = parsedUrl.searchParams.get('id')?.replace(/^eq\./, '');
-      const row = JSON.parse(options.body || '{}');
-      table.set(eqId, row);
-      return new Response(null, { status: 204 });
+    if (/^DELETE\s+FROM/i.test(sql)) {
+      table.delete(params[0]);
+      return new Response(
+        JSON.stringify({ success: true, result: [{ success: true, results: [], meta: { changes: 1 } }] }),
+        { status: 200 }
+      );
     }
 
-    if (method === 'DELETE') {
-      const eqId = parsedUrl.searchParams.get('id')?.replace(/^eq\./, '');
-      if (eqId) table.delete(eqId);
-      return new Response(null, { status: 204 });
-    }
-
-    return new Response(null, { status: 204 });
+    return new Response(JSON.stringify({ success: true, result: [{ success: true, results: [] }] }), { status: 200 });
   };
 
   try {
     const info = db.getStorageInfo();
-    assert.equal(info.mode, 'supabase');
+    assert.equal(info.mode, 'cloudflare-d1');
     assert.equal(info.storageMode, 'relational');
 
     const added = await db.add('students.json', {
@@ -682,12 +701,14 @@ test('Supabase relational storage adapter mode performs row-level CRUD without r
     assert.ok(calls.every((c) => c.tableName === 'campus_students'));
   } finally {
     global.fetch = origFetch;
-    if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
-    else delete process.env.SUPABASE_URL;
-    if (prevKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
-    else delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (prevMode !== undefined) process.env.SUPABASE_STORAGE_MODE = prevMode;
-    else delete process.env.SUPABASE_STORAGE_MODE;
+    if (prevAccountId !== undefined) process.env.CLOUDFLARE_ACCOUNT_ID = prevAccountId;
+    else delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    if (prevDbId !== undefined) process.env.CLOUDFLARE_D1_DATABASE_ID = prevDbId;
+    else delete process.env.CLOUDFLARE_D1_DATABASE_ID;
+    if (prevToken !== undefined) process.env.CLOUDFLARE_API_TOKEN = prevToken;
+    else delete process.env.CLOUDFLARE_API_TOKEN;
+    if (prevMode !== undefined) process.env.CLOUDFLARE_STORAGE_MODE = prevMode;
+    else delete process.env.CLOUDFLARE_STORAGE_MODE;
   }
 });
 
